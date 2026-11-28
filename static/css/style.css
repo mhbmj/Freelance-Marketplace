@@ -960,12 +960,15 @@ body {
     border: 1.5px solid var(--border-card);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
     transition: all 0.25s ease;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
 }
 
 .project-card:hover {
     border-color: #fbcfe8;
     box-shadow: 0 8px 24px rgba(244, 114, 182, 0.14);
-
 }
 
 .project-card-header {
@@ -975,6 +978,7 @@ body {
     margin-bottom: 12px;
     gap: 14px;
     flex-wrap: wrap;
+    width: 100%;
 }
 
 .project-title {
