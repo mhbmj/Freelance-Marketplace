@@ -5,6 +5,27 @@
 {% block title %}پلتفرم بازار کار فریلنسری | انجام سریع و با کیفیت کارها{% endblock %}
 
 {% block content %}
+<style>
+.projects-dual-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 20px !important;
+    width: 100% !important;
+}
+@media (max-width: 768px) {
+    .projects-dual-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+.projects-dual-grid .slider-project-card {
+    flex: none !important;
+    width: 100% !important;
+    min-height: 200px !important;
+    padding: 24px 22px !important;
+    border-radius: 18px !important;
+}
+</style>
+
 <!-- لایه‌های نوری و امبینت برای افکت انکسار شیشه مایع تک‌رنگ صورتی پاستلی (Minimal Pastel Pink Liquid Glass) -->
 <div class="liquid-ambient-backdrop" id="liquid-glass-backdrop">
     <div class="liquid-orb liquid-orb-pink-1"></div>
@@ -206,9 +227,7 @@ body.liquid-glass-active .btn-quick-project:hover {
 
 <div class="home-page-container">
 
-    <!-- بنر تعویض و تست زنده حالت Liquid Glass مینیمال صورتی -->
     <div style="display: flex; justify-content: center; margin-bottom: 20px;">
-        <button type="button" onclick="toggleLiquidGlassMode()" id="liquid-glass-toggle-btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 22px; border-radius: 30px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(16px); border: 1.5px solid rgba(244, 114, 182, 0.5); color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(244, 114, 182, 0.15); transition: all 0.25s ease; font-family: inherit;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #be185d;">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="m4.93 4.93 4.24 4.24"></path>
@@ -216,8 +235,6 @@ body.liquid-glass-active .btn-quick-project:hover {
                 <path d="m14.83 14.83 4.24 4.24"></path>
                 <path d="m9.17 14.83-4.24 4.24"></path>
             </svg>
-            <span id="liquid-glass-btn-text">طراحی شیشه‌ای مایع (Liquid Glass) فعال است</span>
-            <span style="font-size: 11px; background: #0f172a; color: #fff; padding: 2px 8px; border-radius: 12px; margin-right: 4px;">تغییر نما ⇄</span>
         </button>
     </div>
 
@@ -621,7 +638,7 @@ body.liquid-glass-active .btn-quick-project:hover {
         </div>
 
         <!-- ترک اسلایدر افقی با اسکرول نرم -->
-        <div class="slider-scroll-track">
+        <div class="projects-dual-grid">
 
             <!-- کارت اول اسلایدر: ثبت سریع پروژه با آیکون وکتور مینیمال -->
             <div class="slider-project-card slider-action-card" onclick="window.location.href='{% url 'project_create' %}'" style="cursor: pointer;">
@@ -771,10 +788,8 @@ body.liquid-glass-active .btn-quick-project:hover {
 
 <script>
 // تعویض زنده تم شیشه‌ای مایع (Liquid Glass)
-function toggleLiquidGlassMode() {
     const isGlass = document.body.classList.toggle('liquid-glass-active');
     const backdrop = document.getElementById('liquid-glass-backdrop');
-    const btnText = document.getElementById('liquid-glass-btn-text');
 
     if (backdrop) {
         backdrop.style.display = isGlass ? 'block' : 'none';
@@ -798,13 +813,11 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.classList.add('liquid-glass-active');
         const backdrop = document.getElementById('liquid-glass-backdrop');
         if (backdrop) backdrop.style.display = 'block';
-        const btnText = document.getElementById('liquid-glass-btn-text');
         if (btnText) btnText.textContent = 'طراحی شیشه‌ای مایع (Liquid Glass) فعال است';
     } else {
-        document.body.classList.remove('liquid-glass-active');
+        document.body.classList.add('liquid-glass-active');
         const backdrop = document.getElementById('liquid-glass-backdrop');
         if (backdrop) backdrop.style.display = 'none';
-        const btnText = document.getElementById('liquid-glass-btn-text');
         if (btnText) btnText.textContent = 'طراحی کلاسیک پاستلی فعال است';
     }
 });
