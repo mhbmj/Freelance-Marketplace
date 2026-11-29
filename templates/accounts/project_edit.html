@@ -38,13 +38,13 @@
     <form method="post" action="{% url 'project_edit' project.id %}">
         {% csrf_token %}
 
-        <div class="ponisha-card" style="padding: 34px 38px; border-radius: 18px; background: #ffffff; margin-bottom: 24px;">
+        <div class="ponisha-card" style="padding: 34px 38px; border-radius: 20px; margin-bottom: 24px;">
             <!-- عنوان پروژه -->
             <div class="form-group" style="margin-bottom: 22px;">
                 <label class="form-label" for="edit_title" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     عنوان پروژه <span style="color: #e11d48;">*</span>
                 </label>
-                <input type="text" name="title" id="edit_title" value="{{ project.title }}" class="form-input" required style="width: 100%; height: 46px; font-size: 14px;">
+                <input type="text" name="title" id="edit_title" value="{{ project.title }}" class="form-input" required style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
             </div>
 
             <!-- توضیحات کامل پروژه -->
@@ -52,7 +52,7 @@
                 <label class="form-label" for="edit_description" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     توضیحات کامل پروژه <span style="color: #e11d48;">*</span>
                 </label>
-                <textarea name="description" id="edit_description" class="form-input" rows="6" required style="width: 100%; font-size: 13.5px; line-height: 1.8; resize: vertical;">{{ project.description }}</textarea>
+                <textarea name="description" id="edit_description" class="form-input" rows="6" required style="width: 100%; font-size: 13.5px; line-height: 1.8; resize: vertical; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">{{ project.description }}</textarea>
             </div>
 
             <!-- بودجه پروژه -->
@@ -60,11 +60,11 @@
                 <label class="form-label" for="edit_budget" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     بودجه پروژه (تومان) <span style="color: #e11d48;">*</span>
                 </label>
-                <input type="number" name="budget" id="edit_budget" value="{{ project.budget|floatformat:0 }}" class="form-input" min="1000" required style="width: 100%; height: 46px; font-size: 14px;">
+                <input type="number" name="budget" id="edit_budget" value="{{ project.budget|floatformat:0 }}" class="form-input" min="1000" required style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
             </div>
 
             <!-- نوع قیمت‌گذاری -->
-            <div style="padding-top: 10px; display: flex; align-items: center; gap: 20px;">
+            <div style="padding-top: 14px; border-top: 1px dashed rgba(251, 207, 232, 0.8); display: flex; align-items: center; gap: 20px;">
                 <span style="font-size: 13px; font-weight: 700; color: #334155;">نوع قرارداد:</span>
                 <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
                     <input type="radio" name="pricing_type" value="FIXED_PRICE" {% if project.pricing_type == 'FIXED_PRICE' %}checked{% endif %} style="accent-color: var(--pastel-pink);">
@@ -77,13 +77,14 @@
             </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 18px 24px; box-shadow: var(--shadow-minimal);">
+        <div class="wizard-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px;">
             <a href="{% url 'dashboard' %}" class="btn-cancel-modal" style="text-decoration: none;">
                 انصراف
             </a>
 
-            <button type="submit" class="btn-submit-proposal" style="padding: 12px 34px; font-size: 14px; border-radius: 10px;">
-                ذخیره تغییرات 💾
+            <button type="submit" class="btn-submit-proposal" style="padding: 12px 34px; font-size: 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span>ذخیره تغییرات</span>
             </button>
         </div>
     </form>

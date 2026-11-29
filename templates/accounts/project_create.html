@@ -100,33 +100,42 @@
     <div class="wizard-stepper-container" style="display: flex !important; flex-direction: row !important; gap: 14px !important; margin-bottom: 28px !important; width: 100% !important; box-sizing: border-box !important;">
         <!-- مرحله ۱: شرح و جزئیات -->
         <div class="wizard-step-item" id="stepper-step-1" style="flex: 1 !important; display: flex !important; flex-direction: column !important; gap: 10px !important;">
-            <div class="wizard-step-line" id="stepper-line-1" style="height: 4.5px !important; border-radius: 4px !important; background: linear-gradient(90deg, var(--pastel-pink, #f472b6) 0%, var(--accent-teal, #18bead) 100%) !important; width: 100% !important;"></div>
-            <div class="wizard-step-label" id="stepper-label-1" style="font-size: 14px !important; font-weight: 800 !important; color: var(--text-main) !important; text-align: right !important;">
-                ۱. شرح و جزئیات <span id="step-1-check" style="display: none; color: #059669; font-weight: 800;">✔</span>
+            <div class="wizard-step-line" id="stepper-line-1" style="height: 4.5px !important; border-radius: 4px !important; background: linear-gradient(90deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%) !important; width: 100% !important;"></div>
+            <div class="wizard-step-label" id="stepper-label-1" style="font-size: 14px !important; font-weight: 800 !important; color: var(--text-main) !important; text-align: right !important; display: flex; align-items: center; justify-content: flex-start; gap: 6px;">
+                <span>۱. شرح و جزئیات</span>
+                <span id="step-1-check" style="display: none; color: #059669; font-weight: 800;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
             </div>
         </div>
 
         <!-- مرحله ۲: تنظیمات پروژه -->
         <div class="wizard-step-item" id="stepper-step-2" style="flex: 1 !important; display: flex !important; flex-direction: column !important; gap: 10px !important;">
-            <div class="wizard-step-line" id="stepper-line-2" style="height: 4.5px !important; border-radius: 4px !important; background: #e2e8f0 !important; width: 100% !important;"></div>
-            <div class="wizard-step-label" id="stepper-label-2" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important;">
-                ۲. تنظیمات پروژه <span id="step-2-check" style="display: none; color: #059669; font-weight: 800;">✔</span>
+            <div class="wizard-step-line" id="stepper-line-2" style="height: 4.5px !important; border-radius: 4px !important; background: rgba(226, 232, 240, 0.6) !important; width: 100% !important;"></div>
+            <div class="wizard-step-label" id="stepper-label-2" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important; display: flex; align-items: center; justify-content: flex-start; gap: 6px;">
+                <span>۲. تنظیمات پروژه</span>
+                <span id="step-2-check" style="display: none; color: #059669; font-weight: 800;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
             </div>
         </div>
 
         <!-- مرحله ۳: خدمات اختیاری (مطابق تصاویر ۵۷ تا ۵۹) -->
         <div class="wizard-step-item" id="stepper-step-3" style="flex: 1 !important; display: flex !important; flex-direction: column !important; gap: 10px !important;">
-            <div class="wizard-step-line" id="stepper-line-3" style="height: 4.5px !important; border-radius: 4px !important; background: #e2e8f0 !important; width: 100% !important;"></div>
-            <div class="wizard-step-label" id="stepper-label-3" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important;">
-                ۳. خدمات اختیاری <span id="step-3-check" style="display: none; color: #059669; font-weight: 800;">✔</span>
+            <div class="wizard-step-line" id="stepper-line-3" style="height: 4.5px !important; border-radius: 4px !important; background: rgba(226, 232, 240, 0.6) !important; width: 100% !important;"></div>
+            <div class="wizard-step-label" id="stepper-label-3" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important; display: flex; align-items: center; justify-content: flex-start; gap: 6px;">
+                <span>۳. خدمات اختیاری</span>
+                <span id="step-3-check" style="display: none; color: #059669; font-weight: 800;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
             </div>
         </div>
 
         <!-- مرحله ۴: بازبینی و ثبت -->
         <div class="wizard-step-item" id="stepper-step-4" style="flex: 1 !important; display: flex !important; flex-direction: column !important; gap: 10px !important;">
-            <div class="wizard-step-line" id="stepper-line-4" style="height: 4.5px !important; border-radius: 4px !important; background: #e2e8f0 !important; width: 100% !important;"></div>
-            <div class="wizard-step-label" id="stepper-label-4" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important;">
-                ۴. بازبینی و ثبت
+            <div class="wizard-step-line" id="stepper-line-4" style="height: 4.5px !important; border-radius: 4px !important; background: rgba(226, 232, 240, 0.6) !important; width: 100% !important;"></div>
+            <div class="wizard-step-label" id="stepper-label-4" style="font-size: 14px !important; font-weight: 600 !important; color: #94a3b8 !important; text-align: right !important; display: flex; align-items: center; justify-content: flex-start; gap: 6px;">
+                <span>۴. بازبینی و ثبت</span>
             </div>
         </div>
     </div>
@@ -136,7 +145,7 @@
          مرحله ۱: انتخاب روش ثبت پروژه (مطابق تصویر ۴۶ پونیشا)
          ===================================================================== -->
     <div id="section-step-1" style="display: {% if step == '2' %}none{% else %}block{% endif %};">
-        <div class="ponisha-card" style="padding: 40px 42px; border-radius: 18px; background: #ffffff; margin-bottom: 26px;">
+        <div class="ponisha-card" style="padding: 38px 42px; border-radius: 20px; margin-bottom: 26px;">
             <h2 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
                 روش ثبت پروژه را انتخاب کنید
             </h2>
@@ -146,12 +155,14 @@
 
             <div class="project-method-grid" style="display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 20px !important;">
                 <!-- کارت اول: ثبت دستی -->
-                <div class="project-method-card active" id="method-card-manual" onclick="selectProjectMethod('manual')" style="border-radius: 14px; padding: 24px 22px; cursor: pointer; transition: all 0.25s ease;">
+                <div class="project-method-card active" id="method-card-manual" onclick="selectProjectMethod('manual')" style="border-radius: 16px; padding: 24px 22px; cursor: pointer; transition: all 0.25s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                         <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0;">
                             ثبت پروژه به‌صورت دستی
                         </h3>
-                        <span class="method-radio-indicator" id="radio-manual">✔</span>
+                        <span class="method-radio-indicator" id="radio-manual">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
                     </div>
                     <p style="font-size: 13px; color: #64748b; line-height: 1.7; margin: 0;">
                         عنوان، دسته‌بندی، مهارت‌ها و بودجه را خودتان وارد می‌کنید.
@@ -159,12 +170,14 @@
                 </div>
 
                 <!-- کارت دوم: با دستیار هوشمند -->
-                <div class="project-method-card" id="method-card-ai" onclick="selectProjectMethod('ai')" style="border-radius: 14px; padding: 24px 22px; cursor: pointer; transition: all 0.25s ease;">
+                <div class="project-method-card" id="method-card-ai" onclick="selectProjectMethod('ai')" style="border-radius: 16px; padding: 24px 22px; cursor: pointer; transition: all 0.25s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                         <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0;">
                             با دستیار هوشمند
                         </h3>
-                        <span class="method-radio-indicator" id="radio-ai" style="display: none;">✔</span>
+                        <span class="method-radio-indicator" id="radio-ai" style="display: none;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
                     </div>
                     <p style="font-size: 13px; color: #64748b; line-height: 1.7; margin: 0;">
                         دستیار با چند سؤال، شرح پروژه را آماده می‌کند.
@@ -174,9 +187,9 @@
         </div>
 
         <div style="display: flex; justify-content: flex-start;">
-            <button type="button" class="btn-submit-proposal" id="btn-continue-step1" onclick="goToStep2()" style="padding: 13px 36px; font-size: 14.5px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn-submit-proposal" id="btn-continue-step1" onclick="goToStep2()" style="padding: 13px 36px; font-size: 14.5px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;">
                 <span id="btn-continue-text">ادامه به فرم ثبت دستی</span>
-                <span>←</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
             </button>
         </div>
     </div>
@@ -187,9 +200,9 @@
          ===================================================================== -->
     <div id="section-step-2" style="display: {% if step == '2' %}block{% else %}none{% endif %};">
 
-        <!-- کادر اعلان سبز/پاستلی فعال بودن فرم ثبت دستی مطابق تصویر ۵۱ -->
-        <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 14px 20px; font-size: 13.5px; color: #15803d; font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 24px;">
-            <span>✏️</span>
+        <!-- کادر اعلان فعال بودن فرم ثبت دستی با تم شیشه‌ای پاستلی -->
+        <div style="background: rgba(255, 245, 248, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(251, 207, 232, 0.95); border-radius: 14px; padding: 14px 20px; font-size: 13.5px; color: #be185d; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(244, 114, 182, 0.08);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             <span>فرم ثبت دستی فعال است؛ عنوان و جزئیات پروژه را خودتان وارد کنید.</span>
         </div>
 
@@ -197,17 +210,17 @@
             {% csrf_token %}
 
             <!-- کارت ۱: شرح پروژه (مطابق تصویر ۵۱) -->
-            <div class="ponisha-card" style="padding: 30px 34px; border-radius: 18px; background: #ffffff; margin-bottom: 24px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1.5px solid var(--border-card);">
+            <div class="ponisha-card" style="padding: 32px 36px; border-radius: 20px; margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.7);">
                     <div>
                         <span style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 2px;">شرح پروژه</span>
                         <h2 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0;" id="preview-project-title-header">
                             عنوان و شرح پروژه
                         </h2>
                     </div>
-                    <button type="button" onclick="toggleDetailsBox()" id="btn-toggle-details" style="background: none; border: none; font-size: 13px; font-weight: 700; color: var(--accent-teal); cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                    <button type="button" onclick="toggleDetailsBox()" id="btn-toggle-details" style="background: rgba(255, 245, 248, 0.9); border: 1.5px solid rgba(251, 207, 232, 0.9); border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: #be185d; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
                         <span>بستن جزئیات</span>
-                        <span>⌃</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
                     </button>
                 </div>
 
@@ -217,7 +230,7 @@
                         <label class="form-label" for="proj_title_input" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                             عنوان پروژه <span style="color: #e11d48;">*</span>
                         </label>
-                        <input type="text" name="title" id="proj_title_input" class="form-input" placeholder="مثال: طراحی پلتفرم کتابداری آنلاین" required style="width: 100%; height: 46px; font-size: 14px;" oninput="updateHeaderPreview(this.value)">
+                        <input type="text" name="title" id="proj_title_input" class="form-input" placeholder="مثال: طراحی پلتفرم کتابداری آنلاین" required style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;" oninput="updateHeaderPreview(this.value)">
                     </div>
 
                     <!-- توضیحات کامل پروژه -->
@@ -225,7 +238,7 @@
                         <label class="form-label" for="proj_desc_input" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                             توضیحات کامل پروژه <span style="color: #e11d48;">*</span>
                         </label>
-                        <textarea name="description" id="proj_desc_input" class="form-input" rows="5" placeholder="هدف این پروژه، طراحی و پیاده‌سازی یک سامانه تحت وب است. این سامانه شامل دسته‌بندی، مدیریت، جستجو و دسترسی به منابع خواهد بود..." required style="width: 100%; font-size: 13.5px; line-height: 1.8; resize: vertical;"></textarea>
+                        <textarea name="description" id="proj_desc_input" class="form-input" rows="5" placeholder="هدف این پروژه، طراحی و پیاده‌سازی یک سامانه تحت وب است. این سامانه شامل دسته‌بندی، مدیریت، جستجو و دسترسی به منابع خواهد بود..." required style="width: 100%; font-size: 13.5px; line-height: 1.8; resize: vertical; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;"></textarea>
                     </div>
 
                     <!-- دسته‌بندی پروژه مطابق تصویر ۵۱ و ۵۳ -->
@@ -233,7 +246,7 @@
                         <label class="form-label" for="category_select" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                             دسته‌بندی پروژه <span style="color: #e11d48;">*</span>
                         </label>
-                        <select name="category_id" id="category_select" class="form-input custom-select" required style="width: 100%; height: 46px; font-size: 14px;">
+                        <select name="category_id" id="category_select" class="form-input custom-select" required style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
                             <option value="" disabled selected>-- انتخاب دسته‌بندی پروژه --</option>
                             {% for cat in categories %}
                                 <option value="{{ cat.id }}">{{ cat.name }}</option>
@@ -262,10 +275,10 @@
 
                         <!-- اینپوت جستجو و انتخاب مهارت -->
                         <div style="position: relative; margin-bottom: 10px;">
-                            <input type="text" id="skill_search_input" class="form-input" placeholder="جستجو نام مهارت (مثلاً Python, React, تست نرم افزار)..." oninput="filterSkillsDropdown(this.value)" onfocus="showSkillsDropdown(true)" style="width: 100%; height: 46px; font-size: 13.5px;">
+                            <input type="text" id="skill_search_input" class="form-input" placeholder="جستجو نام مهارت (مثلاً Python, React, تست نرم افزار)..." oninput="filterSkillsDropdown(this.value)" onfocus="showSkillsDropdown(true)" style="width: 100%; height: 46px; font-size: 13.5px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
 
-                            <!-- منوی دراپ‌داون مهارت‌ها مطابق تصویر ۵۴ -->
-                            <div id="skills-dropdown-list" style="display: none; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 10px; max-height: 220px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.12); margin-top: 4px;">
+                            <!-- منوی دراپ‌داون مهارت‌ها مطابق تصویر ۵۴ با تم شیشه‌ای -->
+                            <div id="skills-dropdown-list" style="display: none; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1.5px solid rgba(251, 207, 232, 0.95); border-radius: 14px; max-height: 220px; overflow-y: auto; box-shadow: 0 12px 32px rgba(244, 114, 182, 0.16); margin-top: 6px;">
                                 <div class="skill-dropdown-option" onclick="addSkillChip('برنامه نویسی')">برنامه نویسی</div>
                                 <div class="skill-dropdown-option" onclick="addSkillChip('تست نرم افزار')">تست نرم افزار</div>
                                 <div class="skill-dropdown-option" onclick="addSkillChip('Database Programming')">Database Programming</div>
@@ -283,7 +296,7 @@
                         </div>
 
                         <!-- کادر نمایش چیپ‌های مهارت‌های انتخاب‌شده مطابق تصویر ۵۲ -->
-                        <div id="selected-skills-chips" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: #fdfafc; border: 1px solid var(--border-card); border-radius: 10px; min-height: 48px; align-items: center;">
+                        <div id="selected-skills-chips" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(12px); border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 12px; min-height: 48px; align-items: center;">
                             <span class="skill-chip-tag" id="chip-demo-1">
                                 <span>برنامه نویسی</span>
                                 <span class="chip-remove-btn" onclick="removeSkillChip(this, 'برنامه نویسی')">✕</span>
@@ -305,23 +318,23 @@
             </div>
 
             <!-- کارت ۲: فایل‌های پروژه مطابق تصویر ۵۲ -->
-            <div class="ponisha-card" style="padding: 28px 34px; border-radius: 18px; background: #ffffff; margin-bottom: 24px;">
+            <div class="ponisha-card" style="padding: 30px 36px; border-radius: 20px; margin-bottom: 24px;">
                 <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0 0 16px 0;">
                     فایل‌های پروژه
                 </h3>
 
-                <div style="border: 2px dashed #cbd5e1; border-radius: 14px; background: #fdfcfd; padding: 26px 20px; text-align: center;">
+                <div style="border: 2px dashed rgba(244, 114, 182, 0.7); border-radius: 16px; background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 26px 20px; text-align: center;">
                     <input type="file" name="project_files" id="proj_files_input" multiple style="display: none;" onchange="handleProjFilesChosen(this)">
 
-                    <p style="font-size: 13.5px; color: #475569; margin: 0 0 6px 0;">
+                    <p style="font-size: 13.5px; color: #475569; margin: 0 0 6px 0; font-weight: 600;">
                         فایل‌ها و تصاویر مرتبط را اینجا اضافه کنید.
                     </p>
                     <div style="font-size: 11.5px; color: #94a3b8; margin-bottom: 16px;">
                         حداکثر تعداد فایل: ۵۰ &nbsp;|&nbsp; حداکثر حجم هر فایل: ۱۵ MB
                     </div>
 
-                    <button type="button" class="btn-cancel-modal" onclick="document.getElementById('proj_files_input').click()" style="padding: 9px 22px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                        <span>📎</span>
+                    <button type="button" class="btn-pink btn-outline-pink" onclick="document.getElementById('proj_files_input').click()" style="padding: 9px 22px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; width: auto;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
                         <span>آپلود فایل</span>
                     </button>
                     <div id="proj_files_chosen_text" style="font-size: 12px; color: #059669; margin-top: 10px; font-weight: 700;"></div>
@@ -329,7 +342,7 @@
             </div>
 
             <!-- کارت ۳: اولویت و بودجه مطابق تصاویر ۵۲، ۵۵ و ۵۶ -->
-            <div class="ponisha-card" style="padding: 28px 34px; border-radius: 18px; background: #ffffff; margin-bottom: 28px;">
+            <div class="ponisha-card" style="padding: 30px 36px; border-radius: 20px; margin-bottom: 28px;">
                 <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0 0 20px 0;">
                     اولویت و بودجه
                 </h3>
@@ -339,7 +352,7 @@
                     <label class="form-label" for="priority_select" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                         اولویت پروژه
                     </label>
-                    <select name="priority" id="priority_select" class="form-input custom-select" style="width: 100%; height: 46px; font-size: 13.5px;">
+                    <select name="priority" id="priority_select" class="form-input custom-select" style="width: 100%; height: 46px; font-size: 13.5px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
                         <option value="balanced" selected>برای من ترکیبی از کیفیت و قیمت اهمیت دارد</option>
                         <option value="price">برای من قیمت بالاترین درجه اهمیت را دارد</option>
                         <option value="quality">برای من کیفیت بالاترین درجه اهمیت را دارد</option>
@@ -351,7 +364,7 @@
                     <label class="form-label" for="budget_range_select" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                         انتخاب بودجه
                     </label>
-                    <select name="preset_budget" id="budget_range_select" class="form-input custom-select" onchange="toggleBudgetInputs(this.value)" style="width: 100%; height: 46px; font-size: 13.5px;">
+                    <select name="preset_budget" id="budget_range_select" class="form-input custom-select" onchange="toggleBudgetInputs(this.value)" style="width: 100%; height: 46px; font-size: 13.5px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
                         <option value="custom" selected>بازه دلخواه</option>
                         <option value="25000000">پروژه ساده (۱۰,۰۰۰,۰۰۰ تا ۴۰,۰۰۰,۰۰۰) تومان</option>
                         <option value="65000000">پروژه خیلی کوچک (۴۰,۰۰۰,۰۰۰ تا ۹۰,۰۰۰,۰۰۰) تومان</option>
@@ -370,7 +383,7 @@
                             <label class="form-label" for="budget_max_input" style="font-size: 12.5px; color: #64748b; margin-bottom: 6px; display: block;">
                                 حداکثر بودجه (تومان)
                             </label>
-                            <input type="number" name="budget_max" id="budget_max_input" class="form-input" placeholder="مثال: ۳۰۰۰۰۰۰۰" style="width: 100%; height: 46px; font-size: 14px;">
+                            <input type="number" name="budget_max" id="budget_max_input" class="form-input" placeholder="مثال: ۳۰۰۰۰۰۰۰" style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
                         </div>
 
                         <!-- حداقل بودجه -->
@@ -378,7 +391,7 @@
                             <label class="form-label" for="budget_min_input" style="font-size: 12.5px; color: #64748b; margin-bottom: 6px; display: block;">
                                 حداقل بودجه (تومان)
                             </label>
-                            <input type="number" name="budget_min" id="budget_min_input" class="form-input" placeholder="مثال: ۱۵۰۰۰۰۰۰" style="width: 100%; height: 46px; font-size: 14px;">
+                            <input type="number" name="budget_min" id="budget_min_input" class="form-input" placeholder="مثال: ۱۵۰۰۰۰۰۰" style="width: 100%; height: 46px; font-size: 14px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px;">
                         </div>
                     </div>
                     <div id="budget-val-hint" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
@@ -387,7 +400,7 @@
                 </div>
 
                 <!-- نوع قیمت‌گذاری -->
-                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--border-card); display: flex; align-items: center; gap: 20px;">
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed rgba(251, 207, 232, 0.8); display: flex; align-items: center; gap: 20px;">
                     <span style="font-size: 13px; font-weight: 700; color: #334155;">نوع قرارداد:</span>
                     <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
                         <input type="radio" name="pricing_type" value="FIXED_PRICE" checked style="accent-color: var(--pastel-pink);">
@@ -400,26 +413,27 @@
                 </div>
             </div>
 
-            <!-- نوار دکمه‌های پایین صفحه مطابق تصاویر ۵۵ و ۵۶ با تم پاستلی سایت -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 18px 24px; box-shadow: var(--shadow-minimal);">
+            <!-- نوار دکمه‌های پایین صفحه با تم شیشه‌ای پاستلی سایت -->
+            <div class="wizard-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 24px;">
                 <!-- دکمه مرحله قبل در سمت راست -->
-                <button type="button" class="link-clinic-start" onclick="goToStep1()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: var(--accent-teal); cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                    <span>→</span>
+                <button type="button" class="link-clinic-start" onclick="goToStep1()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: #be185d; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
                     <span>مرحله قبل</span>
                 </button>
 
                 <!-- دکمه‌های ذخیره پیش‌نویس و ادامه به مرحله ۳ -->
                 <div style="display: flex; gap: 10px;">
-                    <button type="submit" name="submit_action" value="draft" class="btn-cancel-modal" style="padding: 12px 24px; font-size: 14px; font-weight: 700;">
+                    <button type="submit" name="submit_action" value="draft" class="btn-pink btn-outline-pink" style="padding: 12px 24px; font-size: 14px; font-weight: 700; width: auto;">
                         ذخیره پیش‌نویس (Draft)
                     </button>
 
-                    <button type="button" class="btn-submit-proposal" onclick="goToStep3()" style="padding: 12px 36px; font-size: 14px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <button type="button" class="btn-submit-proposal" onclick="goToStep3()" style="padding: 12px 36px; font-size: 14px; font-weight: 700; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;">
                         <span>ادامه به خدمات اختیاری (مرحله ۳)</span>
-                        <span>←</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
                     </button>
                 </div>
             </div>
+        </div>
         </div>
 
         <!-- =====================================================================
@@ -433,15 +447,15 @@
                     افزایش بازدید و پشتیبانی
                 </h2>
 
-                <!-- کادر اعلان آبی/سبز راهنما -->
-                <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 14px 20px; font-size: 13.5px; color: #15803d; font-weight: 600; display: flex; align-items: center; gap: 10px;">
-                    <span>ℹ️</span>
+                <!-- کادر اعلان راهنما با افکت شیشه‌ای پاستلی -->
+                <div style="background: rgba(255, 245, 248, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(251, 207, 232, 0.95); border-radius: 14px; padding: 14px 20px; font-size: 13.5px; color: #be185d; font-weight: 700; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(244, 114, 182, 0.08);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                     <span>خرید هیچ‌کدام از این خدمات برای انتشار پروژه الزامی نیست. گزینه‌های رایگان یا پیش‌فرض با برچسب خود مشخص شده‌اند.</span>
                 </div>
             </div>
 
             <!-- بخش ۱: افزایش بازدید مطابق تصاویر ۵۷ و ۵۸ -->
-            <div class="ponisha-card" style="padding: 28px 32px; border-radius: 18px; background: #ffffff; margin-bottom: 24px;">
+            <div class="ponisha-card" style="padding: 30px 34px; border-radius: 20px; margin-bottom: 24px;">
                 <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0 0 20px 0;">
                     افزایش بازدید
                 </h3>
@@ -454,7 +468,7 @@
                             <input type="checkbox" checked disabled style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: default;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #f1f5f9; color: #475569;">ایجاد پروژه</span>
+                                    <span class="service-badge-tag" style="background: rgba(255, 245, 248, 0.9); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9);">ایجاد پروژه</span>
                                 </div>
                                 <p class="service-desc-text">
                                     پروژه شما برای هزاران فریلنسر که مهارت انجام پروژه شما را دارند از طریق ایمیل ارسال می‌شود.
@@ -472,8 +486,9 @@
                             <input type="checkbox" name="services" value="unlimited" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;">
-                                        ♾️ بی‌نهایت
+                                    <span class="service-badge-tag" style="background: rgba(239, 246, 255, 0.85); color: #2563eb; border: 1px solid rgba(191, 219, 254, 0.9); display: inline-flex; align-items: center; gap: 5px;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-3.08 0-4.636-2.585-6.178-5.333C10.458 7.919 8.902 5.333 5.822 5.333c-5.096 0-5.096 8 0 8 3.08 0 4.636-2.585 6.178-5.333C13.542 13.414 15.098 16 18.178 16z"></path></svg>
+                                        <span>بی‌نهایت</span>
                                     </span>
                                 </div>
                                 <p class="service-desc-text">
@@ -494,8 +509,14 @@
                             <input type="checkbox" name="services" value="urgent_featured" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">⚡ فوری</span>
-                                    <span class="service-badge-tag" style="background: #fffbeb; color: #d97706; border: 1px solid #fde68a;">🔥 برجسته</span>
+                                    <span class="service-badge-tag" style="background: rgba(254, 242, 242, 0.85); color: #dc2626; border: 1px solid rgba(254, 202, 202, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                        <span>فوری</span>
+                                    </span>
+                                    <span class="service-badge-tag" style="background: rgba(255, 251, 235, 0.85); color: #d97706; border: 1px solid rgba(253, 230, 138, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                                        <span>برجسته</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     این دو ویژگی را با هم انتخاب کنید و ۴۰٪ تخفیف دریافت کنید.
@@ -514,7 +535,10 @@
                             <input type="checkbox" name="services" value="urgent" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">⚡ فوری</span>
+                                    <span class="service-badge-tag" style="background: rgba(254, 242, 242, 0.85); color: #dc2626; border: 1px solid rgba(254, 202, 202, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                        <span>فوری</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     پروژه فوری نشانگر عجله کارفرما برای انجام هرچه سریع تر پروژه است و مورد توجه فریلنسرهای حرفه ای که علاقه دارند زودتر پروژه دریافت کنند قرار می گیرد.
@@ -532,7 +556,10 @@
                             <input type="checkbox" name="services" value="featured" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #fffbeb; color: #d97706; border: 1px solid #fde68a;">🔥 برجسته</span>
+                                    <span class="service-badge-tag" style="background: rgba(255, 251, 235, 0.85); color: #d97706; border: 1px solid rgba(253, 230, 138, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                                        <span>برجسته</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     پروژه برجسته به دلیل برجسته بودن بیشتر مورد توجه فریلنسرهای حرفه ای قرار می گیرد و فریلنسرهای بیشتری در پروژه شرکت خواهند کرد.
@@ -550,7 +577,10 @@
                             <input type="checkbox" name="services" value="distinct" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;">🎓 متمایز</span>
+                                    <span class="service-badge-tag" style="background: rgba(240, 253, 244, 0.85); color: #16a34a; border: 1px solid rgba(187, 247, 208, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        <span>متمایز</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     رنگ پیش زمینه پروژه شما در فهرست پروژه ها متمایز از بقیه پروژه ها خواهد بود. این کار باعث می شود فریلنسرهای بیشتری به پروژه شما توجه کنند.
@@ -568,7 +598,10 @@
                             <input type="checkbox" name="services" value="professional" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff;">👑 حرفه‌ای</span>
+                                    <span class="service-badge-tag" style="background: rgba(250, 245, 255, 0.85); color: #9333ea; border: 1px solid rgba(233, 213, 255, 0.9); display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"></path><path d="M11 3v19"></path></svg>
+                                        <span>حرفه‌ای</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     پروژه شما توسط متخصصین ویرایش می‌شود تا توضیحات کامل و واضح‌تری نوشته شود و پیشنهادهای دقیق‌تری دریافت کنید.
@@ -584,7 +617,7 @@
             </div>
 
             <!-- بخش ۲: پشتیبانی اجرای پروژه مطابق تصاویر ۵۸ و ۵۹ -->
-            <div class="ponisha-card" style="padding: 28px 32px; border-radius: 18px; background: #ffffff; margin-bottom: 28px;">
+            <div class="ponisha-card" style="padding: 30px 34px; border-radius: 20px; margin-bottom: 28px;">
                 <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0 0 20px 0;">
                     پشتیبانی اجرای پروژه
                 </h3>
@@ -597,7 +630,10 @@
                             <input type="checkbox" name="services" value="supervisor" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                    <span class="service-badge-tag" style="background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;">📋 سرپرست پروژه</span>
+                                    <span class="service-badge-tag" style="background: rgba(253, 242, 248, 0.9); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); display: inline-flex; align-items: center; gap: 5px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                                        <span>سرپرست پروژه</span>
+                                    </span>
                                 </div>
                                 <p class="service-desc-text">
                                     با انتخاب سرپرست پروژه، یک متخصص از طرف ما اجرای پروژه شما را مرحله‌به‌مرحله پیگیری می‌کند. از انتخاب فریلنسر تا جلسات هفتگی و تحویل نهایی، همه‌چیز زیر نظر او پیش می‌رود تا کار منظم انجام شود.
@@ -616,7 +652,10 @@
                                 <input type="checkbox" name="services" value="qa_supervisor" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                        <span class="service-badge-tag" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">🛡️ سرپرست و کارشناس کیفیت پروژه</span>
+                                        <span class="service-badge-tag" style="background: rgba(255, 251, 235, 0.85); color: #b45309; border: 1px solid rgba(253, 230, 138, 0.9); display: inline-flex; align-items: center; gap: 5px;">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                            <span>سرپرست و کارشناس کیفیت پروژه</span>
+                                        </span>
                                     </div>
                                     <p class="service-desc-text">
                                         قبل از آزادسازی پرداخت امن، خیالتان را از کیفیت کار راحت کنید. کارشناس کیفیت خروجی فریلنسر را بررسی و تست می‌کند تا نتیجه دقیقاً مطابق نیاز شما باشد.
@@ -631,8 +670,9 @@
                                 <strong style="font-size: 14.5px; color: var(--text-main);">۱۳,۴۹۰,۰۰۰ تومان</strong>
                             </div>
                         </div>
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #15803d; line-height: 1.8;">
-                            ℹ️ هزینه کارشناسی کیفیت به صورت ساعتی محاسبه می‌شود؛ در زمان ثبت پروژه رایگان است و پس از تأیید، بر اساس مدت‌زمانی که با شما هماهنگ خواهد شد تعیین می‌گردد.
+                        <div style="background: rgba(240, 253, 244, 0.85); border: 1px solid rgba(187, 247, 208, 0.9); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #15803d; line-height: 1.8; display: flex; align-items: flex-start; gap: 8px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 3px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <span>هزینه کارشناسی کیفیت به صورت ساعتی محاسبه می‌شود؛ در زمان ثبت پروژه رایگان است و پس از تأیید، بر اساس مدت‌زمانی که با شما هماهنگ خواهد شد تعیین می‌گردد.</span>
                         </div>
                     </label>
 
@@ -643,7 +683,10 @@
                                 <input type="checkbox" name="services" value="business_consultant" onchange="toggleServiceCard(this)" style="width: 18px; height: 18px; accent-color: var(--pastel-pink); cursor: pointer;">
                                 <div>
                                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                        <span class="service-badge-tag" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">💼 مشاور کسب‌وکار</span>
+                                        <span class="service-badge-tag" style="background: rgba(239, 246, 255, 0.85); color: #1d4ed8; border: 1px solid rgba(191, 219, 254, 0.9); display: inline-flex; align-items: center; gap: 5px;">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                                            <span>مشاور کسب‌وکار</span>
+                                        </span>
                                     </div>
                                     <p class="service-desc-text">
                                         با انتخاب این گزینه، مسیر مطمئن رشد خود را هموار می‌کنید. مشاور اختصاصی ایده و جزئیات پروژه‌تان را بررسی کرده و بهترین راهکارها را برای اجرای موفق و رسیدن به نتیجه به شما پیشنهاد می‌دهد.
@@ -657,8 +700,9 @@
                                 <strong style="font-size: 14.5px; color: var(--text-main);">۲,۹۰۰,۰۰۰ تومان</strong>
                             </div>
                         </div>
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #15803d; line-height: 1.8;">
-                            ℹ️ در جلسه‌ی اول، مشاور با طرح پرسش‌های تخصصی، تصویر روشنی از وضعیت فعلی کسب‌وکار یا پروژه شما ارائه می‌کند و مهم‌ترین چالش‌ها، فرصت‌ها و اولویت‌های اصلی را مشخص می‌سازد. در صورت نیاز به تحلیل‌های عمیق‌تر، تهیه‌ی طرح رشد و همراهی مستمر، زمان و هزینه دقیق برآورد شده و این فرآیند تنها با هماهنگی و تأیید نهایی شما انجام خواهد شد.
+                        <div style="background: rgba(240, 253, 244, 0.85); border: 1px solid rgba(187, 247, 208, 0.9); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #15803d; line-height: 1.8; display: flex; align-items: flex-start; gap: 8px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 3px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <span>در جلسه‌ی اول، مشاور با طرح پرسش‌های تخصصی، تصویر روشنی از وضعیت فعلی کسب‌وکار یا پروژه شما ارائه می‌کند و مهم‌ترین چالش‌ها، فرصت‌ها و اولویت‌های اصلی را مشخص می‌سازد. در صورت نیاز به تحلیل‌های عمیق‌تر، تهیه‌ی طرح رشد و همراهی مستمر، زمان و هزینه دقیق برآورد شده و این فرآیند تنها با هماهنگی و تأیید نهایی شما انجام خواهد شد.</span>
                         </div>
                     </label>
 
@@ -666,27 +710,29 @@
             </div>
 
             <!-- نوار دکمه‌های پایین صفحه مرحله ۳ مطابق تصویر ۵۹ با تم پاستلی سایت -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 18px 24px; box-shadow: var(--shadow-minimal);">
+            <div class="wizard-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 24px;">
                 <!-- دکمه‌های سمت راست -->
                 <div style="display: flex; align-items: center; gap: 16px;">
-                    <button type="button" class="link-clinic-start" onclick="goToStep2()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: var(--accent-teal); cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <span>→</span>
+                    <button type="button" class="link-clinic-start" onclick="goToStep2()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: #be185d; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
                         <span>مرحله قبل</span>
                     </button>
 
-                    <button type="button" onclick="goToStep4()" style="background: none; border: none; font-size: 13.5px; font-weight: 700; color: #64748b; cursor: pointer; padding: 6px 10px;">
+                    <button type="button" onclick="goToStep4()" style="background: rgba(255, 245, 248, 0.7); border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; font-size: 13.5px; font-weight: 700; color: #64748b; cursor: pointer; padding: 8px 16px; transition: all 0.2s ease;">
                         رد کردن و ادامه
                     </button>
                 </div>
 
                 <!-- دکمه بازبینی نهایی در سمت چپ -->
                 <div>
-                    <button type="button" onclick="goToStep4()" class="btn-submit-proposal" style="padding: 12px 38px; font-size: 14.5px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <button type="button" onclick="goToStep4()" class="btn-submit-proposal" style="padding: 12px 38px; font-size: 14.5px; font-weight: 700; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;">
                         <span>بازبینی نهایی</span>
-                        <span>←</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
                     </button>
                 </div>
             </div>
+
+        </div>
 
         </div>
 
@@ -695,7 +741,7 @@
              ===================================================================== -->
         <div id="section-step-4" style="display: none;">
 
-            <div class="ponisha-card" style="padding: 38px 42px; border-radius: 18px; background: #ffffff; margin-bottom: 26px;">
+            <div class="ponisha-card" style="padding: 38px 42px; border-radius: 20px; margin-bottom: 26px;">
                 <h2 style="font-size: 22px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
                     بازبینی نهایی و ثبت پروژه
                 </h2>
@@ -709,7 +755,7 @@
                         <span class="review-row-label">عنوان پروژه</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <h3 class="review-row-value" id="review-title-display">
@@ -723,7 +769,7 @@
                         <span class="review-row-label">توضیحات کامل</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <p class="review-row-value" id="review-desc-display" style="white-space: pre-line; line-height: 1.9; font-weight: 500;">
@@ -737,7 +783,7 @@
                         <span class="review-row-label">دسته‌بندی و مهارت‌ها</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <div style="font-size: 14.5px; font-weight: 700; color: var(--text-main); margin-bottom: 10px;" id="review-category-display">
@@ -754,7 +800,7 @@
                         <span class="review-row-label">بودجه</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <div class="review-row-value" id="review-budget-display">
@@ -771,7 +817,7 @@
                         <span class="review-row-label">اولویت پروژه</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <div class="review-row-value" id="review-priority-display">
@@ -785,7 +831,7 @@
                         <span class="review-row-label">پیوست‌ها</span>
                         <button type="button" class="review-edit-link" onclick="goToStep2()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <div class="review-row-value" id="review-files-display">
@@ -799,7 +845,7 @@
                         <span class="review-row-label">خدمات ارتقا پروژه</span>
                         <button type="button" class="review-edit-link" onclick="goToStep3()">
                             <span>ویرایش</span>
-                            <span>✏️</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     </div>
                     <div class="review-row-value" id="review-services-display">
@@ -807,8 +853,8 @@
                     </div>
                 </div>
 
-                <!-- ۸. مبلغ قابل پرداخت برای ثبت پروژه مطابق تصویر ۶۴ -->
-                <div style="background: #fdfafc; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 22px 24px; margin-top: 30px;">
+                <!-- ۸. مبلغ قابل پرداخت برای ثبت پروژه مطابق تصویر ۶۴ با استایل شیشه‌ای -->
+                <div style="background: rgba(255, 245, 248, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(251, 207, 232, 0.95); border-radius: 16px; padding: 24px 28px; margin-top: 30px; box-shadow: 0 8px 24px rgba(244, 114, 182, 0.08);">
                     <h3 style="font-size: 15.5px; font-weight: 800; color: var(--text-main); margin: 0 0 16px 0;">
                         مبلغ قابل پرداخت برای ثبت پروژه
                     </h3>
@@ -823,27 +869,27 @@
                         <span>۲۹,۹۰۰ تومان</span>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--text-main); padding-top: 12px; border-top: 1.5px solid #f1e4ea;">
+                    <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--text-main); padding-top: 14px; border-top: 1.5px solid rgba(251, 207, 232, 0.9);">
                         <span>مبلغ قابل پرداخت</span>
-                        <span style="color: var(--pastel-pink-hover); font-size: 18px;" id="review-total-payable">۳۲۸,۹۰۰ تومان</span>
+                        <span style="color: #be185d; font-size: 19px; font-weight: 800;" id="review-total-payable">۳۲۸,۹۰۰ تومان</span>
                     </div>
                 </div>
 
             </div>
 
             <!-- نوار دکمه‌های پایین صفحه مرحله ۴ مطابق تصویر ۶۴ با تم پاستلی سایت -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 18px 24px; box-shadow: var(--shadow-minimal);">
+            <div class="wizard-bottom-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 24px;">
                 <!-- دکمه مرحله قبل در سمت راست -->
-                <button type="button" class="link-clinic-start" onclick="goToStep3()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: var(--accent-teal); cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                    <span>→</span>
+                <button type="button" class="link-clinic-start" onclick="goToStep3()" style="background: none; border: none; font-size: 14px; font-weight: 700; color: #be185d; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
                     <span>مرحله قبل</span>
                 </button>
 
                 <!-- دکمه تایید پروژه و ادامه به پرداخت (با کلیک مستقیم آپلود و منتشر می‌شود) -->
                 <div>
-                    <button type="submit" name="submit_action" value="publish" class="btn-submit-proposal" style="padding: 13px 42px; font-size: 14.5px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <button type="submit" name="submit_action" value="publish" class="btn-submit-proposal" style="padding: 13px 42px; font-size: 14.5px; font-weight: 700; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;">
                         <span>تأیید پروژه و ادامه به پرداخت</span>
-                        <span>←</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
                     </button>
                 </div>
             </div>
@@ -956,7 +1002,7 @@
 /* Review Step 4 Styles (Images 63 & 64) */
 .review-row-block {
     padding: 18px 0;
-    border-bottom: 1.5px solid #f1f5f9;
+    border-bottom: 1.5px solid rgba(251, 207, 232, 0.7);
 }
 
 .review-row-block:last-child {
@@ -977,20 +1023,23 @@
 }
 
 .review-edit-link {
-    background: none;
-    border: none;
+    background: rgba(255, 245, 248, 0.9);
+    border: 1.5px solid rgba(251, 207, 232, 0.9);
+    border-radius: 8px;
+    padding: 5px 12px;
     font-size: 12.5px;
     font-weight: 700;
-    color: var(--accent-teal);
+    color: #be185d;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     transition: all 0.15s ease;
 }
 
 .review-edit-link:hover {
-    color: #047857;
+    background: #fdf2f8;
+    color: #9d174d;
     transform: translateX(-2px);
 }
 
@@ -1045,13 +1094,13 @@ function goToStep2() {
     document.getElementById('step-1-check').style.display = 'inline-block';
 
     document.getElementById('stepper-step-3').classList.remove('active');
-    document.getElementById('stepper-line-3').style.background = '#e2e8f0';
+    document.getElementById('stepper-line-3').style.background = 'rgba(251, 207, 232, 0.7)';
     document.getElementById('stepper-label-3').style.color = '#94a3b8';
     document.getElementById('stepper-label-3').style.fontWeight = '600';
     document.getElementById('step-2-check').style.display = 'none';
 
     document.getElementById('stepper-step-2').classList.add('active');
-    document.getElementById('stepper-line-2').style.background = 'linear-gradient(90deg, var(--pastel-pink, #f472b6) 0%, var(--accent-teal, #18bead) 100%)';
+    document.getElementById('stepper-line-2').style.background = 'linear-gradient(90deg, #f472b6 0%, #fb7185 100%)';
     document.getElementById('stepper-label-2').style.color = 'var(--text-main)';
     document.getElementById('stepper-label-2').style.fontWeight = '800';
 
@@ -1064,7 +1113,7 @@ function goToStep1() {
     document.getElementById('section-step-1').style.display = 'block';
 
     document.getElementById('stepper-step-2').classList.remove('active');
-    document.getElementById('stepper-line-2').style.background = '#e2e8f0';
+    document.getElementById('stepper-line-2').style.background = 'rgba(251, 207, 232, 0.7)';
     document.getElementById('stepper-label-2').style.color = '#94a3b8';
     document.getElementById('stepper-label-2').style.fontWeight = '600';
     document.getElementById('step-1-check').style.display = 'none';
@@ -1097,7 +1146,7 @@ function goToStep3() {
     document.getElementById('stepper-step-2').classList.remove('active');
     document.getElementById('step-2-check').style.display = 'inline-block';
     document.getElementById('stepper-step-3').classList.add('active');
-    document.getElementById('stepper-line-3').style.background = 'linear-gradient(90deg, var(--pastel-pink, #f472b6) 0%, var(--accent-teal, #18bead) 100%)';
+    document.getElementById('stepper-line-3').style.background = 'linear-gradient(90deg, #f472b6 0%, #fb7185 100%)';
     document.getElementById('stepper-label-3').style.color = 'var(--text-main)';
     document.getElementById('stepper-label-3').style.fontWeight = '800';
 
@@ -1128,10 +1177,10 @@ function toggleDetailsBox() {
 
     if (box.style.display === 'none') {
         box.style.display = 'block';
-        btn.innerHTML = '<span>بستن جزئیات</span><span>⌃</span>';
+        btn.innerHTML = '<span>بستن جزئیات</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>';
     } else {
         box.style.display = 'none';
-        btn.innerHTML = '<span>مشاهده جزئیات</span><span>▾</span>';
+        btn.innerHTML = '<span>مشاهده جزئیات</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>';
     }
 }
 
@@ -1238,7 +1287,7 @@ function goToStep4() {
     document.getElementById('step-3-check').style.display = 'inline-block';
 
     document.getElementById('stepper-step-4').classList.add('active');
-    document.getElementById('stepper-line-4').style.background = 'linear-gradient(90deg, var(--pastel-pink, #f472b6) 0%, var(--accent-teal, #18bead) 100%)';
+    document.getElementById('stepper-line-4').style.background = 'linear-gradient(90deg, #f472b6 0%, #fb7185 100%)';
     document.getElementById('stepper-label-4').style.color = 'var(--text-main)';
     document.getElementById('stepper-label-4').style.fontWeight = '800';
 
@@ -1268,7 +1317,7 @@ function populateReviewData() {
         selectedSkillsList.forEach(s => {
             const span = document.createElement('span');
             span.className = 'user-skill-pill';
-            span.style.cssText = 'font-size: 12px; padding: 4px 12px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px;';
+            span.style.cssText = 'font-size: 12px; padding: 5px 14px; background: rgba(255, 245, 248, 0.9); border: 1.5px solid rgba(251, 207, 232, 0.9); border-radius: 8px; color: #be185d; font-weight: 700;';
             span.textContent = s;
             skillsContainer.appendChild(span);
         });
