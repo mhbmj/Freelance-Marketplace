@@ -4075,4 +4075,128 @@ body.liquid-glass-active .dots-icon-circle {
     color: #be185d !important;
 }
 
+/* ==========================================================================
+   صفحه پروفایل کاربری در حالت شیشه‌ای مایع (Profile Page Liquid Glass)
+   ========================================================================== */
+body.liquid-glass-active .profile-header-card,
+body.liquid-glass-active .profile-section-card,
+body.liquid-glass-active .gauge-card {
+    background: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 12px 35px rgba(244, 114, 182, 0.07), inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+    border-radius: 20px !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.liquid-glass-active .profile-header-card:hover,
+body.liquid-glass-active .profile-section-card:hover,
+body.liquid-glass-active .gauge-card:hover {
+    border-color: rgba(251, 207, 232, 0.95) !important;
+    box-shadow: 0 16px 45px rgba(244, 114, 182, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+}
+
+body.liquid-glass-active .badge-new-user {
+    background: rgba(255, 245, 248, 0.85) !important;
+    color: #be185d !important;
+    border: 1px solid rgba(251, 207, 232, 0.85) !important;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08) !important;
+    border-radius: 12px !important;
+}
+
+body.liquid-glass-active .location-tag-btn {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(251, 207, 232, 0.8) !important;
+    color: var(--text-muted) !important;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.06) !important;
+    border-radius: 12px !important;
+}
+
+body.liquid-glass-active .location-tag-btn:hover {
+    background: rgba(255, 245, 248, 0.9) !important;
+    border-color: var(--pastel-pink) !important;
+    color: #be185d !important;
+}
+
+body.liquid-glass-active .btn-public-profile {
+    background: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+    color: var(--text-main) !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.07), inset 0 1px 1px #fff !important;
+    border-radius: 10px !important;
+}
+
+body.liquid-glass-active .btn-public-profile:hover {
+    background: rgba(255, 245, 248, 0.95) !important;
+    border-color: rgba(251, 207, 232, 0.95) !important;
+    color: #be185d !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(244, 114, 182, 0.12) !important;
+}
+
+body.liquid-glass-active .btn-add-section {
+    color: #be185d !important;
+    background: rgba(255, 245, 248, 0.75) !important;
+    border: 1px solid rgba(251, 207, 232, 0.8) !important;
+    padding: 5px 14px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08) !important;
+    transition: all 0.2s ease !important;
+}
+
+body.liquid-glass-active .btn-add-section:hover {
+    background: rgba(255, 245, 248, 0.95) !important;
+    border-color: var(--pastel-pink) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.14) !important;
+}
+
+body.liquid-glass-active .avatar-edit-badge {
+    background: rgba(255, 245, 248, 0.95) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.95) !important;
+    color: #be185d !important;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.16) !important;
+    transition: all 0.2s ease !important;
+}
+
+body.liquid-glass-active .avatar-edit-badge:hover {
+    transform: scale(1.1) !important;
+    background: #ffffff !important;
+    border-color: var(--pastel-pink) !important;
+}
+
+body.liquid-glass-active .modal-card {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #ffffff !important;
+    border-radius: 20px !important;
+}
+
+body.liquid-glass-active .project-filter-tab {
+    background: rgba(255, 255, 255, 0.6) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.7) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    color: var(--text-muted) !important;
+    border-radius: 12px !important;
+    transition: all 0.2s ease !important;
+}
+
+body.liquid-glass-active .project-filter-tab.active,
+body.liquid-glass-active .project-filter-tab:hover {
+    background: linear-gradient(135deg, rgba(255, 245, 248, 0.95) 0%, rgba(253, 232, 241, 0.95) 100%) !important;
+    border-color: var(--pastel-pink) !important;
+    color: #be185d !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.15) !important;
+}
+
+
+
 
