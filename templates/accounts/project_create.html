@@ -69,10 +69,6 @@
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                         </svg>
                     </a>
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                    </a>
                 {% else %}
                     <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ورود</a>
                     <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ثبت‌نام</a>
@@ -141,10 +137,14 @@
     </div>
 
 
-    <!-- =====================================================================
-         مرحله ۱: انتخاب روش ثبت پروژه (مطابق تصویر ۴۶ پونیشا)
-         ===================================================================== -->
-    <div id="section-step-1" style="display: {% if step == '2' %}none{% else %}block{% endif %};">
+    <!-- فرم چندمرحله‌ای ایجاد و ثبت پروژه -->
+    <form method="post" action="{% url 'project_create' %}?step=2" enctype="multipart/form-data" id="project-form-step2">
+        {% csrf_token %}
+
+        <!-- =====================================================================
+             مرحله ۱: انتخاب روش ثبت پروژه (مطابق تصویر ۴۶ پونیشا)
+             ===================================================================== -->
+        <div id="section-step-1" style="display: {% if step == '2' %}none{% else %}block{% endif %};">
         <div class="ponisha-card" style="padding: 38px 42px; border-radius: 20px; margin-bottom: 26px;">
             <h2 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
                 روش ثبت پروژه را انتخاب کنید
@@ -206,10 +206,7 @@
             <span>فرم ثبت دستی فعال است؛ عنوان و جزئیات پروژه را خودتان وارد کنید.</span>
         </div>
 
-        <form method="post" action="{% url 'project_create' %}?step=2" enctype="multipart/form-data" id="project-form-step2">
-            {% csrf_token %}
-
-            <!-- کارت ۱: شرح پروژه (مطابق تصویر ۵۱) -->
+        <!-- کارت ۱: شرح پروژه (مطابق تصویر ۵۱) -->
             <div class="ponisha-card" style="padding: 32px 36px; border-radius: 20px; margin-bottom: 24px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.7);">
                     <div>
@@ -433,7 +430,6 @@
                     </button>
                 </div>
             </div>
-        </div>
         </div>
 
         <!-- =====================================================================
@@ -731,8 +727,6 @@
                     </button>
                 </div>
             </div>
-
-        </div>
 
         </div>
 
