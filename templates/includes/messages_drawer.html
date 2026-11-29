@@ -1,20 +1,20 @@
 {% load persian_tags %}
-<!-- دراور کشویی پیام‌ها و پشتیبانی (Messages & Support Drawer) مطابق تصاویر ۳۷ و ۳۸ پونیشا با تم پاستلی -->
+<!-- دراور کشویی پیام‌ها و پشتیبانی (Messages & Support Drawer) با طراحی شیشه‌ای مایع (Liquid Glass) و مینیمال پاستلی -->
 <style>
-/* استایل‌های مستقل و هماهنگ با تم پاستلی سایت */
+/* استایل‌های شیشه‌ای مایع دراور پیام‌ها */
 .messages-drawer-backdrop {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    background: rgba(30, 20, 25, 0.4) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
+    background: rgba(25, 15, 20, 0.28) !important;
+    backdrop-filter: blur(8px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
     z-index: 2400 !important;
     opacity: 0 !important;
     visibility: hidden !important;
-    transition: opacity 0.25s ease, visibility 0.25s ease !important;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .messages-drawer-backdrop.open {
@@ -26,17 +26,20 @@
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
-    width: 360px !important;
+    width: 375px !important;
     max-width: 92vw !important;
     height: 100vh !important;
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(34px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+    border-right: 1.5px solid rgba(255, 255, 255, 0.85) !important;
     z-index: 2500 !important;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.16) !important;
+    box-shadow: 0 20px 60px rgba(244, 114, 182, 0.16), inset -1px 0 2px rgba(255, 255, 255, 0.9) !important;
     display: flex !important;
     flex-direction: column !important;
     direction: rtl !important;
     transform: translateX(-100%) !important;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
     box-sizing: border-box !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -50,10 +53,12 @@
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    border-bottom: 1.5px solid var(--border-card, #f3e8ee) !important;
-    background: #ffffff !important;
+    border-bottom: 1.5px solid rgba(251, 207, 232, 0.6) !important;
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
     flex-shrink: 0 !important;
-    height: 52px !important;
+    height: 54px !important;
     box-sizing: border-box !important;
     position: relative !important;
 }
@@ -64,7 +69,7 @@
     height: 100% !important;
 }
 
-/* دو تب به صورت ۵۰٪ و ۵۰٪ مطابق تصاویر ۳۷ و ۳۸ */
+/* دو تب به صورت ۵۰٪ و ۵۰٪ با استایل تمیز و پاستلی */
 .messages-drawer-tab {
     flex: 1 !important;
     height: 100% !important;
@@ -75,7 +80,7 @@
     font-weight: 700 !important;
     color: var(--text-muted, #64748b) !important;
     cursor: pointer !important;
-    transition: all 0.2s ease !important;
+    transition: all 0.25s ease !important;
     font-family: inherit !important;
     display: flex !important;
     align-items: center !important;
@@ -86,44 +91,45 @@
 
 .messages-drawer-tab:hover {
     color: var(--pastel-pink-hover, #be185d) !important;
-    background: #fff5f8 !important;
+    background: rgba(253, 242, 248, 0.5) !important;
 }
 
-/* تب فعال با تم صورتی و پاستلی اختصاصی سایت */
+/* تب فعال با رنگ صورتی پاستلی ملایم شیشه‌ای */
 .messages-drawer-tab.active {
     color: var(--pastel-pink-hover, #be185d) !important;
     border-bottom-color: var(--pastel-pink, #f472b6) !important;
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.7) !important;
 }
 
 .messages-drawer-close {
     position: absolute !important;
-    left: 8px !important;
+    left: 10px !important;
     top: 50% !important;
     transform: translateY(-50%) !important;
     background: transparent !important;
     border: none !important;
     font-size: 16px !important;
-    color: #9ca3af !important;
+    color: #94a3b8 !important;
     cursor: pointer !important;
-    padding: 6px 8px !important;
-    border-radius: 6px !important;
-    transition: color 0.15s ease !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease !important;
     outline: none !important;
     z-index: 2 !important;
 }
 
 .messages-drawer-close:hover {
-    color: #1e293b !important;
+    color: #be185d !important;
+    background: rgba(253, 242, 248, 0.6) !important;
 }
 
-/* تفکیک قطعی محتوای تب‌ها: تب غیرفعال قطعاً مخفی است */
+/* تفکیک قطعی محتوای تب‌ها */
 .messages-drawer-content {
     display: none;
     flex-direction: column;
     flex: 1;
     overflow-y: auto;
-    background: #ffffff;
+    background: transparent;
     box-sizing: border-box;
     position: relative;
 }
@@ -134,27 +140,32 @@
 
 .messages-drawer-search {
     padding: 14px 16px !important;
-    border-bottom: 1px solid #f8fafc !important;
+    border-bottom: 1px solid rgba(251, 207, 232, 0.45) !important;
+    background: rgba(255, 255, 255, 0.3) !important;
     flex-shrink: 0 !important;
 }
 
 .messages-drawer-search-input {
     width: 100% !important;
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.75) !important;
+    border-radius: 10px !important;
     padding: 9px 14px !important;
     font-size: 13px !important;
     font-family: inherit !important;
     color: var(--text-main, #1e293b) !important;
     box-sizing: border-box !important;
-    transition: border-color 0.2s ease, background 0.2s ease !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1px 2px #ffffff !important;
+    transition: all 0.25s ease !important;
 }
 
 .messages-drawer-search-input:focus {
     outline: none !important;
     border-color: var(--pastel-pink, #f472b6) !important;
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.15) !important;
 }
 
 .messages-drawer-empty {
@@ -171,8 +182,10 @@
 
 .messages-drawer-footer {
     padding: 16px 18px !important;
-    border-top: 1.5px solid var(--border-card, #f3e8ee) !important;
-    background: #ffffff !important;
+    border-top: 1.5px solid rgba(251, 207, 232, 0.6) !important;
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
     margin-top: auto !important;
     flex-shrink: 0 !important;
 }
@@ -185,38 +198,45 @@
     gap: 8px !important;
     background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%) !important;
     color: #ffffff !important;
-    border: 1.5px solid var(--pastel-pink-border, #fbcfe8) !important;
+    border: 1px solid var(--pastel-pink) !important;
     border-radius: 10px !important;
     padding: 12px 18px !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
-    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.3) !important;
     font-family: inherit !important;
     outline: none !important;
 }
 
 .btn-new-ticket:hover {
     background: linear-gradient(135deg, var(--pastel-pink-hover, #db2777) 0%, #be185d 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 6px 18px rgba(244, 114, 182, 0.45) !important;
+    transform: translateY(-1px) scale(1.01) !important;
+    box-shadow: 0 6px 18px rgba(190, 24, 93, 0.35) !important;
 }
 
 .proposal-message-card {
     display: flex;
     gap: 12px;
     padding: 12px 14px;
-    border-radius: 12px;
+    border-radius: 14px;
     text-decoration: none;
     color: inherit;
-    transition: all 0.2s ease;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
 }
 
 .proposal-message-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    transform: translateY(-2px) scale(1.01) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-color: rgba(244, 114, 182, 0.55) !important;
+    box-shadow: 0 10px 24px rgba(244, 114, 182, 0.16), inset 0 1px 2px #ffffff !important;
 }
 </style>
 
@@ -255,15 +275,15 @@
 
                 {% if user_received_messages %}
                     <div style="font-size: 12px; font-weight: 700; color: #be185d; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
-                        <span>✉️</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                         <span>پیام‌های جدید شما:</span>
                     </div>
                     {% for msg in user_received_messages %}
                         <a href="{% if msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}"
                            class="proposal-message-card"
                            id="user-msg-card-{{ msg.id }}"
-                           style="background: {% if not msg.is_read %}#fff5f8{% else %}#ffffff{% endif %}; border: 1.5px solid {% if not msg.is_read %}#fbcfe8{% else %}#e2e8f0{% endif %}; display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; text-decoration: none; color: inherit; transition: all 0.2s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: {% if msg.message_type == 'PROPOSAL_ACCEPTED' %}#059669{% else %}#db2777{% endif %}; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                           style="background: {% if not msg.is_read %}rgba(253, 242, 248, 0.85){% else %}rgba(255, 255, 255, 0.65){% endif %}; border: 1.5px solid {% if not msg.is_read %}rgba(244, 114, 182, 0.45){% else %}rgba(255, 255, 255, 0.85){% endif %}; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: {% if msg.message_type == 'PROPOSAL_ACCEPTED' %}#059669{% else %}#db2777{% endif %}; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
                                 {% if msg.sender.avatar_url %}
                                     <img src="{{ msg.sender.avatar_url }}" alt="فرستنده" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -297,7 +317,7 @@
                                         <span></span>
                                     {% endif %}
                                     {% if not msg.is_read %}
-                                        <span style="background: #e11d48; color: #fff; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 800;">
+                                        <span style="background: #e11d48; color: #fff; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
                                             جدید
                                         </span>
                                     {% endif %}
@@ -309,7 +329,7 @@
 
                 {% if freelancer_accepted_proposals %}
                     <div style="font-size: 12px; font-weight: 700; color: #059669; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
-                        <span>🎉</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                         <span>پیشنهادهای پذیرفته‌شده شما:</span>
                     </div>
                     {% for prop in freelancer_accepted_proposals %}
@@ -318,8 +338,8 @@
                            id="prop-msg-card-acc-{{ prop.id }}"
                            data-prop-id="acc-{{ prop.id }}"
                            onclick="markProposalAsRead('acc-{{ prop.id }}')"
-                           style="background: #f0fdf4; border: 1.5px solid #bbf7d0; display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; text-decoration: none; color: inherit; transition: all 0.2s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #059669; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                           style="background: rgba(240, 253, 244, 0.8); border: 1.5px solid rgba(187, 247, 208, 0.9); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #059669; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);">
                                 {% if prop.project.employer.avatar_url %}
                                     <img src="{{ prop.project.employer.avatar_url }}" alt="کارفرما" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -362,8 +382,8 @@
                            id="prop-msg-card-{{ prop.id }}"
                            data-prop-id="{{ prop.id }}"
                            onclick="markProposalAsRead('{{ prop.id }}')"
-                           style="background: #fff5f8; border: 1.5px solid #fbcfe8; display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; text-decoration: none; color: inherit; transition: all 0.2s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #9ca3af; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                           style="background: rgba(253, 242, 248, 0.85); border: 1.5px solid rgba(244, 114, 182, 0.45); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #be185d; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.2);">
                                 {% if prop.freelancer.avatar_url %}
                                     <img src="{{ prop.freelancer.avatar_url }}" alt="آواتار" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -387,7 +407,7 @@
                                     <span style="color: var(--pastel-pink-hover); font-weight: 700;">
                                         مبلغ: {{ prop.bid_amount|price_format }} تومان
                                     </span>
-                                    <span class="badge-new-tag" id="prop-new-badge-{{ prop.id }}" style="background: #e11d48; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800;">
+                                    <span class="badge-new-tag" id="prop-new-badge-{{ prop.id }}" style="background: #e11d48; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
                                         جدید
                                     </span>
                                 </div>
@@ -414,24 +434,24 @@
             <!-- لیست تیکت‌ها پس از ثبت در اینجا نمایش داده می‌شود -->
         </div>
 
-        <!-- دکمه تیکت جدید فقط در تب پشتیبانی -->
+        <!-- دکمه تیکت جدید فقط در تب پشتیبانی با استایل شیشه‌ای پاستلی -->
         <div class="messages-drawer-footer">
             <button type="button" class="btn-new-ticket" onclick="openNewTicketModal()">
-                <span>✏️</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 <span>تیکت جدید</span>
             </button>
         </div>
     </div>
 </div>
 
-<!-- مودال ارتباط با پشتیبانی (مطابق دقیق تصویر ۶۲ پونیشا بدون آپلود فایل) -->
+<!-- مودال ارتباط با پشتیبانی (مطابق دقیق تصویر ۶۲ پونیشا با استایل Liquid Glass) -->
 <div class="modal-backdrop" id="ticket-modal" style="display: none; align-items: center; justify-content: center;" onclick="if(event.target===this) closeNewTicketModal()">
-    <div class="modal-card" style="background: #ffffff !important; max-width: 560px; width: 95%; padding: 28px 32px; border-radius: 18px; box-sizing: border-box; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22); position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 22px;">
+    <div class="modal-card" style="background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(30px) saturate(180%) !important; -webkit-backdrop-filter: blur(30px) saturate(180%) !important; border: 1.5px solid rgba(255, 255, 255, 0.9) !important; max-width: 560px; width: 95%; padding: 28px 32px; border-radius: 20px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(244, 114, 182, 0.2), inset 0 1px 2px #fff !important; position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.5); margin-bottom: 22px;">
             <h3 style="font-size: 18px; font-weight: 800; color: #1e293b; margin: 0;">
                 ارتباط با پشتیبانی
             </h3>
-            <button type="button" class="user-drawer-close-btn" onclick="closeNewTicketModal()" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8;">✕</button>
+            <button type="button" class="user-drawer-close-btn" onclick="closeNewTicketModal()" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8; transition: color 0.2s;">✕</button>
         </div>
 
         <form onsubmit="submitNewTicket(event)">
@@ -439,22 +459,23 @@
                 <label class="form-label" for="ticket_subject" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     موضوع
                 </label>
-                <input type="text" id="ticket_subject" class="form-input" placeholder="موضوع تیکت خود را وارد کنید..." required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: #ffffff; color: #1e293b;">
+                <input type="text" id="ticket_subject" class="form-input" placeholder="موضوع تیکت خود را وارد کنید..." required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.7); color: #1e293b;">
             </div>
 
             <div class="form-group" style="margin-bottom: 24px;">
                 <label class="form-label" for="ticket_message" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     توضیحات
                 </label>
-                <textarea id="ticket_message" class="form-input" rows="6" placeholder="شرح کامل پیام، درخواست یا سوال خود را اینجا بنویسید..." required style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: #ffffff; color: #1e293b;"></textarea>
+                <textarea id="ticket_message" class="form-input" rows="6" placeholder="شرح کامل پیام، درخواست یا سوال خود را اینجا بنویسید..." required style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: rgba(255, 255, 255, 0.7); color: #1e293b;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
-                <button type="button" class="btn-cancel-modal" onclick="closeNewTicketModal()" style="background: transparent; border: 1.5px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+                <button type="button" class="btn-cancel-modal" onclick="closeNewTicketModal()" style="background: rgba(255, 255, 255, 0.7); border: 1.5px solid rgba(226, 232, 240, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
                     انصراف
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 8px; padding: 11px 34px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
-                    تایید ✔
+                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, rgba(255, 245, 248, 0.95) 0%, rgba(253, 232, 240, 0.95) 100%); color: #be185d; border: 1.5px solid rgba(251, 207, 232, 0.9); border-radius: 10px; padding: 11px 34px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2); display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>ثبت تیکت</span>
                 </button>
             </div>
         </form>
@@ -535,7 +556,7 @@ function submitNewTicket(e) {
         container.style.gap = '10px';
 
         const ticketCard = document.createElement('div');
-        ticketCard.style.cssText = 'background: #ffffff; border: 1.5px solid var(--border-card, #f3e8ee); border-radius: 10px; padding: 14px 16px; text-align: right; box-shadow: 0 2px 6px rgba(0,0,0,0.03);';
+        ticketCard.style.cssText = 'background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(251, 207, 232, 0.7); border-radius: 14px; padding: 14px 16px; text-align: right; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.08);';
         ticketCard.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <strong style="font-size: 13.5px; color: var(--text-main, #1e293b);">${subject}</strong>
@@ -580,8 +601,8 @@ function applyReadStateToCard(propId) {
     const card = document.getElementById('prop-msg-card-' + propId);
     const badge = document.getElementById('prop-new-badge-' + propId);
     if (card) {
-        card.style.background = '#ffffff';
-        card.style.borderColor = '#e2e8f0';
+        card.style.background = 'rgba(255, 255, 255, 0.65)';
+        card.style.borderColor = 'rgba(255, 255, 255, 0.85)';
     }
     if (badge) {
         badge.style.display = 'none';
