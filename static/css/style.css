@@ -867,24 +867,25 @@ body {
 
 .btn-view-projects {
     display: inline-block;
-    padding: 11px 26px;
-    background: linear-gradient(135deg, #fef08a 0%, #ffe86f 100%);
-    border: 1.5px solid #facc15;
-    color: #713f12;
+    padding: 10px 24px;
+    background: #fff5f8;
+    border: 1.5px solid #fbcfe8;
+    color: #be185d;
     border-radius: 10px;
     font-size: 13.5px;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.2);
+    box-shadow: 0 2px 8px rgba(244, 114, 182, 0.1);
     transition: all 0.2s ease;
 }
 
 .btn-view-projects:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
-    box-shadow: 0 6px 18px rgba(234, 179, 8, 0.32);
+    background: #fdf2f8;
+    border-color: #f472b6;
+    color: #9d174d;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2);
     transform: translateY(-2px);
-    color: #552f0a;
 }
 
 /* Empty Tab Box (برای پیشنهادات و محصولات) */
@@ -1061,29 +1062,30 @@ body {
     justify-content: center;
     gap: 8px;
     padding: 10px 24px;
-    background: linear-gradient(135deg, #fef08a47 0%, #fffdb6 100%);
-    border: 1.5px solid #f6ff9e;
-    color: #713f12;
+    background: #fff5f8;
+    border: 1.5px solid #fbcfe8;
+    color: #be185d;
     border-radius: 10px;
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(234, 179, 8, 0.28);
+    box-shadow: 0 2px 8px rgba(244, 114, 182, 0.1);
     transition: all 0.2s ease;
     text-decoration: none;
     line-height: 1.4;
 }
 
 .btn-bid:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
-    box-shadow: 0 6px 20px rgba(234, 179, 8, 0.38);
+    background: #fdf2f8;
+    border-color: #f472b6;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2);
     transform: translateY(-2px);
-    color: #552f0a;
+    color: #9d174d;
 }
 
 .btn-bid:active {
     transform: translateY(1px);
-    box-shadow: 0 2px 6px rgba(234, 179, 8, 0.2);
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.1);
 }
 
 /* ==========================================================================
@@ -1322,27 +1324,30 @@ body {
     color: #be185d;
 }
 
-/* Header Action Button (ثبت سریع پروژه - زرد پاستلی) */
+/* Header Action Button (ثبت سریع پروژه - صورتی پاستلی ملایم شیشه‌ای) */
 .btn-quick-project {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 18px;
-    background: linear-gradient(135deg, #33b5a854 0%, #18bead87 100%);
-    border: 1.5px solid #18bead00;
-    color: #0c0a07d6;
+    padding: 8px 18px;
+    background: #fff5f8;
+    border: 1.5px solid #fbcfe8;
+    color: #be185d;
     border-radius: 10px;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08);
 }
 
 .btn-quick-project:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+    background: #fdf2f8;
+    border-color: #f472b6;
+    color: #9d174d;
     transform: translateY(-1px);
-    color: #552f0a;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.16);
 }
 
 
@@ -1636,20 +1641,23 @@ body {
     left: 6px;
     top: 50%;
     transform: translateY(-50%);
-    padding: 9px 20px;
-    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
-    border: 1px solid #facc15;
-    color: #713f12;
+    padding: 9px 22px;
+    background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-hover) 100%);
+    border: 1px solid var(--pastel-pink);
+    color: #ffffff;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s ease;
+    box-shadow: 0 2px 10px rgba(244, 114, 182, 0.3);
+    transition: all 0.2s ease;
 }
 
 .hero-search-btn:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+    background: linear-gradient(135deg, var(--pastel-pink-hover) 0%, var(--pastel-pink-dark) 100%);
+    border-color: var(--pastel-pink-hover);
     transform: translateY(-50%) scale(1.02);
+    box-shadow: 0 4px 14px rgba(190, 24, 93, 0.35);
 }
 
 .hero-trust-bar {
@@ -1903,19 +1911,23 @@ body {
 .btn-slider-action {
     display: inline-block;
     padding: 8px 18px;
-    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
-    border: 1.5px solid #facc15;
-    color: #713f12;
+    background: #fff5f8;
+    border: 1.5px solid #fbcfe8;
+    color: #be185d;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
     transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08);
 }
 
 .btn-slider-action:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+    background: #fdf2f8;
+    border-color: #f472b6;
+    color: #9d174d;
     transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(244, 114, 182, 0.16);
 }
 
 /* ==========================================================================
@@ -3050,23 +3062,24 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
-    border: 1.5px solid #facc15;
-    color: #713f12;
+    background: #fff5f8;
+    border: 1.5px solid #fbcfe8;
+    color: #be185d;
     border-radius: 10px;
     padding: 8px 18px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25);
+    box-shadow: 0 2px 8px rgba(244, 114, 182, 0.1);
     transition: all 0.2s ease;
 }
 
 .btn-invite-freelancer:hover {
-    background: linear-gradient(135deg, #fef9c3 0%, #facc15 100%);
+    background: #fdf2f8;
+    border-color: #f472b6;
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(234, 179, 8, 0.35);
-    color: #552f0a;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.2);
+    color: #9d174d;
 }
 
 /* ==========================================================================
