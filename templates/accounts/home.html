@@ -134,21 +134,22 @@ body.liquid-glass-active .hero-search-input {
 }
 
 body.liquid-glass-active .hero-search-btn {
-    background: rgba(255, 255, 255, 0.85) !important;
-    border: 1.5px solid rgba(244, 114, 182, 0.45) !important;
+    background: #fff5f8 !important;
+    border: 1.5px solid #fbcfe8 !important;
     backdrop-filter: blur(14px) !important;
-    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
-    color: #1e293b !important;
+    box-shadow: 0 2px 8px rgba(244, 114, 182, 0.12) !important;
+    color: #be185d !important;
     font-weight: 700 !important;
     border-radius: 10px !important;
-    transition: all 0.3s ease !important;
+    transition: all 0.25s ease !important;
 }
 
 body.liquid-glass-active .hero-search-btn:hover {
     background: #fdf2f8 !important;
     border-color: #f472b6 !important;
-    transform: translateY(-50%) scale(1.04) !important;
-    box-shadow: 0 8px 22px rgba(244, 114, 182, 0.28) !important;
+    transform: translateY(-50%) scale(1.02) !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.22) !important;
+    color: #9d174d !important;
 }
 
 body.liquid-glass-active .quick-category-card {
@@ -200,18 +201,22 @@ body.liquid-glass-active .site-footer {
 }
 
 body.liquid-glass-active .btn-quick-project {
-    background: rgba(255, 255, 255, 0.75) !important;
-    border: 1.5px solid rgba(244, 114, 182, 0.5) !important;
-    color: #0f172a !important;
-    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.15), inset 0 1px 2px #ffffff !important;
+    background: #fff5f8 !important;
+    border: 1.5px solid #fbcfe8 !important;
+    color: #be185d !important;
+    box-shadow: 0 2px 8px rgba(244, 114, 182, 0.12), inset 0 1px 2px #ffffff !important;
     backdrop-filter: blur(12px) !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    transition: all 0.2s ease !important;
 }
 
 body.liquid-glass-active .btn-quick-project:hover {
     background: #fdf2f8 !important;
     border-color: #f472b6 !important;
-    transform: translateY(-1px) scale(1.02) !important;
-    color: #be185d !important;
+    transform: translateY(-1px) !important;
+    color: #9d174d !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.22) !important;
 }
 
 /* آیکون‌های مینیمال مشکی */
@@ -820,39 +825,10 @@ body.liquid-glass-active .btn-quick-project:hover {
 {% endif %}
 
 <script>
-// تعویض زنده تم شیشه‌ای مایع (Liquid Glass)
-    const isGlass = document.body.classList.toggle('liquid-glass-active');
-    const backdrop = document.getElementById('liquid-glass-backdrop');
-
-    if (backdrop) {
-        backdrop.style.display = isGlass ? 'block' : 'none';
-    }
-
-    if (btnText) {
-        btnText.textContent = isGlass
-            ? 'طراحی شیشه‌ای مایع (Liquid Glass) فعال است'
-            : 'طراحی کلاسیک پاستلی فعال است';
-    }
-
-    try {
-        localStorage.setItem('liquid_glass_preference', isGlass ? 'enabled' : 'disabled');
-    } catch(e) {}
-}
-
 document.addEventListener('DOMContentLoaded', function() {
-    // فعال‌سازی پیش‌فرض حالت شیشه‌ای مایع (Liquid Glass) جهت تست
-    const saved = localStorage.getItem('liquid_glass_preference');
-    if (saved !== 'disabled') {
-        document.body.classList.add('liquid-glass-active');
-        const backdrop = document.getElementById('liquid-glass-backdrop');
-        if (backdrop) backdrop.style.display = 'block';
-        if (btnText) btnText.textContent = 'طراحی شیشه‌ای مایع (Liquid Glass) فعال است';
-    } else {
-        document.body.classList.add('liquid-glass-active');
-        const backdrop = document.getElementById('liquid-glass-backdrop');
-        if (backdrop) backdrop.style.display = 'none';
-        if (btnText) btnText.textContent = 'طراحی کلاسیک پاستلی فعال است';
-    }
+    document.body.classList.add('liquid-glass-active');
+    const backdrop = document.getElementById('liquid-glass-backdrop');
+    if (backdrop) backdrop.style.display = 'block';
 });
 </script>
 {% endblock %}
