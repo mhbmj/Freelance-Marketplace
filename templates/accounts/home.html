@@ -20,9 +20,13 @@
 .projects-dual-grid .slider-project-card {
     flex: none !important;
     width: 100% !important;
-    min-height: 200px !important;
+    min-height: 220px !important;
     padding: 24px 22px !important;
     border-radius: 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
 }
 </style>
 
@@ -649,8 +653,8 @@ body.liquid-glass-active .btn-quick-project:hover {
                     </svg>
                 </div>
                 <div>
-                    <h4 class="slider-action-title" style="color: #0f172a;">پروژه خود را ثبت کنید</h4>
-                    <p class="slider-action-desc" style="color: #64748b;">
+                    <h4 class="slider-action-title" style="color: #0f172a; font-size: 20px; font-weight: 800; margin-bottom: 8px;">پروژه خود را ثبت کنید</h4>
+                    <p class="slider-action-desc" style="color: #64748b; font-size: 13px; line-height: 1.7;">
                         با ثبت سریع پروژه، بهترین فریلنسرهای متخصص برای شما پیشنهاد ارسال می‌کنند.
                     </p>
                 </div>
@@ -663,35 +667,64 @@ body.liquid-glass-active .btn-quick-project:hover {
             {% if latest_projects %}
                 {% for proj in latest_projects %}
                     <div class="slider-project-card">
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px; color: #64748b;">
-                                <span style="background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(251, 207, 232, 0.6); padding: 2px 8px; border-radius: 6px;">
-                                    {{ proj.created_at|timesince }} پیش
-                                </span>
-                                <span style="color: #be185d; font-weight: 700;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 11.5px; color: #64748b; flex-wrap: wrap; gap: 6px;">
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span style="background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(251, 207, 232, 0.7); padding: 3px 8px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                        {{ proj.created_at|timesince|to_fa }} پیش
+                                    </span>
+                                    <span style="background: rgba(254, 242, 242, 0.85); border: 1px solid rgba(254, 202, 202, 0.7); color: #be185d; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 14 14"></polyline>
+                                        </svg>
+                                        مهلت: {{ proj.deadline_days_fa }} روز
+                                    </span>
+                                </div>
+                                <span style="color: #be185d; font-weight: 800; font-size: 11.5px; background: rgba(253, 242, 248, 0.9); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(251, 207, 232, 0.6);">
                                     {{ proj.get_pricing_type_display }}
                                 </span>
                             </div>
 
-                            <h4 style="font-size: 14.5px; font-weight: 800; color: #0f172a; line-height: 1.5; margin-bottom: 8px;">
-                                <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
+                            <h4 style="font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.45; margin-bottom: 10px;">
+                                <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit; transition: color 0.2s;" onmouseover="this.style.color='#be185d'" onmouseout="this.style.color='#0f172a'">
                                     {{ proj.title }}
                                 </a>
                             </h4>
 
-                            <p style="font-size: 12px; color: #475569; line-height: 1.7; margin-bottom: 12px;">
-                                {{ proj.description|truncatewords:16 }}
+                            <p style="font-size: 13px; color: #475569; line-height: 1.8; margin-bottom: 14px;">
+                                {{ proj.description|truncatewords:20 }}
                             </p>
+
+                            {% if proj.projectskill_set.all %}
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+                                    {% for ps in proj.projectskill_set.all|slice:":3" %}
+                                        <span style="font-size: 11px; font-weight: 600; color: #475569; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(251, 207, 232, 0.6); padding: 2px 8px; border-radius: 6px;">
+                                            {{ ps.skill.name }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
 
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(251, 207, 232, 0.4); font-size: 11.5px; margin-bottom: 12px;">
-                                <span style="color: #64748b;">بودجه:</span>
-                                <span style="font-weight: 800; color: #0f172a;">{{ proj.budget|price_en }} تومان</span>
+                        <div style="margin-top: auto;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(251, 207, 232, 0.5); font-size: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                                <div style="display: flex; align-items: center; gap: 4px; color: #64748b;">
+                                    <span>مهلت تحویل:</span>
+                                    <strong style="color: #0f172a; font-weight: 700;">{{ proj.deadline_days_fa }} روز</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="color: #64748b;">بودجه:</span>
+                                    <strong style="font-weight: 800; font-size: 16px; color: #be185d;">{{ proj.budget|price_format }} تومان</strong>
+                                </div>
                             </div>
 
-                            <a href="{% url 'project_detail' proj.id %}" class="btn-pink" style="padding: 8px 14px; font-size: 12px; text-decoration: none; background: rgba(255, 255, 255, 0.85); color: #0f172a; border: 1.5px solid rgba(244, 114, 182, 0.5); box-shadow: 0 4px 12px rgba(244, 114, 182, 0.12); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;">
-                                <span>ارسال پیشنهاد</span>
+                            <a href="{% url 'project_detail' proj.id %}" class="btn-pink" style="padding: 10px 16px; font-size: 12.5px; text-decoration: none; background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1.5px solid rgba(244, 114, 182, 0.5); box-shadow: 0 4px 12px rgba(244, 114, 182, 0.12); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; border-radius: 12px;">
+                                <span>مشاهده پروژه و ارسال پیشنهاد</span>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>

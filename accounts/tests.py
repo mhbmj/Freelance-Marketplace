@@ -486,7 +486,7 @@ class AuthenticationTests(TestCase):
         self.assertContains(res_pf_post, 'نمونه‌کار جدید با موفقیت ایجاد و ثبت گردید')
         self.assertContains(res_pf_post, 'طراحی پنل کاربری فین‌تک')
         self.assertContains(res_pf_post, 'طراح ارشد محصول')
-        self.assertContains(res_pf_post, '15 روز')
+        self.assertContains(res_pf_post, '۱۵ روز')
 
     def test_avatar_upload_valid_and_invalid_formats(self):
         """آزمون آپلود تصویر پروفایل مطابق شرایط عکس ۲۰ (حجم ۵MB و فرمت‌های مجاز)"""
@@ -558,7 +558,7 @@ class AuthenticationTests(TestCase):
         res = self.client.get(detail_url)
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'توسعه اپلیکیشن IoT با ESP32')
-        self.assertContains(res, '25,000,000 تومان')
+        self.assertContains(res, '۲۵,۰۰۰,۰۰۰ تومان')
         self.assertContains(res, 'C++')
         self.assertContains(res, 'ارسال پیشنهاد')
 
@@ -878,6 +878,45 @@ class AuthenticationTests(TestCase):
         self.assertEqual(prop1.status, 'ACCEPTED')
         self.assertEqual(draft_proj.status, 'IN_PROGRESS')
 
+        # بررسی ایجاد خودکار پیام تایید پیشنهاد در پیام‌های فریلنسر
+        from accounts.models import Message
+        acceptance_msg = Message.objects.filter(
+            receiver=f1,
+            project=draft_proj,
+            message_type='PROPOSAL_ACCEPTED'
+        ).first()
+        self.assertIsNotNone(acceptance_msg)
+        self.assertEqual(acceptance_msg.sender, self.user)
+        self.assertIn('پذیرفته شد', acceptance_msg.content)
+        self.assertFalse(acceptance_msg.is_read)
+
+        # ورود فریلنسر ۱ و بررسی مشاهده پروژه در تب «پروژه‌های در حال انجام» داشبورد
+        self.client.login(email='fl1@test.com', password='Password123')
+        res_fl_dash = self.client.get(reverse('dashboard') + '?tab=in_progress')
+        self.assertEqual(res_fl_dash.status_code, 200)
+        self.assertContains(res_fl_dash, 'پروژه‌های در حال انجام شما')
+        self.assertContains(res_fl_dash, 'پروژه پیش‌نویس داشبورد')
+        self.assertContains(res_fl_dash, 'در حال انجام')
+
+        # بررسی نمایش پیام در بخش پیام‌های من داشبورد فریلنسر (?section=messages)
+        res_fl_messages = self.client.get(reverse('dashboard') + '?section=messages')
+        self.assertEqual(res_fl_messages.status_code, 200)
+        self.assertContains(res_fl_messages, 'پیام های من')
+        self.assertContains(res_fl_messages, acceptance_msg.content)
+
+        # بررسی نمایش پروژه در حال انجام در بخش پروژه‌های پروفایل فریلنسر (مطابق تصویر ۶۷)
+        res_fl_profile = self.client.get(reverse('profile'))
+        self.assertEqual(res_fl_profile.status_code, 200)
+        self.assertContains(res_fl_profile, 'پروژه‌ها')
+        self.assertContains(res_fl_profile, 'در حال انجام')
+        self.assertContains(res_fl_profile, 'پروژه پیش‌نویس داشبورد')
+
+        # بررسی کشوی پیام‌های فریلنسر در تمام صفحات
+        res_fl_home = self.client.get(reverse('home'))
+        self.assertEqual(res_fl_home.status_code, 200)
+        self.assertContains(res_fl_home, 'پیشنهادهای پذیرفته‌شده شما')
+        self.assertContains(res_fl_home, 'پذیرفته شد')
+
     # ------------------------------------------------------------------------
     # ۱۳. آزمون‌های تغییر نقش کاربری و تطبیق سایدبار کشویی (تصاویر ۴۸، ۴۹ و ۵۰)
     # ------------------------------------------------------------------------
@@ -901,5 +940,34 @@ class AuthenticationTests(TestCase):
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.role, 'FREELANCER')
+
+    # ------------------------------------------------------------------------
+    # ۱۵. آزمون بخش پروژه‌ها در پروفایل کاربری مطابق تصویر ۶۷ پونیشا
+    # ------------------------------------------------------------------------
+    def test_profile_projects_section_matches_image_67(self):
+        """بررسی تب‌های پروژه‌ها و حالت خالی در پروفایل کاربری مطابق دقیق تصویر ۶۷ پونیشا"""
+        # کاربر تست بدون هیچ پروژه‌ای
+        fresh_user = User.objects.create_user(
+            email='newuser_img67@example.com',
+            password='Password123',
+            first_name='سارا',
+            last_name='احمدی',
+            username='sara_a',
+            role='FREELANCER'
+        )
+        self.client.login(email='newuser_img67@example.com', password='Password123')
+        res = self.client.get(reverse('profile'))
+        self.assertEqual(res.status_code, 200)
+
+        # بررسی وجود عنوان بخش و تب‌ها با اعداد فارسی (۰)
+        self.assertContains(res, 'پروژه‌ها')
+        self.assertContains(res, 'در حال انجام (۰)')
+        self.assertContains(res, 'پایان‌یافته (۰)')
+
+        # بررسی المان‌های دقیق حالت خالی در تصویر ۶۷
+        self.assertContains(res, 'هنوز پروژه‌ای در حال انجام نداری؟ همین حالا شروع کن!')
+        self.assertContains(res, 'هنوز پروژه‌ای انجام ندادی؟ همین حالا شروع کن!')
+        self.assertContains(res, 'مشاهده پروژه‌ها')
+        self.assertContains(res, 'btn-view-projects')
 
 

@@ -1,3 +1,5 @@
+import datetime
+from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.contrib.auth import login, logout
@@ -14,7 +16,8 @@ from django.db.models import Q
 
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
-    Portfolio, Certificate, WorkExperience, Education, ProjectCategory, ProjectSkill
+    Portfolio, Certificate, WorkExperience, Education, ProjectCategory, ProjectSkill,
+    Message
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
 from .rate_limit import (
@@ -230,14 +233,17 @@ def dashboard_view(request):
         my_projects = my_projects.filter(title__icontains=query)
 
     drafts_count = Project.objects.filter(employer=user, status='DRAFT').count()
-    open_count = Project.objects.filter(employer=user, status__in=['OPEN', 'IN_PROGRESS']).count()
+    open_count = Project.objects.filter(employer=user, status='OPEN').count()
+    employer_in_progress_count = Project.objects.filter(employer=user, status='IN_PROGRESS').count()
     total_my_projects = Project.objects.filter(employer=user).count()
 
     if active_tab == 'my_projects':
         if active_subtab == 'draft':
             my_projects = my_projects.filter(status='DRAFT')
         elif active_subtab == 'open':
-            my_projects = my_projects.filter(status__in=['OPEN', 'IN_PROGRESS'])
+            my_projects = my_projects.filter(status='OPEN')
+        elif active_subtab == 'in_progress':
+            my_projects = my_projects.filter(status='IN_PROGRESS')
         elif active_subtab == 'completed':
             my_projects = my_projects.filter(status='COMPLETED')
 
@@ -252,13 +258,17 @@ def dashboard_view(request):
     # ۳. جدیدترین پروژه‌های عمومی برای نمایش جهت پیشنهاددهی
     explore_projects = Project.objects.filter(status='OPEN').exclude(employer=user).order_by('-created_at')[:6]
 
-    # ۴. پروژه‌های در حال انجام فریلنسر (پروژه‌هایی که پیشنهاد این کاربر در آنها پذیرفته شده است)
+    # ۴. پروژه‌های در حال انجام (هم در نقش فریلنسر با پیشنهاد پذیرفته‌شده و هم در نقش کارفرما)
     in_progress_projects = Project.objects.filter(
-        proposals__freelancer=user,
-        proposals__status='ACCEPTED',
-        status='IN_PROGRESS'
-    ).distinct().select_related('employer').prefetch_related('projectskill_set__skill').order_by('-updated_at')
+        Q(proposals__freelancer=user, proposals__status='ACCEPTED', status='IN_PROGRESS') |
+        Q(employer=user, status='IN_PROGRESS')
+    ).distinct().select_related('employer').prefetch_related('proposals__freelancer', 'projectskill_set__skill').order_by('-updated_at')
     in_progress_count = in_progress_projects.count()
+
+    # ۵. مکالمات و پیام‌های کاربر جهت نمایش در بخش پیام‌های داشبورد
+    user_conversations = Message.objects.filter(
+        Q(receiver=user) | Q(sender=user)
+    ).select_related('sender', 'receiver', 'project').order_by('-created_at')
 
     profile, _ = UserProfile.objects.get_or_create(user=user)
     initials = user.initials
@@ -287,6 +297,8 @@ def dashboard_view(request):
         'user_proposals': user_proposals,
         'in_progress_projects': in_progress_projects,
         'in_progress_count': in_progress_count,
+        'user_conversations': user_conversations,
+        'employer_in_progress_count': employer_in_progress_count,
         'query': query,
         'active_section': active_section,
         'active_tab': active_tab,
@@ -404,6 +416,21 @@ def review_proposal_view(request, proposal_id):
 
             # ۳. سایر پیشنهادهای PENDING همین پروژه -> REJECTED
             Proposal.objects.filter(project=project, status='PENDING').exclude(id=proposal.id).update(status='REJECTED')
+
+            # ۴. ارسال خودکار پیام به فریلنسر جهت اطلاع‌رسانی قبولی پیشنهاد و شروع پروژه
+            Message.objects.create(
+                project=project,
+                sender=request.user,
+                receiver=proposal.freelancer,
+                subject=f'پذیرش پیشنهاد شما برای پروژه «{project.title}»',
+                content=(
+                    f'سلام {proposal.freelancer.first_name or proposal.freelancer.username} عزیز،\n'
+                    f'پیشنهاد شما برای پروژه «{project.title}» به مبلغ {int(proposal.bid_amount):,} تومان توسط کارفرما پذیرفته شد '
+                    f'و پروژه وارد فاز در حال انجام گردید. می‌توانید گفت‌وگو و هماهنگی‌های لازم را از همین بخش پیگیری نمایید.'
+                ),
+                message_type='PROPOSAL_ACCEPTED',
+                is_read=False,
+            )
 
         messages.success(request, f'پیشنهاد فریلنسر {proposal.freelancer.full_name or proposal.freelancer.username} با موفقیت پذیرفته شد و پروژه وارد فاز "در حال انجام" گردید.')
 
@@ -681,6 +708,7 @@ def project_create_view(request):
             description=description,
             pricing_type=pricing_type if pricing_type in ['FIXED_PRICE', 'HOURLY'] else 'FIXED_PRICE',
             budget=budget,
+            deadline=timezone.now() + datetime.timedelta(days=14),
             status=status
         )
 

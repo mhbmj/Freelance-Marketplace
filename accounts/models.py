@@ -324,6 +324,27 @@ class Project(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def deadline_days_fa(self):
+        """تعداد روزهای باقی‌مانده از مهلت پروژه با ارقام فارسی"""
+        import datetime
+        from django.utils import timezone
+        now = timezone.now()
+        target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
+        if target and timezone.is_naive(target):
+            target = timezone.make_aware(target)
+        diff = (target - now).days
+        days = max(1, diff)
+        return str(days).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
+
+    @property
+    def deadline_jalali(self):
+        """تاریخ تقویمی مهلت پروژه به هجری شمسی با نام ماه و ارقام فارسی"""
+        import datetime
+        from accounts.templatetags.persian_tags import to_jalali
+        target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
+        return to_jalali(target)
+
 
 # ============================================================================
 # ۱۰. جدول واسط دسته‌بندی پروژه‌ها (Project Categories)

@@ -250,8 +250,9 @@
                                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 8px;">
                                         <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0;">{{ pf.title }}</h4>
                                         {% if pf.duration %}
-                                            <span style="font-size: 11px; background: #fdf2f8; color: #be185d; padding: 2px 8px; border-radius: 6px; white-space: nowrap;">
-                                                ⏱️ {{ pf.duration }}
+                                            <span style="font-size: 11px; background: #fdf2f8; color: #be185d; padding: 2px 8px; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                                {{ pf.duration|to_fa }}
                                             </span>
                                         {% endif %}
                                     </div>
@@ -278,8 +279,8 @@
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed var(--border-card); font-size: 12px;">
                                     {% if pf.min_price or pf.max_price %}
-                                        <span style="color: #854d0e; font-weight: 700;">
-                                            💰 {{ pf.min_price|default:''|price_en }}{% if pf.min_price and pf.max_price %} تا {% endif %}{{ pf.max_price|default:''|price_en }} تومان
+                                        <span style="color: #be185d; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                            {{ pf.min_price|default:''|price_format }}{% if pf.min_price and pf.max_price %} تا {% endif %}{{ pf.max_price|default:''|price_format }} تومان
                                         </span>
                                     {% else %}
                                         <span></span>
@@ -287,10 +288,16 @@
 
                                     <div style="display: flex; gap: 8px;">
                                         {% if pf.file %}
-                                            <a href="{{ pf.file.url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700;">فایل ضمیمه 📎</a>
+                                            <a href="{{ pf.file.url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                                                فایل ضمیمه
+                                            </a>
                                         {% endif %}
                                         {% if pf.project_url %}
-                                            <a href="{{ pf.project_url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700;">مشاهده پروژه ↗</a>
+                                            <a href="{{ pf.project_url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                                مشاهده پروژه
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                                            </a>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -300,8 +307,8 @@
                 {% else %}
                     <!-- کادر نمونه کار مطابق تصویر پونیشا -->
                     <div class="empty-tab-box" style="padding: 38px 20px;">
-                        <div class="dots-icon-circle" style="font-size: 22px;">
-                            🖼️
+                        <div class="dots-icon-circle" style="font-size: 18px; color: var(--pastel-pink-dark);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                         </div>
                         <p class="empty-tab-text" style="margin-bottom: 14px;">
                             نمونه‌کارهای خفن و باکیفیت خودت رو بگذار
@@ -319,10 +326,10 @@
                     <h2 class="profile-section-title">پروژه‌ها</h2>
                     <div style="display: flex; gap: 14px; font-size: 13px;">
                         <button type="button" id="profile-tab-inprogress" onclick="switchProfileProjectsTab('inprogress')" style="background: none; border: none; font-size: 13px; font-family: inherit; font-weight: 700; color: #be185d; border-bottom: 2px solid var(--pastel-pink, #f472b6); padding-bottom: 4px; cursor: pointer;">
-                            در حال انجام ({{ in_progress_count }})
+                            در حال انجام ({{ in_progress_count|to_fa }})
                         </button>
                         <button type="button" id="profile-tab-completed" onclick="switchProfileProjectsTab('completed')" style="background: none; border: none; font-size: 13px; font-family: inherit; font-weight: 600; color: var(--text-muted, #64748b); border-bottom: 2px solid transparent; padding-bottom: 4px; cursor: pointer;">
-                            پایان‌یافته ({{ completed_count }})
+                            پایان‌یافته ({{ completed_count|to_fa }})
                         </button>
                     </div>
                 </div>
@@ -335,7 +342,7 @@
                                 <div class="ponisha-card" style="padding: 16px 20px; border: 1.5px solid #a5f3fc; background: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                            <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0;">
+                                            <h4 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
                                                 <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                     {{ proj.title }}
                                                 </a>
@@ -346,7 +353,8 @@
                                         </div>
                                         <div style="font-size: 12px; color: var(--text-muted);">
                                             کارفرما: <strong style="color: var(--text-main);">{{ proj.employer.full_name|default:proj.employer.username }}</strong>
-                                            • بودجه: <strong style="color: #047857;">{{ proj.budget|price_en }} تومان</strong>
+                                            • بودجه: <strong style="color: #be185d;">{{ proj.budget|price_format }} تومان</strong>
+                                            • مهلت: <strong style="color: var(--text-main);">{{ proj.deadline_days_fa }} روز</strong>
                                         </div>
                                     </div>
                                     <div>

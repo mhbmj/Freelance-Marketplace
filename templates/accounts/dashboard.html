@@ -302,15 +302,15 @@
                 </div>
                 <div class="membership-row">
                     <span>روزهای باقی‌مانده</span>
-                    <span>{{ remaining_days|default:0 }}</span>
+                    <span>{{ remaining_days|default:0|to_fa }}</span>
                 </div>
                 <div class="membership-row">
                     <span>پیشنهادهای باقی‌مانده</span>
-                    <span>{{ remaining_proposals|default:5 }}</span>
+                    <span>{{ remaining_proposals|default:5|to_fa }}</span>
                 </div>
                 <button type="button" class="btn-upgrade-membership" onclick="alert('قابلیت ارتقای عضویت به زودی اضافه خواهد شد!')">
                     <span>ارتقای عضویت</span>
-                    <span>🚀</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                 </button>
             </div>
 
@@ -375,7 +375,10 @@
             <div class="ponisha-card" style="padding: 18px 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <span style="font-size: 13px; font-weight: 700; color: var(--text-main);">مهارت‌های من</span>
-                    <a href="{% url 'onboarding_skills' %}?next={% url 'dashboard' %}" class="link-pink" style="font-size: 11.5px;">ویرایش ✏️</a>
+                    <a href="{% url 'onboarding_skills' %}?next={% url 'dashboard' %}" class="link-pink" style="font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">
+                        <span>ویرایش</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </a>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                     {% if user_skills %}
@@ -557,7 +560,7 @@
 
                         <div>
                             <a href="javascript:void(0)" onclick="startProfileAudit()" class="btn-clinic-action">
-                                <span>💳</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
                                 <span>شروع بررسی جدید</span>
                             </a>
                         </div>
@@ -565,8 +568,8 @@
 
                     <!-- کارت ۲: اولین بررسی پروفایل خود را شروع کنید -->
                     <div class="clinic-card" style="padding: 34px 30px;">
-                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 18px;">
-                            ✨
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #059669; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14"></path></svg>
                         </div>
 
                         <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
@@ -580,7 +583,7 @@
                         <div style="display: flex; justify-content: flex-end;">
                             <a href="javascript:void(0)" onclick="startProfileAudit()" class="link-clinic-start">
                                 <span>شروع بررسی</span>
-                                <span>💳</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </a>
                         </div>
                     </div>
@@ -588,7 +591,7 @@
                     <!-- کارت ۳: بررسی‌های قبلی پروفایل -->
                     <div class="clinic-card" style="padding: 28px 26px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                            <span style="font-size: 18px;">⏱️</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #0d9488;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
                                 بررسی‌های قبلی پروفایل
                             </h3>
@@ -600,7 +603,7 @@
 
                         <div class="clinic-empty-history-box" id="clinic-history-box">
                             <span>هنوز بررسی قبلی برای نمایش وجود ندارد.</span>
-                            <span style="font-size: 16px; color: #0d9488;">⏱️</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #0d9488;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </div>
                     </div>
 
@@ -611,10 +614,10 @@
                 <!-- کارت بنر راهنما مطابق پونیشا -->
                 <div class="welcome-announcement-card" id="announcement-banner">
                     <button type="button" class="announcement-close-btn" onclick="document.getElementById('announcement-banner').style.display='none';" title="بستن اعلان">
-                        ✕
+                        ×
                     </button>
                     <div class="announcement-title">
-                        به داشبورد خوش آمدید! 👋
+                        به داشبورد خوش آمدید!
                     </div>
                     <p class="announcement-text">
                         از بخش‌های مختلف داشبورد می‌توانید به پروفایل، اطلاعیه‌ها، تنظیمات و ... دسترسی داشته باشید و وضعیت پروژه‌ها را در هر مرحله پیگیری کنید.
@@ -651,8 +654,8 @@
                 <!-- ==================== تب پروژه‌های در حال انجام فریلنسر ==================== -->
                 <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px;">
-                        <span>💼</span>
-                        <span>پروژه‌های در حال انجام شما ({{ in_progress_count }})</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #0891b2;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                        <span>پروژه‌های در حال انجام شما ({{ in_progress_count|to_fa }})</span>
                     </h3>
                     <span style="font-size: 12.5px; color: var(--text-muted);">
                         پروژه‌هایی که پیشنهاد شما برای آنها توسط کارفرما تایید شده و قرارداد کاری آغاز شده است.
@@ -665,33 +668,38 @@
                             <div class="project-card" style="border: 1.5px solid #a5f3fc; background: #ffffff; box-shadow: 0 4px 16px rgba(8, 145, 178, 0.06);">
                                 <div class="project-card-header">
                                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                        <h4 class="project-title" style="margin: 0; font-size: 16px;">
+                                        <h4 class="project-title" style="margin: 0; font-size: 19px; font-weight: 800;">
                                             <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                 {{ proj.title }}
                                             </a>
                                         </h4>
-                                        <span style="font-size: 11px; background: #ecfeff; color: #0891b2; border: 1.5px solid #a5f3fc; padding: 2px 10px; border-radius: 12px; font-weight: 800;">
-                                            ⚡ در حال انجام
+                                        <span style="font-size: 11px; background: #ecfeff; color: #0891b2; border: 1.5px solid #a5f3fc; padding: 2px 10px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                            در حال انجام
                                         </span>
                                     </div>
 
                                     <div class="badge-pricing">
                                         <span>بودجه پروژه:</span>
-                                        <span class="pricing-amount">{{ proj.budget|price_en }} تومان</span>
+                                        <span class="pricing-amount">{{ proj.budget|price_format }} تومان</span>
                                     </div>
                                 </div>
 
                                 <p class="project-desc">{{ proj.description|truncatewords:28 }}</p>
 
                                 <div class="project-card-footer" style="padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted);">
-                                        <span>👤 کارفرما: <strong style="color: var(--text-main);">{{ proj.employer.full_name|default:proj.employer.username }}</strong></span>
-                                        <span>📅 تاریخ شروع: {{ proj.updated_at|to_jalali }}</span>
+                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap;">
+                                        <span>کارفرما: <strong style="color: var(--text-main);">{{ proj.employer.full_name|default:proj.employer.username }}</strong></span>
+                                        <span>تاریخ شروع: {{ proj.updated_at|to_jalali }}</span>
+                                        <span style="color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.9); padding: 2px 8px; border-radius: 6px;">
+                                            مهلت تحویل: {{ proj.deadline_days_fa }} روز
+                                        </span>
                                     </div>
 
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <a href="{% url 'project_detail' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: var(--pastel-yellow, #fef08a); color: #854d0e; border: 1.5px solid var(--pastel-yellow-border, #fde047);">
-                                            ورود به صفحه پروژه ←
+                                        <a href="{% url 'project_detail' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: var(--pastel-yellow, #fef08a); color: #854d0e; border: 1.5px solid var(--pastel-yellow-border, #fde047); display: inline-flex; align-items: center; gap: 6px;">
+                                            <span>ورود به صفحه پروژه</span>
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                                         </a>
                                     </div>
                                 </div>
@@ -701,8 +709,8 @@
                 {% else %}
                     <!-- کادر خالی پروژه‌های در حال انجام -->
                     <div class="empty-state-card" style="margin-bottom: 24px; padding: 48px 24px;">
-                        <div class="empty-state-icon" style="font-size: 32px;">
-                            💼
+                        <div class="empty-state-icon" style="display: flex; justify-content: center; color: var(--pastel-pink-dark); margin-bottom: 12px;">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                         </div>
                         <div class="empty-state-title" style="font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
                             در حال حاضر پروژه‌ای در حال انجام ندارید
@@ -710,9 +718,9 @@
                         <p class="empty-state-subtitle" style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto; line-height: 1.8;">
                             برای شروع، پروژه‌های باز در سایت را بررسی کرده و پیشنهاد خود را ارسال کنید تا پس از پذیرش کارفرما در این بخش فعال شوند.
                         </p>
-                        <a href="{% url 'projects_list' %}" class="btn-submit-proposal" style="padding: 10px 24px; text-decoration: none; font-size: 13.5px; display: inline-block;">
+                        <a href="{% url 'projects_list' %}" class="btn-submit-proposal" style="padding: 10px 24px; text-decoration: none; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
                             <span>مشاهده پروژه‌های باز و ارسال پیشنهاد</span>
-                            <span>👁️</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path></svg>
                         </a>
                     </div>
                 {% endif %}
@@ -737,26 +745,26 @@
                         {% for pr in user_proposals %}
                             <div class="project-card" style="border: 1.5px solid var(--border-card); background: #ffffff;">
                                 <div class="project-card-header">
-                                    <h4 class="project-title">
+                                    <h4 class="project-title" style="margin: 0; font-size: 19px; font-weight: 800;">
                                         <a href="{% url 'project_detail' pr.project.id %}" style="text-decoration: none; color: inherit;">
                                             {{ pr.project.title }}
                                         </a>
                                     </h4>
                                     <div class="badge-pricing">
                                         <span>مبلغ پیشنهادی:</span>
-                                        <span class="pricing-amount">{{ pr.bid_amount|price_en }} تومان</span>
+                                        <span class="pricing-amount">{{ pr.bid_amount|price_format }} تومان</span>
                                     </div>
                                 </div>
                                 <p class="project-desc">{{ pr.cover_letter }}</p>
                                 <div class="project-card-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                                     <div style="display: flex; align-items: center; gap: 12px; font-size: 12.5px;">
                                         <span>وضعیت: <strong>{{ pr.get_status_display }}</strong></span>
-                                        <span>مدت تخمینی: {{ pr.estimated_duration|default:1 }} روز</span>
+                                        <span>مدت تخمینی: <strong>{{ pr.estimated_duration|default:1|to_fa }} روز</strong></span>
                                     </div>
 
                                     {% if pr.status == 'PENDING' %}
                                         <a href="{% url 'proposal_withdraw' pr.id %}" onclick="return confirm('آیا از پس گرفتن این پیشنهاد (انصراف) اطمینان دارید؟');" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; color: #dc2626; border-color: #fecaca; text-decoration: none;">
-                                            انصراف از پیشنهاد ✕
+                                            انصراف از پیشنهاد ×
                                         </a>
                                     {% endif %}
                                 </div>
@@ -791,20 +799,20 @@
                     <!-- زیرتب‌های پروژه‌های کارفرما: همه، فعال و پیش‌نویس‌ها -->
                     <div class="subtabs-nav-bar" style="margin-bottom: 0;">
                         <a href="?tab=my_projects&subtab=all" class="subtab-item {% if active_subtab == 'all' %}active{% endif %}">
-                            همه پروژه‌های من ({{ total_my_projects }})
+                            همه پروژه‌های من ({{ total_my_projects|to_fa }})
                         </a>
                         <a href="?tab=my_projects&subtab=open" class="subtab-item {% if active_subtab == 'open' %}active{% endif %}">
-                            باز و فعال ({{ open_count }})
+                            باز و فعال ({{ open_count|to_fa }})
                         </a>
                         <a href="?tab=my_projects&subtab=draft" class="subtab-item {% if active_subtab == 'draft' %}active{% endif %}">
-                            پیش‌نویس‌ها ({{ drafts_count }})
+                            پیش‌نویس‌ها ({{ drafts_count|to_fa }})
                         </a>
                     </div>
 
                     <!-- اینپوت جستجوی زنده در پروژه‌های من -->
                     <div style="position: relative; width: 260px; max-width: 100%;">
-                        <input type="text" id="my-projects-live-search" placeholder="🔍 جستجوی آنی در پروژه‌ها..." class="form-input" style="height: 38px; font-size: 12.5px; padding-left: 28px; border-radius: 8px;">
-                        <span id="my-projects-clear-btn" onclick="clearMyProjectsSearch()" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #94a3b8; cursor: pointer; display: none;">✕</span>
+                        <input type="text" id="my-projects-live-search" placeholder="جستجوی آنی در پروژه‌ها..." class="form-input" style="height: 38px; font-size: 12.5px; padding-left: 28px; border-radius: 8px;">
+                        <span id="my-projects-clear-btn" onclick="clearMyProjectsSearch()" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #94a3b8; cursor: pointer; display: none;">×</span>
                     </div>
                 </div>
 
@@ -815,7 +823,7 @@
                             <div class="project-card my-project-item-card" data-title="{{ proj.title|lower }}" data-desc="{{ proj.description|lower }}" style="border: 1.5px solid var(--border-card); background: #ffffff;">
                                 <div class="project-card-header">
                                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                        <h4 class="project-title" style="margin: 0; font-size: 16px;">
+                                        <h4 class="project-title" style="margin: 0; font-size: 19px; font-weight: 800;">
                                             <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                 {{ proj.title }}
                                             </a>
@@ -842,32 +850,36 @@
 
                                     <div class="badge-pricing">
                                         <span>بودجه: </span>
-                                        <span class="pricing-amount">{{ proj.budget|price_en }} تومان</span>
+                                        <span class="pricing-amount">{{ proj.budget|price_format }} تومان</span>
                                     </div>
                                 </div>
 
                                 <p class="project-desc">{{ proj.description|truncatewords:26 }}</p>
 
                                 <div class="project-card-footer" style="padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted);">
-                                        <span>📨 پیشنهادهای دریافتی: <strong style="color: var(--text-main);">{{ proj.proposals.count }}</strong></span>
+                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap;">
+                                        <span>پیشنهادهای دریافتی: <strong style="color: var(--text-main);">{{ proj.proposals.count|to_fa }}</strong></span>
                                         <span>ثبت: {{ proj.created_at|to_jalali }}</span>
+                                        <span style="color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.9); padding: 2px 8px; border-radius: 6px;">
+                                            مهلت: {{ proj.deadline_days_fa }} روز
+                                        </span>
                                     </div>
 
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         {% if proj.status == 'DRAFT' %}
                                             <a href="{% url 'project_publish' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700;">
-                                                انتشار پروژه 🚀
+                                                انتشار پروژه
                                             </a>
                                         {% else %}
                                             <a href="{% url 'project_detail' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
-                                                بررسی پیشنهادها ({{ proj.proposals.count }}) ←
+                                                بررسی پیشنهادها ({{ proj.proposals.count|to_fa }}) ←
                                             </a>
                                         {% endif %}
 
                                         {% if proj.status in 'DRAFT,OPEN' %}
-                                            <a href="{% url 'project_edit' proj.id %}" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px;">
-                                                ویرایش ✏️
+                                            <a href="{% url 'project_edit' proj.id %}" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                                                <span>ویرایش</span>
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                                             </a>
                                         {% endif %}
                                     </div>
@@ -877,7 +889,9 @@
 
                         <!-- وضعیت خالی جستجوی زنده در پروژه‌های من -->
                         <div class="empty-state-card" id="my-projects-live-empty" style="display: none; grid-column: 1 / -1; width: 100%; margin-bottom: 24px; padding: 40px 20px;">
-                            <div class="empty-state-icon" style="font-size: 26px;">🔍</div>
+                            <div class="empty-state-icon" style="display: flex; justify-content: center; color: var(--pastel-pink-dark); margin-bottom: 10px;">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            </div>
                             <div class="empty-state-title" style="font-size: 15px; margin-bottom: 6px;">پروژه‌ای با این عنوان یافت نشد</div>
                             <p class="empty-state-subtitle" style="font-size: 12.5px; margin-bottom: 12px;">لطفاً کلمه کلیدی دیگری وارد کنید یا فیلتر را پاک نمایید.</p>
                             <button type="button" onclick="clearMyProjectsSearch()" class="btn-cancel-modal" style="padding: 6px 16px; font-size: 12px; cursor: pointer;">پاک‌سازی فیلتر</button>
@@ -886,8 +900,8 @@
                 {% else %}
                     <!-- کادر وضعیت خالی پروژه‌های کاربر -->
                     <div class="empty-state-card" style="margin-bottom: 24px;">
-                        <div class="empty-state-icon">
-                            📝
+                        <div class="empty-state-icon" style="display: flex; justify-content: center; color: var(--pastel-pink-dark); margin-bottom: 12px;">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                         </div>
                         <div class="empty-state-title">
                             هنوز پروژه‌ای در این بخش ندارید!
@@ -917,14 +931,14 @@
                             {% for proj in explore_projects %}
                                 <div class="project-card">
                                     <div class="project-card-header">
-                                        <h4 class="project-title">
+                                        <h4 class="project-title" style="margin: 0; font-size: 19px; font-weight: 800;">
                                             <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                 {{ proj.title }}
                                             </a>
                                         </h4>
                                         <div class="badge-pricing">
                                             <span>بودجه: </span>
-                                            <span class="pricing-amount">{{ proj.budget|price_en }} تومان</span>
+                                            <span class="pricing-amount">{{ proj.budget|price_format }} تومان</span>
                                         </div>
                                     </div>
 
@@ -932,12 +946,17 @@
 
                                     <div class="project-card-footer">
                                         <div class="employer-badge">
-                                            <span>👤</span>
                                             <span>کارفرما: <strong>{{ proj.employer.full_name }}</strong></span>
                                         </div>
-                                        <a href="{% url 'project_detail' proj.id %}" class="btn-bid" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+                                        <div style="font-size: 12px; color: #be185d; font-weight: 700;">
+                                            مهلت: {{ proj.deadline_days_fa }} روز
+                                        </div>
+                                        <a href="{% url 'project_detail' proj.id %}" class="btn-bid" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                                             <span>ارسال پیشنهاد همکاری</span>
-                                            <span>🚀</span>
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                <polyline points="12 5 19 12 12 19"></polyline>
+                                            </svg>
                                         </a>
                                     </div>
                                 </div>
@@ -1078,10 +1097,10 @@ function startProfileAudit() {
         <div style="width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <span style="font-weight: 700; color: #065f46;">بررسی هوشمند کلینیک پروفایل (امروز)</span>
-                <span style="background: #10b981; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">امتیاز: ${percent}٪</span>
+                <span style="background: #10b981; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">امتیاز: ${String(percent).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}٪</span>
             </div>
             <div style="font-size: 12.5px; color: #374151; line-height: 1.8;">
-                تعداد مهارت‌ها: <strong>${skillsCount}</strong> | بیوگرافی: <strong>${hasBio ? 'ثبت شده ✔' : 'ناقص ✕'}</strong> | آواتار: <strong>${hasAvatar ? 'تایید شده ✔' : 'ثبت نشده ✕'}</strong>
+                تعداد مهارت‌ها: <strong>${String(skillsCount).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}</strong> | بیوگرافی: <strong>${hasBio ? 'ثبت شده' : 'ناقص'}</strong> | آواتار: <strong>${hasAvatar ? 'تایید شده' : 'ثبت نشده'}</strong>
             </div>
             ${adviceHtml}
         </div>
@@ -1111,7 +1130,7 @@ function filterMyProjectsRealtime() {
         const desc = card.getAttribute('data-desc') || '';
 
         if (!query || title.includes(query) || desc.includes(query)) {
-            card.style.display = 'flex';
+            card.style.display = 'block';
             visibleCount++;
         } else {
             card.style.display = 'none';
