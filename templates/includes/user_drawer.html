@@ -78,7 +78,7 @@
         </div>
         <button type="button" class="btn-upgrade-membership" onclick="alert('قابلیت ارتقای عضویت در فازهای بعدی فعال خواهد شد!')">
             <span>ارتقای عضویت</span>
-            <span>🚀</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
         </button>
     </div>
 
@@ -208,9 +208,15 @@
 </div>
 
 <!-- مودال تایید تغییر نقش کاربر -->
-<div class="modal-backdrop" id="role-confirm-modal" style="display: none; align-items: center; justify-content: center; z-index: 3100;" onclick="if(event.target===this) closeRoleConfirmModal()">
-    <div class="modal-card" style="max-width: 420px; width: 92%; padding: 26px 24px; border-radius: 16px; background: #ffffff !important; box-sizing: border-box; text-align: center;" onclick="event.stopPropagation()">
-        <div style="font-size: 32px; margin-bottom: 12px;">🔄</div>
+<div class="modal-backdrop" id="role-confirm-modal" style="display: none; align-items: center; justify-content: center; z-index: 3100; backdrop-filter: blur(10px); background: rgba(15, 23, 42, 0.25);" onclick="if(event.target===this) closeRoleConfirmModal()">
+    <div class="modal-card" style="max-width: 420px; width: 92%; padding: 26px 24px; border-radius: 20px; background: rgba(255, 255, 255, 0.85) !important; backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; box-sizing: border-box; text-align: center;" onclick="event.stopPropagation()">
+        <div style="width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; background: rgba(255, 245, 248, 0.9); border: 1.5px solid rgba(251, 207, 232, 0.95); color: #be185d; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.16);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+        </div>
         <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0;" id="role-confirm-title">
             تغییر نقش کاربری
         </h3>
@@ -219,36 +225,36 @@
         </p>
 
         <div style="display: flex; justify-content: center; gap: 10px;">
-            <button type="button" class="btn-cancel-modal" onclick="closeRoleConfirmModal()" style="padding: 10px 22px; font-size: 13.5px;">
+            <button type="button" class="btn-cancel-modal" onclick="closeRoleConfirmModal()" style="padding: 10px 22px; font-size: 13.5px; border-radius: 10px;">
                 انصراف
             </button>
-            <button type="button" class="btn-submit-proposal" id="btn-role-confirm-accept" onclick="confirmRoleSwitch()" style="padding: 10px 26px; font-size: 13.5px;">
+            <button type="button" class="btn-submit-proposal" id="btn-role-confirm-accept" onclick="confirmRoleSwitch()" style="padding: 10px 26px; font-size: 13.5px; border-radius: 10px;">
                 تایید و تغییر نقش
             </button>
         </div>
     </div>
 </div>
 
-<!-- تست‌نوتفیکیشن تغییر نقش کاربری مطابق تصویر ۴۹ پونیشا -->
-<div id="role-switch-toast" style="display: none; position: fixed; top: 24px; left: 24px; z-index: 3200; background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); width: 340px; max-width: 90vw; overflow: hidden; animation: slideToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); direction: rtl;">
+<!-- تست‌نوتفیکیشن تغییر نقش کاربری در استایل Liquid Glass -->
+<div id="role-switch-toast" style="display: none; position: fixed; top: 24px; left: 24px; z-index: 3200; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 16px; box-shadow: 0 16px 45px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; width: 340px; max-width: 90vw; overflow: hidden; animation: slideToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); direction: rtl;">
     <div style="padding: 16px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
         <!-- دکمه ضربدر بستن در سمت چپ -->
         <button type="button" onclick="dismissRoleToast()" style="background: none; border: none; font-size: 15px; color: #94a3b8; cursor: pointer; padding: 2px; line-height: 1;">✕</button>
 
-        <!-- متن اعلان و آیکون تیک سبز دایره‌ای مطابق تصویر ۴۹ -->
+        <!-- متن اعلان و آیکون تیک دایره‌ای -->
         <div style="display: flex; align-items: center; gap: 10px;">
             <span id="role-toast-text" style="font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.6;">
                 پروفایل شما به عنوان کارفرما نمایش داده خواهد شد.
             </span>
-            <div style="width: 26px; height: 26px; border-radius: 50%; background: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0;">
-                ✔
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f472b6, #ec4899); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(244, 114, 182, 0.3);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
         </div>
     </div>
 
-    <!-- نوار پیشرفت سبز زمان محو شدن اعلان مطابق تصویر ۴۹ -->
-    <div style="height: 4px; background: #d1fae5; width: 100%;">
-        <div id="role-toast-progress" style="height: 100%; background: #059669; width: 100%; transition: width 4s linear;"></div>
+    <!-- نوار پیشرفت زمان محو شدن اعلان -->
+    <div style="height: 3.5px; background: rgba(251, 207, 232, 0.4); width: 100%;">
+        <div id="role-toast-progress" style="height: 100%; background: linear-gradient(90deg, #f472b6, #ec4899); width: 100%; transition: width 4s linear;"></div>
     </div>
 </div>
 

@@ -3743,3 +3743,336 @@ body {
 .chip-remove-btn:hover {
     color: #e11d48;
 }
+
+/* ==========================================================================
+   Ultra-Minimal Liquid Glass System (طراحی شیشه‌ای مایع صورتی پاستلی سراسری)
+   ========================================================================== */
+body.liquid-glass-active {
+    background: #faf7f9 !important;
+    min-height: 100vh;
+}
+
+.liquid-ambient-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(circle at 10% 20%, #fffbfd 0%, #faf3f6 50%, #f6eff3 100%);
+}
+
+.liquid-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.55;
+    animation: liquidMeshFloat 20s ease-in-out infinite alternate;
+}
+
+.liquid-orb-pink-1 {
+    width: 650px;
+    height: 650px;
+    background: radial-gradient(circle, rgba(251, 207, 232, 0.45) 0%, rgba(253, 242, 248, 0) 70%);
+    top: -120px;
+    right: -100px;
+}
+
+.liquid-orb-pink-2 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.28) 0%, rgba(253, 242, 248, 0) 70%);
+    top: 35%;
+    left: -120px;
+    animation-delay: -7s;
+}
+
+.liquid-orb-pink-3 {
+    width: 550px;
+    height: 550px;
+    background: radial-gradient(circle, rgba(251, 207, 232, 0.4) 0%, rgba(253, 242, 248, 0) 70%);
+    bottom: -100px;
+    right: 25%;
+    animation-delay: -14s;
+}
+
+@keyframes liquidMeshFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(35px, 30px) scale(1.08); }
+    100% { transform: translate(-30px, 45px) scale(0.94); }
+}
+
+/* ناوبری بالا در تم شیشه‌ای */
+body.liquid-glass-active .top-navbar {
+    background: rgba(255, 255, 255, 0.6) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 10px 30px rgba(244, 114, 182, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
+}
+
+body.liquid-glass-active .mega-menu-panel,
+body.liquid-glass-active .help-dropdown-menu {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(30px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 20px 50px rgba(244, 114, 182, 0.12), inset 0 1px 2px #fff !important;
+}
+
+/* کارت‌های سایدبار و المان‌های پونیشا در داشبورد */
+body.liquid-glass-active .ponisha-card {
+    background: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 12px 35px rgba(244, 114, 182, 0.07), inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+    border-radius: 20px !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.liquid-glass-active .ponisha-card:hover {
+    box-shadow: 0 18px 45px rgba(244, 114, 182, 0.12), inset 0 1px 2px #ffffff !important;
+    border-color: rgba(251, 207, 232, 0.85) !important;
+}
+
+body.liquid-glass-active .sidebar-nav-item {
+    border-bottom: 1px solid rgba(251, 207, 232, 0.35) !important;
+    transition: all 0.2s ease !important;
+}
+
+body.liquid-glass-active .sidebar-nav-item:hover {
+    background: rgba(253, 242, 248, 0.6) !important;
+    color: #be185d !important;
+}
+
+body.liquid-glass-active .sidebar-nav-item.active {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-left: 4px solid var(--pastel-pink) !important;
+    color: #be185d !important;
+    font-weight: 700 !important;
+}
+
+/* کارت بنر خوش‌آمدگویی داشبورد */
+body.liquid-glass-active .welcome-announcement-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 245, 248, 0.58) 100%) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 14px 40px rgba(244, 114, 182, 0.08), inset 0 1.5px 2px rgba(255, 255, 255, 0.95) !important;
+    border-radius: 22px !important;
+}
+
+/* نوار تب‌های داشبورد */
+body.liquid-glass-active .dashboard-tabs-bar {
+    background: rgba(255, 255, 255, 0.52) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 8px 25px rgba(244, 114, 182, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    gap: 8px !important;
+}
+
+body.liquid-glass-active .tab-btn {
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    transition: all 0.25s ease !important;
+}
+
+body.liquid-glass-active .tab-btn:hover {
+    color: #be185d !important;
+    background: rgba(253, 242, 248, 0.5) !important;
+}
+
+body.liquid-glass-active .tab-btn.active {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px) !important;
+    color: #be185d !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.85) !important;
+    box-shadow: 0 4px 16px rgba(244, 114, 182, 0.14) !important;
+}
+
+body.liquid-glass-active .subtabs-nav-bar {
+    border-bottom: 2px solid rgba(251, 207, 232, 0.55) !important;
+}
+
+body.liquid-glass-active .subtab-item.active {
+    color: #be185d !important;
+    border-bottom-color: var(--pastel-pink) !important;
+}
+
+/* کارت‌های پروژه داشبورد */
+body.liquid-glass-active .project-card {
+    background: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(28px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 12px 35px rgba(244, 114, 182, 0.06), inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
+    border-radius: 20px !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.liquid-glass-active .project-card:hover {
+    transform: translateY(-3px) scale(1.005) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-color: rgba(244, 114, 182, 0.55) !important;
+    box-shadow: 0 18px 45px rgba(244, 114, 182, 0.16), inset 0 1px 2px #ffffff !important;
+}
+
+/* کادرهای خالی و فیلد جستجوی آنی */
+body.liquid-glass-active .empty-state-card,
+body.liquid-glass-active .empty-tab-box {
+    background: rgba(255, 255, 255, 0.58) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 10px 30px rgba(244, 114, 182, 0.05) !important;
+    border-radius: 20px !important;
+}
+
+body.liquid-glass-active #my-projects-live-search,
+body.liquid-glass-active .messages-search-input {
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.8) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 1px 2px #fff !important;
+    border-radius: 10px !important;
+    color: #1e293b !important;
+}
+
+body.liquid-glass-active #my-projects-live-search:focus,
+body.liquid-glass-active .messages-search-input:focus {
+    outline: none !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-color: var(--pastel-pink) !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.18) !important;
+}
+
+/* بخش‌های اطلاعیه‌ها، پیام‌ها و کلینیک داشبورد */
+body.liquid-glass-active .announcement-full-card,
+body.liquid-glass-active .messages-container-card,
+body.liquid-glass-active .clinic-card {
+    background: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 14px 40px rgba(244, 114, 182, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+    border-radius: 20px !important;
+}
+
+body.liquid-glass-active .clinic-empty-history-box {
+    background: rgba(255, 255, 255, 0.6) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1.5px dashed rgba(251, 207, 232, 0.9) !important;
+    border-radius: 14px !important;
+}
+
+body.liquid-glass-active .btn-clinic-action {
+    background: rgba(255, 245, 248, 0.9) !important;
+    color: #be185d !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.9) !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.12) !important;
+    border-radius: 10px !important;
+}
+
+body.liquid-glass-active .btn-clinic-action:hover {
+    background: #fdf2f8 !important;
+    border-color: var(--pastel-pink) !important;
+    transform: translateY(-1px) scale(1.02) !important;
+}
+
+body.liquid-glass-active .link-clinic-start {
+    background: linear-gradient(135deg, rgba(255, 245, 248, 0.95) 0%, rgba(253, 232, 240, 0.95) 100%) !important;
+    color: #be185d !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.9) !important;
+    border-radius: 10px !important;
+    padding: 8px 18px !important;
+    text-decoration: none !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.15) !important;
+    transition: all 0.2s ease !important;
+}
+
+body.liquid-glass-active .link-clinic-start:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 18px rgba(190, 24, 93, 0.25) !important;
+}
+
+/* فوتر سایت در حالت شیشه‌ای */
+body.liquid-glass-active .site-footer {
+    background: rgba(255, 255, 255, 0.58) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 16px 45px rgba(244, 114, 182, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
+    border-radius: 24px !important;
+}
+
+body.liquid-glass-active .trust-badge-card {
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.8) !important;
+    box-shadow: 0 8px 25px rgba(244, 114, 182, 0.08) !important;
+}
+
+/* سایدبار کشویی کاربر (User Drawer) در حالت شیشه‌ای مایع */
+body.liquid-glass-active .user-drawer {
+    background: rgba(255, 255, 255, 0.74) !important;
+    backdrop-filter: blur(34px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+    border-right: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 20px 60px rgba(244, 114, 182, 0.16), inset -1px 0 2px rgba(255, 255, 255, 0.95) !important;
+}
+
+body.liquid-glass-active .user-drawer-backdrop {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    background: rgba(15, 23, 42, 0.25) !important;
+}
+
+body.liquid-glass-active #drawer-employer-project-btn {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.85) !important;
+    box-shadow: 0 4px 16px rgba(244, 114, 182, 0.1) !important;
+}
+
+body.liquid-glass-active #drawer-employer-project-btn:hover {
+    background: rgba(255, 245, 248, 0.95) !important;
+    border-color: var(--pastel-pink) !important;
+    color: #be185d !important;
+}
+
+/* کارت جزئیات پیام‌ها در داشبورد */
+body.liquid-glass-active .messages-detail-card {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(244, 114, 182, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
+}
+
+/* قرص‌های مهارت‌های من */
+body.liquid-glass-active .user-skill-pill {
+    background: rgba(255, 245, 248, 0.85) !important;
+    color: #be185d !important;
+    border: 1px solid rgba(251, 207, 232, 0.85) !important;
+    box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08) !important;
+    border-radius: 8px !important;
+}
+
+body.liquid-glass-active .dots-icon-circle {
+    background: rgba(255, 245, 248, 0.9) !important;
+    border: 1.5px solid rgba(251, 207, 232, 0.85) !important;
+    color: #be185d !important;
+}
+
+
