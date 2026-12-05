@@ -611,6 +611,61 @@ class AuthenticationTests(TestCase):
     # ------------------------------------------------------------------------
     # ۹. آزمون‌های صفحه دسته‌بندی‌ها و مهارت‌ها (/categories/)
     # ------------------------------------------------------------------------
+    def test_project_workspace_delivery_revision_and_completion(self):
+        from accounts.models import Project, Proposal
+
+        worker = User.objects.create_user(email='selected-worker@example.com', password='Password123')
+        outsider = User.objects.create_user(email='other-worker@example.com', password='Password123')
+        project = Project.objects.create(
+            employer=self.user, title='پروژه آزمایشی', description='شرح پروژه',
+            pricing_type='FIXED_PRICE', budget=1000000, status='IN_PROGRESS',
+        )
+        Proposal.objects.create(project=project, freelancer=worker, bid_amount=900000, status='ACCEPTED')
+        url = reverse('project_workspace', args=[project.pk])
+        deliver = {'action': 'submit', 'description': 'نسخه اول', 'result_url': 'https://example.com/v1'}
+
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, deliver).status_code, 404)
+        self.client.force_login(self.user)
+        self.client.post(url, deliver)
+        self.assertFalse(project.submissions.exists())
+
+        self.client.force_login(worker)
+        self.client.post(url, {**deliver, 'result_url': 'ftp://example.com/v1'})
+        self.assertFalse(project.submissions.exists())
+        self.client.post(url, deliver)
+        first = project.submissions.get()
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'SUBMITTED')
+        self.client.post(url, {'action': 'approve', 'submission_id': first.pk})
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'SUBMITTED')
+
+        self.client.force_login(self.user)
+        self.client.post(url, {'action': 'revise', 'submission_id': first.pk, 'description': 'اصلاح متن'})
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'REVISION_REQUESTED')
+        first.refresh_from_db()
+        self.assertEqual(first.revision_note, 'اصلاح متن')
+
+        self.client.force_login(worker)
+        self.client.post(url, {**deliver, 'description': 'نسخه نهایی', 'result_url': 'https://example.com/v2'})
+        latest = project.submissions.first()
+        self.client.force_login(self.user)
+        self.client.post(url, {'action': 'approve', 'submission_id': first.pk})
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'SUBMITTED')
+        response = self.client.post(url, {'action': 'approve', 'submission_id': latest.pk}, follow=True)
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'COMPLETED')
+        self.assertContains(response, 'اصلاح متن')
+        self.assertContains(response, 'نسخه نهایی')
+
+        self.client.force_login(worker)
+        self.client.post(url, deliver)
+        self.assertEqual(project.submissions.count(), 2)
+
     def test_project_accepts_new_proposals_only_while_open(self):
         from accounts.models import Project, Proposal
 

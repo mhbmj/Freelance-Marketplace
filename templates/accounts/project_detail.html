@@ -125,6 +125,9 @@
                 </div>
             </dl>
             <div class="glass-project-action">
+                {% if can_open_workspace %}
+                    <a class="glass-back-link" href="{% url 'project_workspace' project.id %}">ورود به فضای کاری ←</a>
+                {% endif %}
                 <div class="employer-info-box">
                     <div class="employer-avatar-circle" style="display: flex; align-items: center; justify-content: center; color: var(--pastel-pink-dark);">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>

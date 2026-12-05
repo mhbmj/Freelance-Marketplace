@@ -293,6 +293,9 @@ class UserSkill(models.Model):
 # ============================================================================
 # ۹. پروژه‌ها (Projects)
 # ============================================================================
+ACTIVE_PROJECT_STATUSES = ('IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED')
+
+
 class Project(models.Model):
     PRICING_TYPES = [
         ('FIXED_PRICE', 'قیمت ثابت'),
@@ -302,6 +305,8 @@ class Project(models.Model):
         ('DRAFT', 'پیش‌نویس'),
         ('OPEN', 'باز'),
         ('IN_PROGRESS', 'در حال انجام'),
+        ('SUBMITTED', 'تحویل‌شده'),
+        ('REVISION_REQUESTED', 'نیازمند اصلاح'),
         ('COMPLETED', 'تکمیل‌شده'),
         ('CANCELLED', 'لغو‌شده'),
     ]
@@ -407,6 +412,24 @@ class Proposal(models.Model):
 # ============================================================================
 # ۱۳. پیام‌ها و گفت‌وگوها (Messages)
 # ============================================================================
+class ProjectSubmission(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'در انتظار بررسی'
+        REVISION_REQUESTED = 'REVISION_REQUESTED', 'نیازمند اصلاح'
+        APPROVED = 'APPROVED', 'تأییدشده'
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='submissions')
+    description = models.TextField()
+    result_url = models.URLField(max_length=1000)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    revision_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-pk']
+
+
 class Message(models.Model):
     """مدل پیام‌های خصوصی، گفت‌وگوی پروژه و اعلان‌های قبولی پیشنهاد (FR-14)"""
     MESSAGE_TYPES = [

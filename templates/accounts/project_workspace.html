@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load persian_tags %}
+
+{% block title %}فضای کاری | {{ project.title }}{% endblock %}
+
+{% block content %}
+<main class="home-page-container glass-page">
+    <a class="glass-back-link" href="{% url 'dashboard' %}">← بازگشت به داشبورد</a>
+    <header class="glass-page-hero glass-surface">
+        <div class="glass-project-status">
+            <span class="project-status-badge">{{ project.get_status_display }}</span>
+        </div>
+        <h1>{{ project.title }}</h1>
+    </header>
+
+    {% for message in messages %}
+        <p class="alert alert-{% if 'error' in message.tags %}danger{% else %}success{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <div class="glass-project-layout">
+        <section class="glass-surface glass-project-description">
+            <h2>تاریخچهٔ تحویل</h2>
+            {% for submission in submissions %}
+                <article class="glass-project-skills">
+                    <span class="project-status-badge">{{ submission.get_status_display }}</span>
+                    <p>زمان تحویل {{ submission.created_at|to_jalali }} · {{ submission.created_at|date:'H:i'|to_fa }}</p>
+                    <p class="glass-description-text">{{ submission.description }}</p>
+                    <a class="glass-back-link" href="{{ submission.result_url }}" target="_blank" rel="noopener noreferrer">مشاهدهٔ خروجی کار</a>
+                    {% if submission.revision_note %}
+                        <h3>درخواست اصلاح</h3>
+                        <p>{{ submission.reviewed_at|to_jalali }} · {{ submission.reviewed_at|date:'H:i'|to_fa }}</p>
+                        <p class="glass-description-text">{{ submission.revision_note }}</p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p>هنوز خروجی‌ای برای این پروژه تحویل داده نشده است.</p>
+            {% endfor %}
+
+            {% if can_submit %}
+                <form method="post" class="glass-project-skills">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="submit">
+                    <div class="form-group">
+                        <label class="form-label" for="submission-description">توضیحات کار انجام‌شده</label>
+                        <textarea class="form-input" id="submission-description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="result-url">لینک خروجی</label>
+                        <input class="form-input" type="url" id="result-url" name="result_url" maxlength="1000" required>
+                    </div>
+                    <button class="btn-pink" type="submit">تحویل کار</button>
+                </form>
+            {% elif can_review %}
+                <form method="post" class="glass-project-skills">
+                    {% csrf_token %}
+                    <input type="hidden" name="submission_id" value="{{ latest.pk }}">
+                    <div class="form-group">
+                        <label class="form-label" for="revision-note">توضیحات درخواست اصلاح</label>
+                        <textarea class="form-input" id="revision-note" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="glass-skills">
+                        <button class="btn-pink btn-outline-pink" style="width:auto" type="submit" name="action" value="revise">درخواست اصلاح</button>
+                        <button class="btn-pink" style="width:auto" type="submit" name="action" value="approve" onclick="return confirm('با تأیید نهایی، پروژه تکمیل می‌شود. ادامه می‌دهید؟')">تأیید نهایی کار</button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+        <aside class="glass-surface glass-project-summary" aria-label="خلاصه پروژه">
+            <dl class="glass-project-facts">
+                <div><dt>کارفرما</dt><dd>{{ project.employer.full_name|default:project.employer.username }}</dd></div>
+                <div><dt>فریلنسر منتخب</dt><dd>{{ proposal.freelancer.full_name|default:proposal.freelancer.username }}</dd></div>
+                <div><dt>مبلغ توافق‌شده</dt><dd>{{ proposal.bid_amount|price_format }} تومان</dd></div>
+                <div><dt>زمان تخمینی تحویل</dt><dd>{% if proposal.estimated_duration %}{{ proposal.estimated_duration|to_fa }} روز{% else %}تعیین نشده{% endif %}</dd></div>
+            </dl>
+            <p class="glass-description-text">{{ project.description }}</p>
+        </aside>
+    </div>
+</main>
+{% endblock %}

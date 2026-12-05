@@ -1,4 +1,6 @@
 import datetime
+from django import forms
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
@@ -17,7 +19,7 @@ from django.db.models import Q
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
     Portfolio, Certificate, WorkExperience, Education, ProjectCategory, ProjectSkill,
-    Message
+    Message, ProjectSubmission, ACTIVE_PROJECT_STATUSES
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
 from .rate_limit import (
@@ -234,7 +236,7 @@ def dashboard_view(request):
 
     drafts_count = Project.objects.filter(employer=user, status='DRAFT').count()
     open_count = Project.objects.filter(employer=user, status='OPEN').count()
-    employer_in_progress_count = Project.objects.filter(employer=user, status='IN_PROGRESS').count()
+    employer_in_progress_count = Project.objects.filter(employer=user, status__in=ACTIVE_PROJECT_STATUSES).count()
     total_my_projects = Project.objects.filter(employer=user).count()
 
     if active_tab == 'my_projects':
@@ -243,7 +245,7 @@ def dashboard_view(request):
         elif active_subtab == 'open':
             my_projects = my_projects.filter(status='OPEN')
         elif active_subtab == 'in_progress':
-            my_projects = my_projects.filter(status='IN_PROGRESS')
+            my_projects = my_projects.filter(status__in=ACTIVE_PROJECT_STATUSES)
         elif active_subtab == 'completed':
             my_projects = my_projects.filter(status='COMPLETED')
 
@@ -260,8 +262,8 @@ def dashboard_view(request):
 
     # ۴. پروژه‌های در حال انجام (هم در نقش فریلنسر با پیشنهاد پذیرفته‌شده و هم در نقش کارفرما)
     in_progress_projects = Project.objects.filter(
-        Q(proposals__freelancer=user, proposals__status='ACCEPTED', status='IN_PROGRESS') |
-        Q(employer=user, status='IN_PROGRESS')
+        Q(proposals__freelancer=user, proposals__status='ACCEPTED', status__in=ACTIVE_PROJECT_STATUSES) |
+        Q(employer=user, status__in=ACTIVE_PROJECT_STATUSES)
     ).distinct().select_related('employer').prefetch_related('proposals__freelancer', 'projectskill_set__skill').order_by('-updated_at')
     in_progress_count = in_progress_projects.count()
 
@@ -449,6 +451,79 @@ def review_proposal_view(request, proposal_id):
 
 
 @login_required
+def project_workspace_view(request, project_id):
+    with transaction.atomic():
+        projects = Project.objects.all()
+        if request.method == 'POST':
+            projects = projects.select_for_update()
+        project = get_object_or_404(projects, pk=project_id)
+        accepted = project.proposals.filter(status='ACCEPTED').select_related('freelancer')
+        is_employer = project.employer_id == request.user.pk
+        if not is_employer:
+            accepted = accepted.filter(freelancer=request.user)
+        proposal = get_object_or_404(accepted)
+
+        submissions = project.submissions.all()
+        latest = submissions.first()
+        can_submit = not is_employer and project.status in ('IN_PROGRESS', 'REVISION_REQUESTED')
+        can_review = (
+            is_employer and project.status == 'SUBMITTED'
+            and latest is not None and latest.status == ProjectSubmission.Status.PENDING
+        )
+
+        if request.method == 'POST':
+            action = request.POST.get('action')
+            description = request.POST.get('description', '').strip()
+            next_status = None
+
+            if action == 'submit' and can_submit:
+                try:
+                    result_url = forms.URLField(assume_scheme='https', max_length=1000).clean(
+                        request.POST.get('result_url', '').strip()
+                    )
+                    if not result_url.lower().startswith(('http://', 'https://')):
+                        raise ValidationError('Invalid result URL scheme')
+                except ValidationError:
+                    messages.error(request, 'لینک معتبر خروجی کار را وارد کنید.')
+                else:
+                    if description:
+                        project.submissions.create(description=description, result_url=result_url)
+                        next_status = 'SUBMITTED'
+                    else:
+                        messages.error(request, 'توضیحات کار انجام‌شده را وارد کنید.')
+            elif can_review and request.POST.get('submission_id') == str(latest.pk):
+                if action == 'approve':
+                    latest.status = ProjectSubmission.Status.APPROVED
+                    next_status = 'COMPLETED'
+                elif action == 'revise' and description:
+                    latest.status = ProjectSubmission.Status.REVISION_REQUESTED
+                    latest.revision_note = description
+                    next_status = 'REVISION_REQUESTED'
+                else:
+                    messages.error(request, 'برای درخواست اصلاح، توضیحات را وارد کنید.')
+                if next_status:
+                    latest.reviewed_at = timezone.now()
+                    latest.save(update_fields=['status', 'revision_note', 'reviewed_at'])
+            else:
+                messages.error(request, 'این عملیات برای نقش شما یا وضعیت فعلی پروژه مجاز نیست.')
+
+            if next_status:
+                project.status = next_status
+                project.save(update_fields=['status', 'updated_at'])
+                messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
+            return redirect('project_workspace', project_id=project.pk)
+
+    return render(request, 'accounts/project_workspace.html', {
+        'project': project,
+        'proposal': proposal,
+        'submissions': submissions,
+        'latest': latest,
+        'can_submit': can_submit,
+        'can_review': can_review,
+    })
+
+
+@login_required
 def notifications_redirect_view(request):
     """هدایت مستقیم به بخش اطلاعیه‌های داشبورد"""
     return redirect(f"{reverse('dashboard')}?section=announcements")
@@ -566,7 +641,7 @@ def profile_view(request):
     user_in_progress_projects = Project.objects.filter(
         proposals__freelancer=user,
         proposals__status='ACCEPTED',
-        status='IN_PROGRESS'
+        status__in=ACTIVE_PROJECT_STATUSES
     ).distinct().select_related('employer').order_by('-updated_at')
 
     user_completed_projects = Project.objects.filter(
@@ -879,6 +954,9 @@ def project_detail_view(request, project_id):
         'proposals': proposals,
         'proposals_count': proposals.count(),
         'user_proposal': user_proposal,
+        'can_open_workspace': user.is_authenticated and proposals.filter(status='ACCEPTED').filter(
+            Q(project__employer=user) | Q(freelancer=user)
+        ).exists(),
         'user_initials': initials,
     })
 
