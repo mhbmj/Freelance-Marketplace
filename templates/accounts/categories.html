@@ -4,7 +4,7 @@
 {% block title %}دسته‌بندی‌ها و مهارت‌ها | سامانه بازار کار فریلنسری{% endblock %}
 
 {% block content %}
-<div class="home-page-container">
+<div class="home-page-container glass-page glass-categories">
 
     <!-- نوار منوی بالای سایت -->
     <header class="top-navbar" style="border-radius: 14px; margin-bottom: 28px;">
@@ -74,98 +74,71 @@
         </div>
     </header>
 
-    <!-- سربرگ صفحه دسته‌بندی‌ها مطابق تصویر ۲۸ پونیشا -->
-    <div style="text-align: center; margin-bottom: 38px;">
-        <span class="user-badge-tag" style="margin-bottom: 10px;">
-            مهارت‌ها و تخصص‌ها
-        </span>
-        <h1 style="font-size: 30px; font-weight: 800; color: var(--text-main); margin-bottom: 10px;">
-            دسته‌بندی‌ها
-        </h1>
-        <p style="font-size: 14px; color: var(--text-muted); max-width: 540px; margin: 0 auto; line-height: 1.8;">
-            مجموعه کامل حوزه‌های تخصصی برای یافتن پروژه‌های متناسب با مهارت‌ها یا انتخاب بهترین فریلنسرها
-        </p>
-
-        <!-- باکس جستجوی زنده در مهارت‌ها -->
-        <div style="max-width: 440px; margin: 22px auto 0; position: relative;">
-            <input type="text" id="skill-live-search" class="form-input" placeholder="جستجوی سریع مهارت یا دسته‌بندی..." oninput="filterCategoriesAndSkills(this.value)" style="padding: 12px 18px 12px 42px; font-size: 13.5px; border-radius: 25px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
-            <span style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #9ca3af; pointer-events: none;">🔍</span>
+    <header class="glass-page-hero glass-surface">
+        <h1>دسته‌بندی‌ها و مهارت‌ها</h1>
+        <p>یک مهارت را انتخاب کنید تا پروژه‌های مرتبط با آن را ببینید.</p>
+        <div class="glass-skill-search">
+            <input type="search" id="skill-live-search" placeholder="جستجوی دسته‌بندی یا مهارت"
+                   aria-label="جستجوی دسته‌بندی یا مهارت" aria-controls="categories-grid">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path>
+            </svg>
         </div>
-    </div>
+    </header>
 
-    <!-- گرید ستون‌های دسته‌بندی‌ها مطابق تصویر ۲۸ پونیشا -->
     <div class="categories-grid-container" id="categories-grid">
         {% for cat in categories_data %}
-            <div class="category-column-card">
-                <!-- هدر ستون دسته‌بندی با آیکون و خط زیرین -->
-                <div class="category-column-header">
-                    <span class="category-column-icon">{{ cat.icon }}</span>
+            <section class="category-column-card glass-surface">
+                <header class="category-column-header">
+                    <span class="category-column-icon">
+                        <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round">
+                            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        </svg>
+                    </span>
                     <h2 class="category-column-title">{{ cat.name }}</h2>
-                </div>
-
-                <!-- لیست مهارت‌های زیرمجموعه -->
+                </header>
                 <ul class="category-skills-list">
                     {% for skill in cat.skills %}
                         <li class="category-skill-wrapper">
-                            <a href="{% url 'projects_list' %}?q={{ skill }}" class="category-skill-link" title="مشاهده پروژه‌های مربوط به {{ skill }}">
-                                <span class="skill-bullet-dot">•</span>
-                                <span class="skill-name-text">{{ skill }}</span>
+                            <a href="{% url 'projects_list' %}?q={{ skill|urlencode:'' }}" class="category-skill-link">
+                                <bdi>{{ skill }}</bdi><span aria-hidden="true">←</span>
                             </a>
                         </li>
                     {% endfor %}
                 </ul>
-            </div>
+            </section>
         {% endfor %}
     </div>
-
-    <!-- کادر راهنمای پایین صفحه -->
-    <div class="ponisha-card" style="margin-top: 45px; margin-bottom: 40px; padding: 30px; text-align: center; background: #ffffff; border-radius: 16px;">
-        <div style="font-size: 28px; margin-bottom: 8px;">🚀</div>
-        <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
-            پروژه خود را بر اساس تخصص‌های بالا ایجاد کنید
-        </h3>
-        <p style="font-size: 13px; color: var(--text-muted); max-width: 520px; margin: 0 auto 18px; line-height: 1.8;">
-            هزاران فریلنسر ماهر در این حوزه‌ها آماده همکاری و ثبت پیشنهاد روی پروژه شما هستند.
-        </p>
-        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <a href="{% url 'projects_list' %}" class="btn-pink" style="display: inline-block; width: auto; padding: 10px 24px; text-decoration: none; font-size: 13.5px;">
-                مشاهده همه پروژه‌ها
-            </a>
-            <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn-pink btn-outline-pink" style="display: inline-block; width: auto; padding: 10px 24px; text-decoration: none; font-size: 13.5px;">
-                داشبورد کاربری
-            </a>
-        </div>
-    </div>
-
+    <p id="categories-empty" class="glass-surface glass-category-empty" role="status" hidden>دسته‌بندی یا مهارتی با این عبارت پیدا نشد.</p>
 </div>
 
 <script>
-function filterCategoriesAndSkills(query) {
-    const q = query.trim().toLowerCase();
-    const columns = document.querySelectorAll('.category-column-card');
+const skillSearch = document.getElementById('skill-live-search');
+const categoryCards = document.querySelectorAll('#categories-grid .category-column-card');
+const categoriesEmpty = document.getElementById('categories-empty');
 
-    columns.forEach(col => {
-        const catTitle = col.querySelector('.category-column-title').textContent.toLowerCase();
-        const skillItems = col.querySelectorAll('.category-skill-wrapper');
-        let hasMatchInSkills = false;
+function filterCategoriesAndSkills() {
+    const query = skillSearch.value.trim().toLowerCase();
+    let hasResults = false;
 
-        skillItems.forEach(item => {
-            const skillName = item.querySelector('.skill-name-text').textContent.toLowerCase();
-            if (!q || skillName.includes(q) || catTitle.includes(q)) {
-                item.style.display = 'block';
-                hasMatchInSkills = true;
-            } else {
-                item.style.display = 'none';
-            }
+    categoryCards.forEach(card => {
+        const categoryMatches = card.querySelector('h2').textContent.toLowerCase().includes(query);
+        let hasVisibleSkills = false;
+
+        card.querySelectorAll('.category-skill-wrapper').forEach(item => {
+            item.hidden = !categoryMatches && !item.querySelector('bdi').textContent.toLowerCase().includes(query);
+            hasVisibleSkills = hasVisibleSkills || !item.hidden;
         });
 
-        if (!q || hasMatchInSkills || catTitle.includes(q)) {
-            col.style.display = 'block';
-        } else {
-            col.style.display = 'none';
-        }
+        card.hidden = !categoryMatches && !hasVisibleSkills;
+        hasResults = hasResults || !card.hidden;
     });
+
+    categoriesEmpty.hidden = hasResults;
 }
+
+skillSearch.addEventListener('input', filterCategoriesAndSkills);
+filterCategoriesAndSkills();
 </script>
 
 {% if user.is_authenticated %}

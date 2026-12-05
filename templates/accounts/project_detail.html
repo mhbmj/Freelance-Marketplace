@@ -5,7 +5,7 @@
 {% block title %}{{ project.title }} | سامانه بازار کار فریلنسری{% endblock %}
 
 {% block content %}
-<div class="home-page-container">
+<div class="home-page-container glass-page glass-project">
 
     <!-- نوار منوی بالای سایت -->
     <header class="top-navbar" style="border-radius: 14px; margin-bottom: 24px;">
@@ -83,112 +83,48 @@
         {% endfor %}
     {% endif %}
 
-    <!-- کادر اصلی جزئیات پروژه مطابق تصاویر ۲۳ و ۲۵ پونیشا -->
-    <div class="project-detail-card">
-        <!-- خط رنگی سربرگ کارت -->
-        <div class="project-detail-top-bar"></div>
+    <a class="glass-back-link" href="{% url 'projects_list' %}">← بازگشت به پروژه‌ها</a>
 
-        <div style="padding: 28px 30px;">
-            <!-- ردیف وضعیت و شناسه پروژه -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                <span class="project-status-badge">
-                    <span class="project-status-dot"></span>
-                    <span>{{ project.get_status_display|default:"باز" }}</span>
-                </span>
-                <span style="font-size: 12px; color: var(--text-muted);">
-                    شناسه پروژه: #{{ project.id|to_fa }}
-                </span>
-            </div>
+    <header class="glass-page-hero glass-surface">
+        <div class="glass-project-status">
+            <span class="project-status-badge">{{ project.get_status_display|default:"باز" }}</span>
+            <span dir="rtl">شناسه پروژه {{ project.id|to_fa }}</span>
+        </div>
+        <h1>{{ project.title }}</h1>
+        {% if project_categories %}
+            <p>{% for pc in project_categories %}{{ pc.category.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</p>
+        {% endif %}
+    </header>
 
-            <!-- عنوان بزرگ پروژه -->
-            <h1 class="project-detail-title">
-                {{ project.title }}
-            </h1>
+    <div class="glass-project-layout">
+        <section class="glass-surface glass-project-description">
+            <h2>توضیحات پروژه</h2>
+            <div class="glass-description-text">{{ project.description }}</div>
 
-            <!-- متادیتای پروژه: دسته‌بندی، زمان، بودجه -->
-            <div class="project-meta-row">
-                <div class="project-meta-item">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span>
-                        {% for pc in project_categories %}
-                            {{ pc.category.name }}{% if not forloop.last %}، {% endif %}
-                        {% empty %}
-                            تکنولوژی و نرم‌افزار
+            {% if project_skills %}
+                <div class="glass-project-skills">
+                    <h2>مهارت‌های مورد نیاز</h2>
+                    <div class="glass-skills">
+                        {% for ps in project_skills %}
+                            <span class="skill-pill-chip">{{ ps.skill.name }}</span>
                         {% endfor %}
-                    </span>
+                    </div>
                 </div>
+            {% endif %}
+        </section>
 
-                <div class="project-meta-item">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 14 14"></polyline>
-                    </svg>
-                    <span>مهلت ارسال پیشنهاد: <strong>{{ project.deadline_days_fa }} روز باقی‌مانده</strong> (تا {{ project.deadline_jalali }})</span>
+        <aside class="glass-surface glass-project-summary" aria-label="خلاصه پروژه">
+            <dl class="glass-project-facts">
+                <div>
+                    <dt>بودجه {{ project.get_pricing_type_display }}</dt>
+                    <dd class="glass-budget">{{ project.budget|price_format }} تومان</dd>
                 </div>
-
-                <div class="project-meta-item">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                    </svg>
-                    <span>
-                        بودجه: <strong>{{ project.budget|price_format }} تومان</strong>
-                        <span style="font-size: 11.5px; color: var(--text-muted); font-weight: normal;">({{ project.get_pricing_type_display }})</span>
-                    </span>
+                <div>
+                    <dt>مهلت ارسال پیشنهاد</dt>
+                    <dd>{{ project.deadline_jalali }} · {{ project.deadline_days_fa }} روز باقی‌مانده</dd>
                 </div>
-            </div>
-
-            <!-- بخش توضیحات پروژه با قابلیت باز/بسته شدن مطابق عکس ۲۳ و ۲۵ -->
-            <div class="project-desc-wrapper">
-                <div id="project-desc-short" style="line-height: 2; color: #374151; font-size: 14px; white-space: pre-line;">
-                    {{ project.description|truncatechars:220 }}
-                </div>
-                <div id="project-desc-full" style="display: none; line-height: 2; color: #374151; font-size: 14px; white-space: pre-line;">
-                    {{ project.description }}
-                </div>
-
-                {% if project.description|length > 200 %}
-                    <button type="button" class="btn-toggle-desc" id="btn-toggle-desc" onclick="toggleProjectDescription()">
-                        <span id="desc-toggle-text">توضیحات بیشتر</span>
-                        <span id="desc-toggle-icon">▾</span>
-                    </button>
-                {% endif %}
-            </div>
-
-            <!-- بخش مهارت‌های مورد نیاز پروژه -->
-            <div style="margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border-card);">
-                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 12px;">
-                    مهارت‌های مورد نیاز
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                    {% for ps in project_skills %}
-                        <span class="skill-pill-chip">
-                            {{ ps.skill.name }}
-                        </span>
-                    {% empty %}
-                        <span class="skill-pill-chip">برنامه‌نویسی پایتون</span>
-                        <span class="skill-pill-chip">توسعه جنگو</span>
-                        <span class="skill-pill-chip">طراحی رابط کاربری</span>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- سرویس‌های مرتبط مطابق عکس ۲۵ پونیشا -->
-            <div style="margin-top: 20px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">
-                    سرویس‌های مرتبط
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                    <a href="{% url 'projects_list' %}" class="service-link-tag">استخدام مهندس نرم‌افزار ←</a>
-                    <a href="{% url 'projects_list' %}" class="service-link-tag">استخدام برنامه‌نویس پایتون ←</a>
-                    <a href="{% url 'projects_list' %}" class="service-link-tag">استخدام طراح وب ←</a>
-                </div>
-            </div>
-
-            <!-- ردیف دکمه ارسال پیشنهاد و اطلاعات کارفرما مطابق عکس ۲۳ و ۲۵ -->
-            <div class="project-action-bar">
+            </dl>
+            <div class="glass-project-action">
                 <div class="employer-info-box">
                     <div class="employer-avatar-circle" style="display: flex; align-items: center; justify-content: center; color: var(--pastel-pink-dark);">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -218,13 +154,13 @@
                         </button>
                     {% endif %}
                 </div>
+
             </div>
-        </div>
+        </aside>
     </div>
 
-    <!-- بخش فریلنسرهایی که پیشنهاد ارسال کرده‌اند مطابق عکس ۲۳ و ۲۵ -->
-    <div style="margin-top: 36px; margin-bottom: 40px;">
-        <h2 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 18px;">
+    <section class="glass-proposals">
+        <h2>
             فریلنسرهایی که در این پروژه پیشنهاد ارسال کرده‌اند ({{ proposals_count|to_fa }})
         </h2>
 
@@ -324,16 +260,16 @@
                 </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
 
 </div>
 
 <!-- مودال ارسال پیشنهاد مطابق اسکرین‌شات ۲۴ پونیشا -->
-<div class="modal-backdrop" id="proposal-modal" style="display: none;" onclick="if(event.target===this) closeModal('proposal-modal')">
-    <div class="modal-card proposal-modal-card" onclick="event.stopPropagation()">
+<div class="modal-backdrop glass-proposal-backdrop" id="proposal-modal" style="display: none;" onclick="if(event.target===this) closeModal('proposal-modal')">
+    <div class="modal-card proposal-modal-card" role="dialog" aria-modal="true" aria-labelledby="proposal-dialog-title" onclick="event.stopPropagation()">
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid var(--border-card); margin-bottom: 22px;">
-            <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
+            <h3 id="proposal-dialog-title" style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
                 ارسال پیشنهاد
             </h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('proposal-modal')" title="بستن">×</button>
@@ -468,8 +404,7 @@
             </div>
 
             <!-- باکس یادآوری سهمیه پیشنهاد -->
-            <div style="background: var(--pastel-yellow-light); border: 1px solid var(--pastel-yellow-border); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #854d0e; display: flex; align-items: center; gap: 8px; margin-bottom: 22px;">
-                <span>ℹ️</span>
+            <div class="glass-proposal-note">
                 <span>تعداد پیشنهاد مورد نیاز برای این پروژه: <strong>۵ عدد</strong></span>
             </div>
 
@@ -501,25 +436,6 @@ function closeModal(id) {
         m.style.display = 'none';
         m.classList.remove('open');
         document.body.style.overflow = '';
-    }
-}
-
-function toggleProjectDescription() {
-    const shortEl = document.getElementById('project-desc-short');
-    const fullEl = document.getElementById('project-desc-full');
-    const toggleText = document.getElementById('desc-toggle-text');
-    const toggleIcon = document.getElementById('desc-toggle-icon');
-
-    if (fullEl.style.display === 'none') {
-        shortEl.style.display = 'none';
-        fullEl.style.display = 'block';
-        toggleText.textContent = 'توضیحات کمتر';
-        toggleIcon.textContent = '▴';
-    } else {
-        shortEl.style.display = 'block';
-        fullEl.style.display = 'none';
-        toggleText.textContent = 'توضیحات بیشتر';
-        toggleIcon.textContent = '▾';
     }
 }
 
