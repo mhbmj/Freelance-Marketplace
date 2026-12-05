@@ -757,10 +757,14 @@ def projects_list_view(request):
     """صفحه لیست تمام پروژه‌های باز با نوار افقی فیلتر و قابلیت جستجو"""
     projects = Project.objects.filter(status='OPEN').select_related('employer').prefetch_related('projectskill_set__skill', 'projectcategory_set__category').order_by('-created_at')
 
-    # ۱. جستجو در عنوان و توضیحات پروژه
     query = request.GET.get('q', '').strip()
     if query:
-        projects = projects.filter(Q(title__icontains=query) | Q(description__icontains=query))
+        matching_skills = ProjectSkill.objects.filter(skill__name__icontains=query).values('project_id')
+        projects = projects.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+            | Q(id__in=matching_skills) | Q(employer__username__icontains=query)
+            | Q(employer__first_name__icontains=query) | Q(employer__last_name__icontains=query)
+        )
 
     # ۲. فیلتر دسته‌بندی
     category_id = request.GET.get('category', '').strip()
@@ -784,6 +788,7 @@ def projects_list_view(request):
         'query': query,
         'selected_category': int(category_id) if category_id and category_id.isdigit() else None,
         'selected_pricing_type': pricing_type,
+        'search_skills': Skill.objects.filter(projectskill__project__status='OPEN').order_by('name').distinct(),
         'total_count': projects.count(),
         'user_initials': initials,
     })

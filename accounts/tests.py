@@ -365,8 +365,8 @@ class AuthenticationTests(TestCase):
     # ------------------------------------------------------------------------
     def test_projects_list_view_and_search(self):
         """مشاهده صفحه اختصاصی پروژه‌ها، جستجو و فیلترها"""
-        from accounts.models import Project
-        Project.objects.create(
+        from accounts.models import Category, Project, ProjectCategory, ProjectSkill, Skill
+        project = Project.objects.create(
             employer=self.user,
             title='پروژه تست پایتون و جنگو',
             description='توضیحات تستی برای اعتبارسنجی جستجو',
@@ -385,6 +385,17 @@ class AuthenticationTests(TestCase):
         res_search = self.client.get(reverse('projects_list') + '?q=جنگو')
         self.assertEqual(res_search.status_code, 200)
         self.assertContains(res_search, 'پروژه تست پایتون و جنگو')
+
+        skill, _ = Skill.objects.get_or_create(name='C++')
+        category, _ = Category.objects.get_or_create(name='توسعه نرم‌افزار')
+        ProjectSkill.objects.create(project=project, skill=skill)
+        ProjectCategory.objects.create(project=project, category=category)
+        filters = {'q': 'c++', 'category': category.pk, 'pricing_type': 'FIXED_PRICE'}
+        res_skill = self.client.get(reverse('projects_list'), filters)
+        self.assertContains(res_skill, '<option value="C++">')
+        self.assertEqual(list(res_skill.context['projects']), [project])
+        filters['pricing_type'] = 'HOURLY'
+        self.assertFalse(self.client.get(reverse('projects_list'), filters).context['projects'].exists())
 
         # تست جستجو با کلمه ناموجود
         res_not_found = self.client.get(reverse('projects_list') + '?q=کلمه_کاملا_ناموجود_xyz')

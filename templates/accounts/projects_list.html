@@ -203,14 +203,18 @@
             <!-- ردیف اول: اینپوت جستجو با فیلتر آنی + دراپ‌داون نوع قیمت -->
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                 <div style="flex: 1; min-width: 260px; position: relative;">
-                    <input type="text" name="q" id="live-search-input" value="{{ query }}" placeholder="جستجو در عنوان، متن یا مهارت‌های پروژه..." class="form-input" style="padding-left: 80px;" autocomplete="off">
+                    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    <input type="text" name="q" id="live-search-input" value="{{ query }}" placeholder="جستجو در عنوان، متن یا مهارت‌های پروژه..." class="form-input" style="padding-left: 80px;" list="project-skill-options" aria-label="جستجوی پروژه‌ها" autocomplete="off">
+                    <datalist id="project-skill-options">
+                        {% for skill in search_skills %}<option value="{{ skill.name }}">{% endfor %}
+                    </datalist>
                     <button type="button" id="clear-search-btn" onclick="clearLiveSearch()" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; display: {% if query %}block{% else %}none{% endif %};">
                         پاک‌سازی ×
                     </button>
                 </div>
 
                 <div style="width: 185px;">
-                    <select name="pricing_type" id="pricing-type-filter" class="form-input custom-select" onchange="filterProjectsRealtime()">
+                    <select name="pricing_type" id="pricing-type-filter" class="form-input custom-select">
                         <option value="">همه انواع قیمت</option>
                         <option value="FIXED_PRICE" {% if selected_pricing_type == 'FIXED_PRICE' %}selected{% endif %}>قیمت ثابت</option>
                         <option value="HOURLY" {% if selected_pricing_type == 'HOURLY' %}selected{% endif %}>نرخ ساعتی</option>
@@ -226,12 +230,12 @@
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pt: 8px; border-top: 1px dashed var(--border-card);">
                 <span style="font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-left: 6px;">حوزه فعالیت:</span>
 
-                <a href="{% url 'projects_list' %}{% if query %}?q={{ query }}{% endif %}" class="filter-category-pill {% if not selected_category %}active{% endif %}">
+                <a href="?q={{ query|urlencode:'' }}{% if selected_pricing_type %}&pricing_type={{ selected_pricing_type }}{% endif %}" class="filter-category-pill {% if not selected_category %}active{% endif %}">
                     همه حوزه‌ها
                 </a>
 
                 {% for cat in categories %}
-                    <a href="?category={{ cat.id }}{% if query %}&q={{ query }}{% endif %}{% if selected_pricing_type %}&pricing_type={{ selected_pricing_type }}{% endif %}" class="filter-category-pill {% if selected_category == cat.id %}active{% endif %}">
+                    <a href="?category={{ cat.id }}{% if query %}&q={{ query|urlencode:'' }}{% endif %}{% if selected_pricing_type %}&pricing_type={{ selected_pricing_type }}{% endif %}" class="filter-category-pill {% if selected_category == cat.id %}active{% endif %}">
                         {{ cat.name }}
                     </a>
                 {% endfor %}
@@ -242,17 +246,15 @@
 
     <!-- آمار نتایج -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--text-muted);">
-        <span>تعداد پروژه‌های یافت‌شده: <strong style="color: var(--text-main);" id="visible-projects-count">{{ total_count|to_fa }}</strong> پروژه</span>
-        {% if query or selected_category or selected_pricing_type %}
-            <a href="{% url 'projects_list' %}" class="link-pink" style="font-size: 12px; font-weight: 700;">حذف فیلترها و مشاهده همه</a>
-        {% endif %}
+        <span>تعداد پروژه‌های یافت‌شده: <strong style="color: var(--text-main);" id="visible-projects-count" aria-live="polite">{{ total_count|to_fa }}</strong> پروژه</span>
+        <a id="reset-project-filters" href="{% url 'projects_list' %}" class="link-pink" style="font-size: 12px; font-weight: 700;" {% if not query and not selected_category and not selected_pricing_type %}hidden{% endif %}>حذف فیلترها و مشاهده همه</a>
     </div>
 
     <!-- لیست کارت‌های پروژه‌ها -->
     <div class="projects-grid" id="projects-grid-container">
         {% if projects %}
             {% for proj in projects %}
-                <div class="project-card project-item-card" data-title="{{ proj.title|lower }}" data-desc="{{ proj.description|lower }}" data-pricing="{{ proj.pricing_type }}" data-employer="{{ proj.employer.full_name|default:proj.employer.username|lower }}" data-skills="{% for ps in proj.projectskill_set.all %}{{ ps.skill.name|lower }} {% endfor %}">
+                <div class="project-card">
                     <div class="project-card-header">
                         <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
                             <h3 class="project-title" style="margin: 0; font-size: 21px; font-weight: 800; line-height: 1.4;">
@@ -349,24 +351,6 @@
             </div>
         {% endif %}
 
-        <!-- حالت خالی بلادرنگ در صورت عدم تطابق جستجوی زنده کلاینت -->
-        <div class="empty-tab-box" id="live-empty-state" style="display: none; grid-column: 1 / -1; width: 100%;">
-            <div class="dots-icon-circle">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-            </div>
-            <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
-                هیچ پروژه‌ای با عبارت جستجو شده پیدا نشد!
-            </h4>
-            <p class="empty-tab-text" style="margin-bottom: 18px;">
-                می‌توانید عبارت دیگری را امتحان کنید یا فیلتر را پاک نمایید.
-            </p>
-            <button type="button" onclick="clearLiveSearch()" class="btn-pink" style="display: inline-block; width: auto; padding: 10px 24px; border: none; cursor: pointer;">
-                پاک‌سازی جستجو
-            </button>
-        </div>
     </div>
 
     <!-- فوتر سایت -->
@@ -431,79 +415,54 @@
 {% endif %}
 
 <script>
-// جستجو و فیلتر زنده و آنی پروژه‌ها در فرانت‌اند
-function filterProjectsRealtime() {
-    const searchInput = document.getElementById('live-search-input');
-    const pricingSelect = document.getElementById('pricing-type-filter');
-    const clearBtn = document.getElementById('clear-search-btn');
-    const countDisplay = document.getElementById('visible-projects-count');
-    const emptyState = document.getElementById('live-empty-state');
-    const serverEmptyState = document.getElementById('server-empty-state');
+const projectsForm = document.getElementById('projects-filter-form');
+const projectsSearch = document.getElementById('live-search-input');
+const projectsGrid = document.getElementById('projects-grid-container');
+const projectCount = document.getElementById('visible-projects-count');
+let searchTimer;
+let searchRequest;
 
-    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const selectedPricing = pricingSelect ? pricingSelect.value : '';
+function scheduleProjectSearch() {
+    clearTimeout(searchTimer);
+    searchRequest?.abort();
+    document.getElementById('clear-search-btn').style.display = projectsSearch.value.trim() ? 'block' : 'none';
+    searchTimer = setTimeout(refreshProjectResults, 180);
+}
 
-    if (clearBtn) {
-        clearBtn.style.display = query ? 'block' : 'none';
+async function refreshProjectResults() {
+    const controller = new AbortController();
+    searchRequest = controller;
+    const url = new URL(projectsForm.action);
+    const filters = new URLSearchParams(new FormData(projectsForm));
+    for (const [name, value] of filters) {
+        if (value.trim()) url.searchParams.set(name, value.trim());
     }
 
-    const cards = document.querySelectorAll('.project-item-card');
-    let visibleCount = 0;
-
-    cards.forEach(card => {
-        const title = card.getAttribute('data-title') || '';
-        const desc = card.getAttribute('data-desc') || '';
-        const skills = card.getAttribute('data-skills') || '';
-        const employer = card.getAttribute('data-employer') || '';
-        const pricing = card.getAttribute('data-pricing') || '';
-
-        // تطابق با متن سرچ
-        const matchesQuery = !query ||
-            title.includes(query) ||
-            desc.includes(query) ||
-            skills.includes(query) ||
-            employer.includes(query);
-
-        // تطابق با فیلتر قیمت
-        const matchesPricing = !selectedPricing || pricing === selectedPricing;
-
-        if (matchesQuery && matchesPricing) {
-            card.style.display = 'block';
-            visibleCount++;
-        } else {
-            card.style.display = 'none';
-        }
-    });
-
-    if (countDisplay) {
-        countDisplay.textContent = String(visibleCount).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-    }
-
-    if (emptyState) {
-        if (visibleCount === 0 && cards.length > 0) {
-            emptyState.style.display = 'block';
-        } else {
-            emptyState.style.display = 'none';
-        }
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('Search failed');
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (controller.signal.aborted) return;
+        projectsGrid.replaceChildren(...page.getElementById('projects-grid-container').children);
+        projectCount.textContent = page.getElementById('visible-projects-count').textContent;
+        document.getElementById('reset-project-filters').hidden = !url.search;
+        const updatedLinks = page.querySelectorAll('.filter-category-pill');
+        projectsForm.querySelectorAll('.filter-category-pill').forEach((link, index) => {
+            link.setAttribute('href', updatedLinks[index].getAttribute('href'));
+        });
+        history.replaceState(null, '', url);
+    } catch (error) {
+        if (!controller.signal.aborted) projectsForm.submit();
     }
 }
 
 function clearLiveSearch() {
-    const searchInput = document.getElementById('live-search-input');
-    if (searchInput) {
-        searchInput.value = '';
-        searchInput.focus();
-    }
-    filterProjectsRealtime();
+    projectsSearch.value = '';
+    projectsSearch.focus();
+    scheduleProjectSearch();
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('live-search-input');
-    if (searchInput) {
-        // فیلتر آنی با تایپ هر کاراکتر
-        searchInput.addEventListener('input', filterProjectsRealtime);
-        searchInput.addEventListener('keyup', filterProjectsRealtime);
-    }
-});
+projectsSearch.addEventListener('input', scheduleProjectSearch);
+document.getElementById('pricing-type-filter').addEventListener('change', scheduleProjectSearch);
 </script>
 {% endblock %}
