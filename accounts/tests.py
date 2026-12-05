@@ -650,6 +650,15 @@ class AuthenticationTests(TestCase):
         self.client.post(url, {'action': 'send_message', 'content': 'پاسخ فریلنسر'})
         self.client.force_login(self.user)
         self.assertContains(self.client.get(url), 'پاسخ فریلنسر')
+        dashboard = self.client.get(reverse('dashboard'), {
+            'section': 'messages', 'conversation': f'{project.pk}-{worker.pk}',
+        })
+        self.assertContains(dashboard, 'workspace-message workspace-message-sent')
+        self.assertContains(dashboard, 'class="workspace-message"')
+        self.assertEqual(
+            [message.content for message in dashboard.context['selected_conversation']['messages']],
+            ['متن محرمانهٔ پروژه', 'پاسخ فریلنسر'],
+        )
 
     def test_project_workspace_delivery_revision_and_completion(self):
         from accounts.models import Project, Proposal

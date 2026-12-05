@@ -4472,9 +4472,11 @@ body.liquid-glass-active .project-filter-tab:hover {
 .workspace-message-list {
     display: grid;
     gap: 12px;
+    direction: rtl;
 }
 
 .workspace-message {
+    justify-self: end;
     width: fit-content;
     max-width: min(100%, 560px);
     padding: 12px 16px;
@@ -4484,8 +4486,27 @@ body.liquid-glass-active .project-filter-tab:hover {
 }
 
 .workspace-message-sent {
-    justify-self: end;
+    justify-self: start;
     background: var(--glass-rose);
+}
+
+.dashboard-conversation {
+    display: grid;
+    gap: 3px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #efdae5;
+    color: var(--text-main);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-conversation:hover,
+.dashboard-conversation[aria-current="true"] {
+    background: #faeaf2;
+}
+
+.dashboard-conversation small {
+    color: var(--text-muted);
 }
 
 .workspace-message header {

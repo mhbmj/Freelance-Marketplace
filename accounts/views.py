@@ -269,10 +269,24 @@ def dashboard_view(request):
     ).distinct().select_related('employer').prefetch_related('proposals__freelancer', 'projectskill_set__skill').order_by('-updated_at')
     in_progress_count = in_progress_projects.count()
 
-    # ۵. مکالمات و پیام‌های کاربر جهت نمایش در بخش پیام‌های داشبورد
-    user_conversations = Message.objects.filter(
-        Q(receiver=user) | Q(sender=user)
-    ).select_related('sender', 'receiver', 'project').order_by('-created_at')
+    active_section = request.GET.get('section', 'workspace')
+    conversations = {}
+    selected_conversation = None
+    if active_section == 'messages':
+        inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).select_related(
+            'sender', 'receiver', 'project'
+        ).order_by('-created_at', '-pk')
+        for message in inbox:
+            partner = message.receiver if message.sender_id == user.pk else message.sender
+            key = f'{message.project_id or 0}-{partner.pk}'
+            if key not in conversations:
+                conversations[key] = {'key': key, 'partner': partner, 'latest': message, 'messages': []}
+            conversations[key]['messages'].append(message)
+        selected_conversation = conversations.get(request.GET.get('conversation'))
+        if selected_conversation is None:
+            selected_conversation = next(iter(conversations.values()), None)
+        if selected_conversation:
+            selected_conversation['messages'].reverse()
 
     profile, _ = UserProfile.objects.get_or_create(user=user)
     initials = user.initials
@@ -290,7 +304,6 @@ def dashboard_view(request):
         profile_percent += 15
 
     # بخش فعال سایدبار (اتاق کار / اطلاعیه‌ها / پیام‌ها / کلینیک)
-    active_section = request.GET.get('section', 'workspace')
 
     return render(request, 'accounts/dashboard.html', {
         'user': user,
@@ -301,7 +314,8 @@ def dashboard_view(request):
         'user_proposals': user_proposals,
         'in_progress_projects': in_progress_projects,
         'in_progress_count': in_progress_count,
-        'user_conversations': user_conversations,
+        'user_conversations': conversations.values(),
+        'selected_conversation': selected_conversation,
         'employer_in_progress_count': employer_in_progress_count,
         'query': query,
         'active_section': active_section,

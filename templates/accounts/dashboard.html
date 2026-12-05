@@ -456,33 +456,12 @@
                             {% if user_conversations %}
                                 <div style="overflow-y: auto; flex: 1;">
                                     {% for conv in user_conversations %}
-                                        <div class="conv-item" style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
-                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                                <strong style="font-size: 13.5px; color: var(--text-main);">
-                                                    {% if conv.sender == user %}
-                                                        به: {{ conv.receiver.full_name|default:conv.receiver.username }}
-                                                    {% else %}
-                                                        از: {{ conv.sender.full_name|default:conv.sender.username }}
-                                                    {% endif %}
-                                                </strong>
-                                                <span style="font-size: 11px; color: var(--text-muted);">
-                                                    {{ conv.created_at|to_jalali }}
-                                                </span>
-                                            </div>
-                                            {% if conv.subject %}
-                                                <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 2px;">
-                                                    {{ conv.subject }}
-                                                </div>
-                                            {% endif %}
-                                            <div style="font-size: 12px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px;">
-                                                {{ conv.content }}
-                                            </div>
-                                            {% if conv.project %}
-                                                <span style="font-size: 11px; color: #0891b2; background: #ecfeff; border: 1px solid #a5f3fc; padding: 1px 8px; border-radius: 8px;">
-                                                    {{ conv.project.title|truncatechars:20 }}
-                                                </span>
-                                            {% endif %}
-                                        </div>
+                                        <a class="dashboard-conversation" href="?section=messages&amp;conversation={{ conv.key }}"
+                                           {% if conv.key == selected_conversation.key %}aria-current="true"{% endif %}>
+                                            <strong>{{ conv.partner.full_name|default:conv.partner.username }}</strong>
+                                            {% if conv.latest.project %}<span>{{ conv.latest.project.title }}</span>{% endif %}
+                                            <small>{{ conv.latest.content|truncatechars:65 }}</small>
+                                        </a>
                                     {% endfor %}
                                 </div>
                             {% else %}
@@ -495,16 +474,16 @@
                         <!-- ستون چپ: صفحه چت یا نمایش جزئیات پیام -->
                         <div class="messages-chat-area-col">
                             {% if user_conversations %}
-                                {% with first_msg=user_conversations.first %}
+                                {% with first_msg=selected_conversation.latest partner=selected_conversation.partner %}
                                     <div id="messages-detail-box" class="messages-detail-card" style="width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 14px; padding: 20px; box-sizing: border-box; text-align: right;">
                                         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.45); margin-bottom: 16px;">
                                             <div style="display: flex; align-items: center; gap: 10px;">
                                                 <div style="width: 40px; height: 40px; border-radius: 50%; background: #db2777; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
-                                                    {{ first_msg.sender.initials|default:"US" }}
+                                                    {{ partner.initials|default:"US" }}
                                                 </div>
                                                 <div>
                                                     <div style="font-weight: 800; font-size: 14px; color: var(--text-main);">
-                                                        {{ first_msg.sender.full_name|default:first_msg.sender.username }}
+                                                        {{ partner.full_name|default:partner.username }}
                                                     </div>
                                                     <div style="font-size: 11.5px; color: var(--text-muted);">
                                                         {{ first_msg.created_at|to_jalali }}
@@ -518,14 +497,14 @@
                                             {% endif %}
                                         </div>
 
-                                        {% if first_msg.subject %}
-                                            <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
-                                                {{ first_msg.subject }}
-                                            </h4>
-                                        {% endif %}
-
-                                        <div style="background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(251, 207, 232, 0.7); border-radius: 12px; padding: 16px; font-size: 13.5px; color: #334155; line-height: 1.8; flex: 1;">
-                                            {{ first_msg.content|linebreaksbr }}
+                                        <div class="workspace-message-list" aria-label="گفت‌وگو">
+                                            {% for message in selected_conversation.messages %}
+                                                <article class="workspace-message{% if message.sender_id == user.pk %} workspace-message-sent{% endif %}">
+                                                    {% if message.subject %}<strong>{{ message.subject }}</strong>{% endif %}
+                                                    <p class="glass-description-text" dir="auto">{{ message.content }}</p>
+                                                    <header>{{ message.created_at|to_jalali }} · {{ message.created_at|date:'H:i'|to_fa }}</header>
+                                                </article>
+                                            {% endfor %}
                                         </div>
                                     </div>
                                 {% endwith %}
