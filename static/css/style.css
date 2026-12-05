@@ -2781,61 +2781,6 @@ body {
     margin-bottom: 0;
 }
 
-/* Escrow Full-width Section */
-.escrow-section-card {
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 20px 22px;
-    margin-bottom: 22px;
-}
-
-.escrow-stage-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 14px;
-    margin-bottom: 12px;
-}
-
-.escrow-stage-num {
-    background: #f1f5f9;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 8px;
-    width: 36px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #475569;
-    flex-shrink: 0;
-}
-
-.escrow-percent-box {
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 8px;
-    height: 44px;
-    padding: 0 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #0284c7;
-    flex-shrink: 0;
-}
-
-.featured-proposal-box {
-    background: #fffbfe;
-    border: 1.5px solid #fbcfe8;
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 22px;
-}
-
 .btn-submit-green, .btn-submit-proposal {
     background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-hover) 100%);
     color: #ffffff;
@@ -4456,23 +4401,68 @@ body.liquid-glass-active .project-filter-tab:hover {
 }
 
 .glass-proposal-backdrop .proposal-modal-card {
-    background: rgba(255, 251, 253, 0.96) !important;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.9), rgba(251, 230, 241, 0.83)) !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 24px !important;
+    box-shadow: inset 0 1px 0 #fff, 0 20px 55px rgba(72, 39, 59, 0.22) !important;
+    backdrop-filter: blur(20px) saturate(130%);
     padding: clamp(14px, 4vw, 32px) !important;
 }
 
-.glass-proposal-backdrop .proposal-calc-card,
-.glass-proposal-backdrop .escrow-section-card,
-.glass-proposal-note {
-    background: #fbf0f5;
-    border: 1px solid #efdae5;
+.glass-proposal-backdrop .proposal-calc-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(252, 230, 241, 0.68));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(89, 46, 67, 0.07);
 }
 
-.glass-proposal-note {
+.proposal-modal-card #proposal-dialog-title {
+    font-size: clamp(22px, 4vw, 27px);
+    font-weight: 800;
+    margin: 0;
+}
+
+.proposal-modal-card .form-label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.proposal-modal-card .modal-input-field,
+.proposal-modal-card textarea {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid #e8cedb;
     border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 18px;
-    color: #65354f;
-    font-size: 12px;
+    font-size: 16px;
+}
+
+.proposal-modal-card .input-suffix-tag,
+.proposal-modal-card .proposal-form-help {
+    color: #5e4d58;
+    font-size: 14px;
+}
+
+.proposal-modal-card .proposal-form-help {
+    line-height: 1.8;
+    margin-bottom: 8px;
+}
+
+.proposal-modal-card .calc-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 15px;
+}
+
+.proposal-modal-card #calc-net-receive {
+    color: #8d2859;
+    font-size: 17px;
+}
+
+.proposal-modal-card #proposal-form button {
+    width: auto;
+    min-height: 44px;
+    padding: 9px 16px;
+    font-size: 15px;
 }
 
 .glass-update-date {

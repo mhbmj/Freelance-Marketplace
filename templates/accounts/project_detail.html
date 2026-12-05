@@ -271,7 +271,7 @@
     <div class="modal-card proposal-modal-card" role="dialog" aria-modal="true" aria-labelledby="proposal-dialog-title" onclick="event.stopPropagation()">
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid var(--border-card); margin-bottom: 22px;">
-            <h3 id="proposal-dialog-title" style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
+            <h3 id="proposal-dialog-title">
                 ارسال پیشنهاد
             </h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('proposal-modal')" title="بستن">×</button>
@@ -287,7 +287,7 @@
                 <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
                     <!-- کل پیشنهاد شما -->
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label" for="bid_amount_input" style="font-size: 13px; font-weight: 700; margin-bottom: 6px; display: block;">
+                        <label class="form-label" for="bid_amount_input">
                             کل پیشنهاد شما
                         </label>
                         <div class="input-with-suffix">
@@ -298,7 +298,7 @@
 
                     <!-- زمان تحویل -->
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label" for="duration_input" style="font-size: 13px; font-weight: 700; margin-bottom: 6px; display: block;">
+                        <label class="form-label" for="duration_input">
                             زمان تحویل
                         </label>
                         <div class="input-with-suffix">
@@ -322,76 +322,10 @@
 
                     <div class="calc-row calc-row-highlight">
                         <span style="font-weight: 700; color: var(--text-main);">مبلغ دریافتی نهایی شما</span>
-                        <strong id="calc-net-receive" style="color: #be185d; font-size: 15px;">۰ تومان</strong>
+                        <strong id="calc-net-receive">۰ تومان</strong>
                     </div>
                 </div>
 
-            </div>
-
-            <!-- بخش پرداخت امن تمام‌عرض مطابق عکس ۲۷ پونیشا -->
-            <div class="escrow-section-card">
-                <div style="font-size: 14px; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
-                    پیشنهاد شما برای پرداخت امن
-                </div>
-                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.7;">
-                    شما باید به اندازه مبلغ پیشنهادی‌تان از کارفرما درخواست واریز به صندوق امن را داشته باشید.
-                </p>
-
-                <div class="escrow-stage-row">
-                    <div class="escrow-stage-num">۱</div>
-                    <span style="font-size: 12.5px; font-weight: 600; color: #475569; white-space: nowrap;">به مبلغ</span>
-                    <div class="input-with-suffix" style="flex: 1;">
-                        <input type="text" id="escrow_amount_display" class="modal-input-field" placeholder="مبلغ پرداخت امن" readonly style="background: #ffffff; height: 44px;">
-                        <span class="input-suffix-tag">تومان</span>
-                    </div>
-                    <div class="escrow-percent-box">
-                        ۱۰۰ ٪
-                    </div>
-                </div>
-
-                <div style="margin-top: 10px; margin-bottom: 14px;">
-                    <a href="javascript:void(0)" onclick="alert('پرداخت امن مرحله‌ای در فاز بعدی فعال خواهد شد.')" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--accent-teal); font-weight: 700; text-decoration: none;">
-                        <span>⊕</span>
-                        <span>اضافه کردن پرداخت امن جدید</span>
-                    </a>
-                </div>
-
-                <!-- نوار وضعیت و پیشرفت پرداخت امن در پایین کادر پرداخت امن -->
-                <div style="padding-top: 14px; border-top: 1px dashed #e2e8f0;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
-                        <span style="color: var(--text-muted);">
-                            مجموع درخواست پرداخت امن ایجاد شده: <strong id="calc-escrow-sum" style="color: var(--text-main);">۰ تومان</strong>
-                        </span>
-                        <span style="color: var(--text-muted);">
-                            کل پیشنهاد شما روی پروژه: <strong id="calc-total-bid-sub" style="color: var(--text-main);">۰ تومان</strong>
-                        </span>
-                    </div>
-                    <div class="completion-bar-track" style="height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
-                        <div class="completion-bar-fill" id="escrow-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--pastel-pink) 0%, var(--accent-teal) 100%); transition: width 0.3s ease;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- کادر پیشنهاد ویژه با شیپور صورتی مطابق تصویر ۲۴ پونیشا -->
-            <div class="featured-proposal-box">
-                <div style="display: flex; align-items: flex-start; gap: 12px;">
-                    <div style="color: #be185d; display: flex; align-items: center; justify-content: center; margin-top: 2px;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    </div>
-                    <div style="flex: 1;">
-                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--text-main); cursor: pointer; margin-bottom: 4px;">
-                            <input type="checkbox" name="is_featured" style="width: 17px; height: 17px; accent-color: var(--pastel-pink);">
-                            <span>با پیشنهاد ویژه، زودتر دیده شو!</span>
-                        </label>
-                        <p style="font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.7;">
-                            پیشنهاد ویژه باعث می‌شود پیشنهاد شما در بالای لیست پین شود و با اولویت بالاتری به کارفرما نمایش داده شود.
-                        </p>
-                    </div>
-                </div>
-                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.05); font-size: 11.5px; color: #be185d; display: flex; justify-content: space-between;">
-                    <span>تعداد پیشنهاد مورد نیاز: ۵۰ عدد</span>
-                    <span>پیشنهاد ویژه های ارسال شده روی این پروژه: ۰ از ۵ ظرفیت</span>
-                </div>
             </div>
 
             <!-- بخش توضیحات و کاور لتر -->
@@ -399,23 +333,18 @@
                 <label class="form-label" for="cover_letter_input">
                     توضیحات
                 </label>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px;">
+                <div class="proposal-form-help">
                     این توضیحات فقط برای کارفرما قابل مشاهده است و تبادل هر گونه اطلاعات تماس مجاز نمی‌باشد.
                 </div>
                 <textarea name="cover_letter" id="cover_letter_input" class="form-control" rows="4" placeholder="دلایل برتری شما برای این پروژه، سوابق مشابه، و نحوه اجرای کار را به تفصیل بیان کنید..." required style="resize: vertical;"></textarea>
             </div>
 
-            <!-- باکس یادآوری سهمیه پیشنهاد -->
-            <div class="glass-proposal-note">
-                <span>تعداد پیشنهاد مورد نیاز برای این پروژه: <strong>۵ عدد</strong></span>
-            </div>
-
             <!-- دکمه‌های اقدام -->
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 10px 24px; font-size: 13.5px;" onclick="closeModal('proposal-modal')">
+                <button type="button" class="btn-pink btn-outline-pink" onclick="closeModal('proposal-modal')">
                     لغو
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="width: auto; padding: 10px 32px; font-size: 14px;">
+                <button type="submit" class="btn-submit-proposal">
                     ثبت پیشنهاد
                 </button>
             </div>
@@ -447,19 +376,8 @@ function calculateProposalFees(val) {
     const net = num - fee;
 
     document.getElementById('calc-total-bid').textContent = num.toLocaleString('fa-IR') + ' تومان';
-    const subTotal = document.getElementById('calc-total-bid-sub');
-    if (subTotal) {
-        subTotal.textContent = num.toLocaleString('fa-IR') + ' تومان';
-    }
     document.getElementById('calc-fee').textContent = fee.toLocaleString('fa-IR') + ' تومان';
     document.getElementById('calc-net-receive').textContent = net.toLocaleString('fa-IR') + ' تومان';
-    document.getElementById('escrow_amount_display').value = num ? num.toLocaleString('fa-IR') : '';
-    document.getElementById('calc-escrow-sum').textContent = num.toLocaleString('fa-IR') + ' تومان';
-
-    const progress = document.getElementById('escrow-progress');
-    if (progress) {
-        progress.style.width = num > 0 ? '100%' : '0%';
-    }
 }
 </script>
 
