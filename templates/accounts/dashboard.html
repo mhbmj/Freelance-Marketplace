@@ -512,7 +512,7 @@
                                                 </div>
                                             </div>
                                             {% if first_msg.project %}
-                                                <a href="{% url 'project_detail' first_msg.project.id %}" class="btn-submit-proposal" style="padding: 5px 12px; font-size: 12px; text-decoration: none; border-radius: 6px;">
+                                                <a href="{% if first_msg.message_type == 'DIRECT' %}{% url 'project_workspace' first_msg.project.id %}#project-conversation{% else %}{% url 'project_detail' first_msg.project.id %}{% endif %}" class="btn-submit-proposal" style="padding: 5px 12px; font-size: 12px; text-decoration: none; border-radius: 6px;">
                                                     مشاهده صفحه پروژه ←
                                                 </a>
                                             {% endif %}

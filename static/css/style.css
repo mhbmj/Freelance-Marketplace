@@ -4465,6 +4465,42 @@ body.liquid-glass-active .project-filter-tab:hover {
     font-size: 15px;
 }
 
+.workspace-conversation {
+    margin-top: 20px;
+}
+
+.workspace-message-list {
+    display: grid;
+    gap: 12px;
+}
+
+.workspace-message {
+    width: fit-content;
+    max-width: min(100%, 560px);
+    padding: 12px 16px;
+    border: 1px solid var(--glass-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.82);
+}
+
+.workspace-message-sent {
+    justify-self: end;
+    background: var(--glass-rose);
+}
+
+.workspace-message header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.workspace-message p {
+    margin: 6px 0 0;
+}
+
 .glass-update-date {
     display: inline-block;
     margin-top: 14px;

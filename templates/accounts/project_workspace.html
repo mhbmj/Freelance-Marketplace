@@ -75,5 +75,38 @@
             <p class="glass-description-text">{{ project.description }}</p>
         </aside>
     </div>
+    <section class="glass-surface glass-project-description workspace-conversation" id="project-conversation">
+        <h2>گفت‌وگوی پروژه</h2>
+        {% if conversation_unread_count %}
+            <p class="project-status-badge">{{ conversation_unread_count|to_fa }} پیام جدید</p>
+        {% endif %}
+        <div class="workspace-message-list" aria-label="تاریخچهٔ گفت‌وگو" tabindex="0">
+            {% for message in conversation_messages %}
+                <article class="workspace-message{% if message.sender_id == user.pk %} workspace-message-sent{% endif %}">
+                    <header>
+                        <strong>{{ message.sender.full_name|default:message.sender.username|default:"کاربر پروژه" }}</strong>
+                        <span>{{ message.created_at|to_jalali }} · {{ message.created_at|date:'H:i'|to_fa }}</span>
+                        {% if message.sender_id == user.pk %}
+                            <span>{% if message.is_read %}خوانده‌شده{% else %}خوانده‌نشده{% endif %}</span>
+                        {% elif not message.is_read %}
+                            <span class="project-status-badge">جدید</span>
+                        {% endif %}
+                    </header>
+                    <p class="glass-description-text">{{ message.content }}</p>
+                </article>
+            {% empty %}
+                <p>هنوز پیامی در این گفت‌وگو ثبت نشده است.</p>
+            {% endfor %}
+        </div>
+        <form method="post" class="glass-project-skills">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send_message">
+            <div class="form-group">
+                <label class="form-label" for="workspace-message">متن پیام</label>
+                <textarea class="form-input" id="workspace-message" name="content" rows="3" maxlength="4000" required></textarea>
+            </div>
+            <button type="submit" class="btn-pink">ارسال پیام</button>
+        </form>
+    </section>
 </main>
 {% endblock %}

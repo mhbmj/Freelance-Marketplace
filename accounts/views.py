@@ -464,6 +464,17 @@ def project_workspace_view(request, project_id):
         if not is_employer:
             accepted = accepted.filter(freelancer=request.user)
         proposal = get_object_or_404(accepted)
+        partner_id = proposal.freelancer_id if is_employer else project.employer_id
+
+        if request.method == 'POST' and request.POST.get('action') == 'send_message':
+            content = request.POST.get('content', '').strip()
+            if not content or len(content) > 4000:
+                messages.error(request, 'متن پیام باید بین ۱ تا ۴۰۰۰ حرف باشد.')
+            else:
+                project.messages.create(
+                    sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
+                )
+            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
 
         submissions = project.submissions.all()
         latest = submissions.first()
@@ -515,6 +526,15 @@ def project_workspace_view(request, project_id):
                 messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
             return redirect('project_workspace', project_id=project.pk)
 
+    conversation = project.messages.filter(message_type='DIRECT').filter(
+        Q(sender=request.user, receiver_id=partner_id) | Q(sender_id=partner_id, receiver=request.user)
+    )
+    conversation_messages = list(conversation.select_related('sender').order_by('created_at', 'pk'))
+    unread_ids = [message.pk for message in conversation_messages
+                  if message.receiver_id == request.user.pk and not message.is_read]
+    if unread_ids:
+        conversation.filter(pk__in=unread_ids, receiver=request.user).update(is_read=True)
+
     return render(request, 'accounts/project_workspace.html', {
         'project': project,
         'proposal': proposal,
@@ -522,6 +542,8 @@ def project_workspace_view(request, project_id):
         'latest': latest,
         'can_submit': can_submit,
         'can_review': can_review,
+        'conversation_messages': conversation_messages,
+        'conversation_unread_count': len(unread_ids),
     })
 
 

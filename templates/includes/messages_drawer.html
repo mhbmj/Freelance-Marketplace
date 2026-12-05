@@ -249,7 +249,7 @@
             <button type="button" class="messages-drawer-tab active" id="md-tab-messages" onclick="switchMessagesDrawerTab('messages')">
                 <span>پیام‌ها</span>
                 {% if unread_notifications_count > 0 %}
-                    <span id="md-tab-messages-badge" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 10px; font-weight: 800; margin-right: 6px;">
+                    <span id="md-tab-messages-badge" data-unread-received="{{ unread_received_messages_count|default:0 }}" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 10px; font-weight: 800; margin-right: 6px;">
                         {{ unread_notifications_count }}
                     </span>
                 {% endif %}
@@ -279,7 +279,7 @@
                         <span>پیام‌های جدید شما:</span>
                     </div>
                     {% for msg in user_received_messages %}
-                        <a href="{% if msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}"
+                        <a href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}"
                            class="proposal-message-card"
                            id="user-msg-card-{{ msg.id }}"
                            style="background: {% if not msg.is_read %}rgba(253, 242, 248, 0.85){% else %}rgba(255, 255, 255, 0.65){% endif %}; border: 1.5px solid {% if not msg.is_read %}rgba(244, 114, 182, 0.45){% else %}rgba(255, 255, 255, 0.85){% endif %}; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
@@ -612,7 +612,8 @@ function applyReadStateToCard(propId) {
 function checkIfAllProposalsRead() {
     const cards = document.querySelectorAll('.proposal-message-card');
     const readList = getReadProposals();
-    let unreadCount = 0;
+    const badgeTab = document.getElementById('md-tab-messages-badge');
+    let unreadCount = Number(badgeTab?.dataset.unreadReceived || 0);
 
     cards.forEach(card => {
         const id = card.getAttribute('data-prop-id');
@@ -622,7 +623,6 @@ function checkIfAllProposalsRead() {
     });
 
     const dots = document.querySelectorAll('.nav-tiny-dot');
-    const badgeTab = document.getElementById('md-tab-messages-badge');
 
     if (unreadCount === 0) {
         dots.forEach(d => { d.style.display = 'none'; });
@@ -631,7 +631,7 @@ function checkIfAllProposalsRead() {
         dots.forEach(d => { d.style.display = 'block'; });
         if (badgeTab) {
             badgeTab.style.display = 'inline-flex';
-            badgeTab.textContent = unreadCount;
+            badgeTab.textContent = unreadCount.toLocaleString('fa-IR');
         }
     }
 }

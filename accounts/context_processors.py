@@ -33,6 +33,7 @@ def notifications_processor(request):
 
     return {
         'unread_notifications_count': total_unread,
+        'unread_received_messages_count': unread_messages_count,
         'employer_received_proposals': received_proposals,
         'freelancer_accepted_proposals': accepted_proposals,
         'user_received_messages': user_received_messages,

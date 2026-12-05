@@ -611,6 +611,46 @@ class AuthenticationTests(TestCase):
     # ------------------------------------------------------------------------
     # ۹. آزمون‌های صفحه دسته‌بندی‌ها و مهارت‌ها (/categories/)
     # ------------------------------------------------------------------------
+    def test_workspace_messages_are_private_and_marked_read_by_recipient(self):
+        from accounts.models import Message, Project, Proposal
+
+        worker = User.objects.create_user(email='chat-worker@example.com', password='Password123')
+        outsider = User.objects.create_user(email='chat-outsider@example.com', password='Password123')
+        project = Project.objects.create(
+            employer=self.user, title='پروژه گفت‌وگو', description='شرح',
+            pricing_type='FIXED_PRICE', budget=1000000, status='IN_PROGRESS',
+        )
+        Proposal.objects.create(project=project, freelancer=worker, bid_amount=900000, status='ACCEPTED')
+        url = reverse('project_workspace', args=[project.pk])
+        payload = {'action': 'send_message', 'content': 'متن محرمانهٔ پروژه', 'receiver_id': outsider.pk}
+
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.post(url, payload).status_code, 404)
+        self.assertFalse(project.messages.exists())
+        self.client.force_login(self.user)
+        self.client.post(url, {**payload, 'content': '   '})
+        self.assertFalse(project.messages.exists())
+        self.client.post(url, payload)
+        sent = project.messages.get(message_type='DIRECT')
+        self.assertEqual(sent.receiver_id, worker.pk)
+        self.assertContains(self.client.get(url), 'خوانده‌نشده')
+        sent.refresh_from_db()
+        self.assertFalse(sent.is_read)
+
+        unrelated = Message.objects.create(project=project, sender=outsider, receiver=worker, content='پیام غیرمرتبط')
+        self.client.force_login(worker)
+        response = self.client.get(url)
+        self.assertContains(response, 'متن محرمانهٔ پروژه')
+        self.assertContains(response, '۱ پیام جدید')
+        self.assertEqual([message.pk for message in response.context['conversation_messages']], [sent.pk])
+        sent.refresh_from_db()
+        unrelated.refresh_from_db()
+        self.assertTrue(sent.is_read)
+        self.assertFalse(unrelated.is_read)
+        self.client.post(url, {'action': 'send_message', 'content': 'پاسخ فریلنسر'})
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(url), 'پاسخ فریلنسر')
+
     def test_project_workspace_delivery_revision_and_completion(self):
         from accounts.models import Project, Proposal
 
