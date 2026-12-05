@@ -122,13 +122,13 @@
 
                 <div style="text-align: left; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
                     <div style="display: flex; gap: 8px;">
-                        <button type="button" class="btn-public-profile" onclick="alert('لینک عمومی پروفایل شما کپی شد!')" title="کپی لینک عمومی">
+                        <button type="button" class="btn-public-profile" data-profile-url="{% url 'public_profile' user.pk %}" onclick="navigator.clipboard.writeText(new URL(this.dataset.profileUrl, location.origin).href).then(() => alert('لینک عمومی پروفایل کپی شد.')).catch(() => alert('لینک را از نوار آدرس صفحهٔ عمومی کپی کنید.'))" title="کپی لینک عمومی">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                             </svg>
                         </button>
-                        <a href="javascript:void(0)" class="btn-public-profile" onclick="alert('حالت مشاهده عمومی فعال است.')">
+                        <a href="{% url 'public_profile' user.pk %}" class="btn-public-profile">
                             <span>مشاهده حالت عمومی پروفایل</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -419,7 +419,7 @@
                                             </span>
                                         </div>
                                         <div style="font-size: 12px; color: var(--text-muted);">
-                                            کارفرما: <strong style="color: var(--text-main);">{{ proj.employer.full_name|default:proj.employer.username }}</strong>
+                                            کارفرما: <strong style="color: var(--text-main);">{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong>
                                             • بودجه: <strong style="color: #be185d;">{{ proj.budget|price_format }} تومان</strong>
                                             • مهلت: <strong style="color: var(--text-main);">{{ proj.deadline_days_fa }} روز</strong>
                                         </div>
@@ -475,7 +475,7 @@
                                             </span>
                                         </div>
                                         <div style="font-size: 12px; color: var(--text-muted);">
-                                            کارفرما: <strong style="color: var(--text-main);">{{ proj.employer.full_name|default:proj.employer.username }}</strong>
+                                            کارفرما: <strong style="color: var(--text-main);">{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong>
                                         </div>
                                     </div>
                                     <div>

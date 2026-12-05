@@ -4506,6 +4506,7 @@ body.liquid-glass-active .project-filter-tab:hover {
 }
 
 .dashboard-conversation small {
+    display: block;
     color: var(--text-muted);
 }
 
@@ -4520,6 +4521,50 @@ body.liquid-glass-active .project-filter-tab:hover {
 
 .workspace-message p {
     margin: 6px 0 0;
+}
+
+.public-user-link {
+    color: #733754;
+    text-underline-offset: 3px;
+}
+
+.public-user-link:hover {
+    color: #a02b62;
+}
+
+.public-profile-hero {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.public-profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--glass-rose);
+    color: var(--glass-ink);
+    font-weight: 800;
+}
+
+.public-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.public-profile-entry {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--glass-line);
+}
+
+.public-profile-entry h3,
+.public-profile-entry p {
+    margin: 0 0 4px;
 }
 
 .dashboard-chat {

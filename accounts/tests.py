@@ -402,6 +402,26 @@ class AuthenticationTests(TestCase):
         self.assertEqual(res_not_found.status_code, 200)
         self.assertContains(res_not_found, 'هیچ پروژه‌ای مطابق با فیلترهای انتخابی یافت نشد')
 
+    def test_public_profile_shows_professional_details_without_contact_info(self):
+        from accounts.models import UserProfile, WorkExperience
+
+        member = User.objects.create_user(
+            email='private-profile@example.com', password='Password123',
+            first_name='مریم', last_name='رضایی', phone_number='09120000123',
+        )
+        UserProfile.objects.create(user=member, bio='طراح رابط کاربری', location='تهران')
+        WorkExperience.objects.create(user=member, title='طراح محصول', company='شرکت آزمایشی')
+        url = reverse('public_profile', args=[member.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'مریم رضایی')
+        self.assertContains(response, 'طراح محصول')
+        self.assertContains(response, 'تهران')
+        self.assertNotContains(response, member.email)
+        self.assertNotContains(response, member.phone_number)
+        member.status = 'SUSPENDED'
+        member.save(update_fields=['status'])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_terms_view_accessible_for_all(self):
         """مشاهده صفحه قوانین و مقررات پلتفرم مطابق پونیشا"""
         res = self.client.get(reverse('terms'))

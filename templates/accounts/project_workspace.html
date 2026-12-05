@@ -67,8 +67,8 @@
         </section>
         <aside class="glass-surface glass-project-summary" aria-label="خلاصه پروژه">
             <dl class="glass-project-facts">
-                <div><dt>کارفرما</dt><dd>{{ project.employer.full_name|default:project.employer.username }}</dd></div>
-                <div><dt>فریلنسر منتخب</dt><dd>{{ proposal.freelancer.full_name|default:proposal.freelancer.username }}</dd></div>
+                <div><dt>کارفرما</dt><dd>{% include 'includes/public_user_link.html' with member=project.employer only %}</dd></div>
+                <div><dt>فریلنسر منتخب</dt><dd>{% include 'includes/public_user_link.html' with member=proposal.freelancer only %}</dd></div>
                 <div><dt>مبلغ توافق‌شده</dt><dd>{{ proposal.bid_amount|price_format }} تومان</dd></div>
                 <div><dt>زمان تخمینی تحویل</dt><dd>{% if proposal.estimated_duration %}{{ proposal.estimated_duration|to_fa }} روز{% else %}تعیین نشده{% endif %}</dd></div>
             </dl>
@@ -84,7 +84,7 @@
             {% for message in conversation_messages %}
                 <article class="workspace-message{% if message.sender_id == user.pk %} workspace-message-sent{% endif %}">
                     <header>
-                        <strong>{{ message.sender.full_name|default:message.sender.username|default:"کاربر پروژه" }}</strong>
+                        <strong>{% include 'includes/public_user_link.html' with member=message.sender only %}</strong>
                         <span>{{ message.created_at|to_jalali }} · {{ message.created_at|date:'H:i'|to_fa }}</span>
                         {% if message.sender_id == user.pk %}
                             <span>{% if message.is_read %}خوانده‌شده{% else %}خوانده‌نشده{% endif %}</span>

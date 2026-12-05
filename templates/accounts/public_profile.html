@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load persian_tags %}
+
+{% block title %}{{ member.full_name|default:member.username|default:"پروفایل کاربر" }}{% endblock %}
+
+{% block content %}
+<main class="home-page-container glass-page">
+    <a class="glass-back-link" href="{% url 'home' %}">← صفحه اصلی</a>
+    <header class="glass-page-hero glass-surface public-profile-hero">
+        <div class="public-profile-avatar" aria-hidden="true">
+            {% if member.avatar_url %}
+                <img src="{{ member.avatar_url }}" alt="">
+            {% else %}
+                {{ member.initials }}
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ member.full_name|default:member.username|default:"کاربر پروژه" }}</h1>
+            {% if member.username and member.full_name %}<bdi>@{{ member.username }}</bdi>{% endif %}
+            {% if member_profile.professional_title %}<p>{{ member_profile.professional_title }}</p>{% endif %}
+            {% if member_profile.location %}<p>{{ member_profile.location }}</p>{% endif %}
+        </div>
+    </header>
+
+    <div class="glass-project-layout">
+        <section class="glass-surface glass-project-description">
+            <h2>دربارهٔ من</h2>
+            <p class="glass-description-text">{{ member_profile.bio|default:"هنوز معرفی ثبت نشده است." }}</p>
+
+            <section class="glass-project-skills">
+                <h2>سوابق کاری</h2>
+                {% for work in member.work_experiences.all %}
+                    <article class="public-profile-entry">
+                        <h3>{{ work.title }}</h3>
+                        <p>{{ work.company }}{% if work.start_date %} · {{ work.start_date|to_fa }}{% endif %}{% if work.is_current %} تا امروز{% elif work.end_date %} تا {{ work.end_date|to_fa }}{% endif %}</p>
+                        {% if work.description %}<p class="glass-description-text">{{ work.description }}</p>{% endif %}
+                    </article>
+                {% empty %}<p>هنوز سابقهٔ کاری ثبت نشده است.</p>{% endfor %}
+            </section>
+
+            <section class="glass-project-skills">
+                <h2>تحصیلات</h2>
+                {% for education in member.educations.all %}
+                    <article class="public-profile-entry">
+                        <h3>{{ education.degree }}</h3>
+                        <p>{{ education.institution }}{% if education.start_date %} · {{ education.start_date|to_fa }}{% endif %}{% if education.is_current %} تا امروز{% elif education.end_date %} تا {{ education.end_date|to_fa }}{% endif %}</p>
+                        {% if education.description %}<p class="glass-description-text">{{ education.description }}</p>{% endif %}
+                    </article>
+                {% empty %}<p>هنوز سابقهٔ تحصیلی ثبت نشده است.</p>{% endfor %}
+            </section>
+
+            <section class="glass-project-skills">
+                <h2>نمونه‌کارها</h2>
+                {% for portfolio in member.portfolios.all %}
+                    <article class="public-profile-entry">
+                        <h3>{{ portfolio.title }}</h3>
+                        {% if portfolio.user_role %}<p>{{ portfolio.user_role }}</p>{% endif %}
+                        {% if portfolio.description %}<p class="glass-description-text">{{ portfolio.description }}</p>{% endif %}
+                        {% if portfolio.skills %}<p>{{ portfolio.skills }}</p>{% endif %}
+                        {% with url=portfolio.project_url %}
+                            {% if url|slice:":8" == "https://" or url|slice:":7" == "http://" %}
+                                <a class="public-user-link" href="{{ url }}" rel="noopener noreferrer" target="_blank">مشاهدهٔ نمونه‌کار</a>
+                            {% endif %}
+                        {% endwith %}
+                    </article>
+                {% empty %}<p>هنوز نمونه‌کاری ثبت نشده است.</p>{% endfor %}
+            </section>
+        </section>
+
+        <aside class="glass-surface glass-project-summary">
+            <dl class="glass-project-facts">
+                <div><dt>پروژه‌های تکمیل‌شده</dt><dd>{{ completed_count|to_fa }}</dd></div>
+            </dl>
+            <h2>مهارت‌ها</h2>
+            <div class="glass-skills">
+                {% for item in member_skills %}
+                    <span class="skill-pill-chip">{{ item.skill.name }}</span>
+                {% empty %}<p>هنوز مهارتی ثبت نشده است.</p>{% endfor %}
+            </div>
+            {% with certificates=member.certificates.all %}
+                {% if certificates %}
+                    <div class="glass-project-skills">
+                        <h2>گواهی‌نامه‌ها</h2>
+                        {% for certificate in certificates %}
+                            <article class="public-profile-entry">
+                                <h3>{{ certificate.title }}</h3>
+                                <p>{{ certificate.issuing_organization }} · {{ certificate.issue_date|to_jalali }}</p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </aside>
+    </div>
+</main>
+{% endblock %}

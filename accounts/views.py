@@ -584,6 +584,18 @@ def messages_redirect_view(request):
     return redirect(f"{reverse('dashboard')}?section=messages")
 
 
+def public_profile_view(request, user_id):
+    member = get_object_or_404(User.objects.select_related('userprofile'), pk=user_id, status='ACTIVE')
+    return render(request, 'accounts/public_profile.html', {
+        'member': member,
+        'member_profile': getattr(member, 'userprofile', None),
+        'member_skills': UserSkill.objects.filter(user=member).select_related('skill').order_by('skill__name'),
+        'completed_count': Project.objects.filter(status='COMPLETED').filter(
+            Q(employer=member) | Q(proposals__freelancer=member, proposals__status='ACCEPTED')
+        ).distinct().count(),
+    })
+
+
 @login_required
 def profile_view(request):
     """صفحه پروفایل کاربر مطابق اسکرین‌شات پونیشا با قابلیت ثبت درباره من و نمونه‌کارها"""

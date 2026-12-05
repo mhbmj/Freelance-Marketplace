@@ -279,7 +279,7 @@
                         <span>پیام‌های جدید شما:</span>
                     </div>
                     {% for msg in user_received_messages %}
-                        <a href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}"
+                        <div
                            class="proposal-message-card"
                            id="user-msg-card-{{ msg.id }}"
                            style="background: {% if not msg.is_read %}rgba(253, 242, 248, 0.85){% else %}rgba(255, 255, 255, 0.65){% endif %}; border: 1.5px solid {% if not msg.is_read %}rgba(244, 114, 182, 0.45){% else %}rgba(255, 255, 255, 0.85){% endif %}; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
@@ -294,12 +294,13 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        {{ msg.sender.full_name|default:msg.sender.username }}
+                                        {% include 'includes/public_user_link.html' with member=msg.sender only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ msg.created_at|timesince }} پیش
                                     </span>
-                                </div>
+
+                            </div>
                                 {% if msg.subject %}
                                     <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 2px;">
                                         {{ msg.subject }}
@@ -322,8 +323,9 @@
                                         </span>
                                     {% endif %}
                                 </div>
+                                <a class="public-user-link" href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}">مشاهدهٔ جزئیات ←</a>
                             </div>
-                        </a>
+                        </div>
                     {% endfor %}
                 {% endif %}
 
@@ -333,11 +335,10 @@
                         <span>پیشنهادهای پذیرفته‌شده شما:</span>
                     </div>
                     {% for prop in freelancer_accepted_proposals %}
-                        <a href="{% url 'project_detail' prop.project.id %}"
+                        <div
                            class="proposal-message-card"
                            id="prop-msg-card-acc-{{ prop.id }}"
                            data-prop-id="acc-{{ prop.id }}"
-                           onclick="markProposalAsRead('acc-{{ prop.id }}')"
                            style="background: rgba(240, 253, 244, 0.8); border: 1.5px solid rgba(187, 247, 208, 0.9); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
                             <div style="width: 42px; height: 42px; border-radius: 50%; background: #059669; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);">
                                 {% if prop.project.employer.avatar_url %}
@@ -350,12 +351,13 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        کارفرما {{ prop.project.employer.full_name|default:prop.project.employer.username }}
+                                        کارفرما {% include 'includes/public_user_link.html' with member=prop.project.employer only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ prop.project.updated_at|timesince|to_fa }} پیش
                                     </span>
-                                </div>
+
+                            </div>
                                 <div style="font-size: 12px; color: #166534; margin-bottom: 4px; line-height: 1.6;">
                                     پیشنهاد شما برای پروژه <strong>«{{ prop.project.title|truncatechars:24 }}»</strong> پذیرفته شد! پروژه در حال انجام است.
                                 </div>
@@ -367,8 +369,10 @@
                                         پذیرفته شد
                                     </span>
                                 </div>
+                                <a class="public-user-link" href="{% url 'project_detail' prop.project.id %}"
+                           onclick="markProposalAsRead('acc-{{ prop.id }}')">مشاهدهٔ جزئیات ←</a>
                             </div>
-                        </a>
+                        </div>
                     {% endfor %}
                 {% endif %}
 
@@ -377,11 +381,10 @@
                         پیشنهادهای جدید دریافتی شما:
                     </div>
                     {% for prop in employer_received_proposals %}
-                        <a href="{% url 'project_detail' prop.project.id %}"
+                        <div
                            class="proposal-message-card"
                            id="prop-msg-card-{{ prop.id }}"
                            data-prop-id="{{ prop.id }}"
-                           onclick="markProposalAsRead('{{ prop.id }}')"
                            style="background: rgba(253, 242, 248, 0.85); border: 1.5px solid rgba(244, 114, 182, 0.45); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
                             <div style="width: 42px; height: 42px; border-radius: 50%; background: #be185d; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.2);">
                                 {% if prop.freelancer.avatar_url %}
@@ -394,12 +397,13 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        {{ prop.freelancer.full_name|default:prop.freelancer.username }}
+                                        {% include 'includes/public_user_link.html' with member=prop.freelancer only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ prop.created_at|timesince|to_fa }} پیش
                                     </span>
-                                </div>
+
+                            </div>
                                 <div style="font-size: 12px; color: #475569; margin-bottom: 4px; line-height: 1.6;">
                                     پیشنهاد جدید برای پروژه <strong>«{{ prop.project.title|truncatechars:26 }}»</strong>
                                 </div>
@@ -411,8 +415,10 @@
                                         جدید
                                     </span>
                                 </div>
+                                <a class="public-user-link" href="{% url 'project_detail' prop.project.id %}"
+                           onclick="markProposalAsRead('{{ prop.id }}')">مشاهدهٔ جزئیات ←</a>
                             </div>
-                        </a>
+                        </div>
                     {% endfor %}
                 {% endif %}
             </div>

@@ -13,6 +13,7 @@ urlpatterns = [
     path('dashboard/notifications/', views.notifications_redirect_view, name='dashboard_notifications'),
     path('dashboard/messages/', views.messages_redirect_view, name='dashboard_messages'),
     path('profile/', views.profile_view, name='profile'),
+    path('users/<int:user_id>/', views.public_profile_view, name='public_profile'),
     path('profile/portfolio/new/', views.portfolio_create_view, name='portfolio_create'),
     path('projects/', views.projects_list_view, name='projects_list'),
     path('projects/new/', views.project_create_view, name='project_create'),
