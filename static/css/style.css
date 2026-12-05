@@ -4548,6 +4548,26 @@ body.liquid-glass-active .dashboard-chat .dashboard-chat-detail {
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(250, 225, 238, 0.56)) !important;
 }
 
+.dashboard-chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #db2777;
+    color: #fff;
+    font-weight: 700;
+}
+
+.dashboard-chat-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .dashboard-chat-history {
     flex: 1;
     align-content: start;
