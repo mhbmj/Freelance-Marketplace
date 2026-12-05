@@ -4,7 +4,8 @@
 {% block title %}{{ member.full_name|default:member.username|default:"پروفایل کاربر" }}{% endblock %}
 
 {% block content %}
-<main class="home-page-container glass-page">
+<main class="home-page-container glass-page site-content-page">
+    {% include 'includes/site_header.html' %}
     <a class="glass-back-link" href="{% url 'home' %}">← صفحه اصلی</a>
     <header class="glass-page-hero glass-surface public-profile-hero">
         <div class="public-profile-avatar" aria-hidden="true">
@@ -74,7 +75,7 @@
             <h2>مهارت‌ها</h2>
             <div class="glass-skills">
                 {% for item in member_skills %}
-                    <span class="skill-pill-chip">{{ item.skill.name }}</span>
+                    <span class="user-skill-pill">{{ item.skill.name }}</span>
                 {% empty %}<p>هنوز مهارتی ثبت نشده است.</p>{% endfor %}
             </div>
             {% with certificates=member.certificates.all %}
@@ -92,5 +93,9 @@
             {% endwith %}
         </aside>
     </div>
+    {% include 'includes/site_footer.html' %}
 </main>
+{% if user.is_authenticated %}
+    {% include 'includes/user_drawer.html' %}
+{% endif %}
 {% endblock %}

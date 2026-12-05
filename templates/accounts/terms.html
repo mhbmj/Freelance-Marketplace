@@ -7,72 +7,7 @@
 <div class="home-page-container glass-page glass-terms">
 
     <!-- نوار منوی بالای سایت -->
-    <header class="top-navbar" style="border-radius: 14px; margin-bottom: 24px;">
-        <div class="top-navbar-container">
-            <div class="top-nav-right">
-                <a href="{% url 'home' %}" class="nav-brand-logo" title="صفحه اصلی">
-                    <img src="{% static 'images/logo.png' %}" alt="لوگو" class="nav-logo-img">
-                    <span class="nav-brand-text">فریلنسـ‌مارکت</span>
-                </a>
-
-                <span class="nav-divider" style="height: 22px; margin: 0 4px;"></span>
-
-                <a href="{% url 'projects_list' %}" class="nav-link-btn">
-                    <span>مشاهده پروژه‌ها</span>
-                </a>
-
-                <a href="{% url 'categories' %}" class="nav-link-btn">
-                    <span>دسته‌بندی‌ها</span>
-                </a>
-
-                <a href="{% url 'dashboard' %}" class="nav-link-btn">
-                    <span>داشبورد</span>
-                </a>
-            </div>
-
-            <div class="top-nav-left">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'project_create' %}" class="btn-quick-project">
-                        <span>ثبت سریع پروژه</span>
-                        <span style="font-size: 10px;">▾</span>
-                    </a>
-                    <div class="user-menu-wrapper" onclick="toggleUserDrawer(true)" style="cursor: pointer;" title="مشاهده حساب کاربری">
-                        <div style="display: flex; align-items: center; gap: 4px;">
-                            <div class="avatar-header-circle" style="width: 36px; height: 36px; min-width: 36px; max-width: 36px; min-height: 36px; max-height: 36px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                {% if user.avatar_url %}
-                                    <img src="{{ user.avatar_url }}" alt="آواتار" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 50%; display: block;">
-                                {% else %}
-                                    {{ user.initials|default:user_initials|default:"MA" }}
-                                {% endif %}
-                            </div>
-                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
-                        </div>
-                    </div>
-
-                    <!-- آیکون پیام‌ها -->
-                    <button type="button" class="nav-icon-btn" onclick="toggleMessagesDrawer(true, 'messages')" title="پیام‌ها" aria-label="پیام‌ها" style="background: transparent; border: none; padding: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #4b5563; border-radius: 8px; line-height: 1; outline: none; position: relative;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
-                        {% if unread_notifications_count > 0 %}
-                            <span class="nav-tiny-dot"></span>
-                        {% endif %}
-                    </button>
-
-                    <!-- آیکون زنگوله اطلاعیه‌ها (بدون هیچ بج و نقطه) -->
-                    <a href="{% url 'dashboard' %}?section=announcements" class="nav-icon-btn" title="اطلاعیه‌ها" aria-label="اطلاعیه‌ها" style="background: transparent; border: none; padding: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #4b5563; border-radius: 8px; line-height: 1; outline: none; text-decoration: none;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                    </a>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ورود</a>
-                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ثبت‌نام</a>
-                {% endif %}
-            </div>
-        </div>
-    </header>
+    {% include 'includes/site_header.html' %}
 
     <header class="glass-page-hero glass-surface">
         <h1>قوانین و مقررات سامانه فریلنسری</h1>
@@ -243,59 +178,7 @@
     </div>
 
     <!-- فوتر سایت -->
-    <footer class="site-footer">
-        <div class="footer-top-row">
-            <div class="footer-brand-links-side">
-                <div class="footer-brand-logo">
-                    <img src="{% static 'images/logo.png' %}" alt="لوگو" class="footer-logo-img">
-                    <span class="footer-brand-name">فریلنسـ‌مارکت</span>
-                </div>
-                <div class="footer-nav-links">
-                    <a href="{% url 'terms' %}" class="footer-link-item" style="color: var(--accent-teal); font-weight: 700;">قوانین و مقررات</a>
-                    <a href="javascript:void(0)" class="footer-link-item" onclick="alert('این صفحه در مراحل بعدی باهم طراحی خواهد شد!')">حریم شخصی</a>
-                    <a href="javascript:void(0)" class="footer-link-item" onclick="alert('این صفحه در مراحل بعدی باهم طراحی خواهد شد!')">راهنما</a>
-                    <a href="javascript:void(0)" class="footer-link-item" onclick="alert('این صفحه در مراحل بعدی باهم طراحی خواهد شد!')">وبلاگ</a>
-                    <a href="javascript:void(0)" class="footer-link-item" onclick="alert('این صفحه در مراحل بعدی باهم طراحی خواهد شد!')">درباره ما</a>
-                </div>
-            </div>
-
-            <div>
-                <div class="trust-badge-card">
-                    <span class="trust-badge-label">مورد تایید</span>
-                    <div class="trust-badge-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <polyline points="9 12 11 14 15 10"></polyline>
-                        </svg>
-                    </div>
-                    <span class="trust-badge-caption">ضمانت پرداخت امن</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom-row">
-            <div class="footer-copyright-text">
-                © تمام حقوق برای سامانه فریلنسری محفوظ است
-            </div>
-            <div class="footer-social-icons">
-                <a href="javascript:void(0)" class="social-icon-btn" title="تلگرام">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </a>
-                <a href="javascript:void(0)" class="social-icon-btn" title="اینستاگرام">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                </a>
-                <a href="javascript:void(0)" class="social-icon-btn" title="ایکس (توییتر)">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
-                </a>
-                <a href="javascript:void(0)" class="social-icon-btn" title="لینکدین">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-                </a>
-                <a href="javascript:void(0)" class="social-icon-btn" title="یوتیوب">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
-                </a>
-            </div>
-        </div>
-    </footer>
+    {% include 'includes/site_footer.html' %}
 
 </div>
 

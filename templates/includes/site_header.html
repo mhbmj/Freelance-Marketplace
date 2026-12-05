@@ -1,0 +1,67 @@
+{% load static %}
+    <header class="top-navbar" style="border-radius: 14px; margin-bottom: 24px;">
+        <div class="top-navbar-container">
+            <div class="top-nav-right">
+                <a href="{% url 'home' %}" class="nav-brand-logo" title="صفحه اصلی">
+                    <img src="{% static 'images/logo.png' %}" alt="لوگو" class="nav-logo-img">
+                    <span class="nav-brand-text">فریلنسـ‌مارکت</span>
+                </a>
+
+                <span class="nav-divider" style="height: 22px; margin: 0 4px;"></span>
+
+                <a href="{% url 'projects_list' %}" class="nav-link-btn">
+                    <span>مشاهده پروژه‌ها</span>
+                </a>
+
+                <a href="{% url 'categories' %}" class="nav-link-btn">
+                    <span>دسته‌بندی‌ها</span>
+                </a>
+
+                <a href="{% url 'dashboard' %}" class="nav-link-btn">
+                    <span>داشبورد</span>
+                </a>
+            </div>
+
+            <div class="top-nav-left">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'project_create' %}" class="btn-quick-project">
+                        <span>ثبت سریع پروژه</span>
+                        <span style="font-size: 10px;">▾</span>
+                    </a>
+                    <div class="user-menu-wrapper" onclick="toggleUserDrawer(true)" style="cursor: pointer;" title="مشاهده حساب کاربری">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div class="avatar-header-circle" style="width: 36px; height: 36px; min-width: 36px; max-width: 36px; min-height: 36px; max-height: 36px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                {% if user.avatar_url %}
+                                    <img src="{{ user.avatar_url }}" alt="آواتار" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 50%; display: block;">
+                                {% else %}
+                                    {{ user.initials|default:user_initials|default:"MA" }}
+                                {% endif %}
+                            </div>
+                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
+                        </div>
+                    </div>
+
+                    <!-- آیکون پیام‌ها -->
+                    <button type="button" class="nav-icon-btn" onclick="toggleMessagesDrawer(true, 'messages')" title="پیام‌ها" aria-label="پیام‌ها" style="background: transparent; border: none; padding: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #4b5563; border-radius: 8px; line-height: 1; outline: none; position: relative;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="nav-tiny-dot"></span>
+                        {% endif %}
+                    </button>
+
+                    <!-- آیکون زنگوله اطلاعیه‌ها (بدون هیچ بج و نقطه) -->
+                    <a href="{% url 'dashboard' %}?section=announcements" class="nav-icon-btn" title="اطلاعیه‌ها" aria-label="اطلاعیه‌ها" style="background: transparent; border: none; padding: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #4b5563; border-radius: 8px; line-height: 1; outline: none; text-decoration: none;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ورود</a>
+                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ثبت‌نام</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>

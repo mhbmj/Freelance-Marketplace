@@ -4532,6 +4532,31 @@ body.liquid-glass-active .project-filter-tab:hover {
     color: #a02b62;
 }
 
+.site-content-page .glass-page-hero h1 {
+    font-size: 20px;
+}
+
+.site-content-page .glass-page-hero {
+    padding: clamp(16px, 3vw, 26px);
+}
+
+.site-content-page .glass-project-description h2,
+.site-content-page .glass-project-summary h2 {
+    font-size: 16px;
+}
+
+.site-content-page .glass-project-description h3,
+.site-content-page .glass-project-summary h3,
+.site-content-page .glass-project-facts dd {
+    font-size: 14px;
+}
+
+.site-content-page .glass-project-description,
+.site-content-page .glass-project-summary,
+.site-content-page .glass-page-hero p {
+    font-size: 13.5px;
+}
+
 .public-profile-hero {
     display: flex;
     align-items: center;

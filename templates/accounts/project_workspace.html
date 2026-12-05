@@ -4,7 +4,8 @@
 {% block title %}فضای کاری | {{ project.title }}{% endblock %}
 
 {% block content %}
-<main class="home-page-container glass-page">
+<main class="home-page-container glass-page site-content-page">
+    {% include 'includes/site_header.html' %}
     <a class="glass-back-link" href="{% url 'dashboard' %}">← بازگشت به داشبورد</a>
     <header class="glass-page-hero glass-surface">
         <div class="glass-project-status">
@@ -108,5 +109,9 @@
             <button type="submit" class="btn-pink">ارسال پیام</button>
         </form>
     </section>
+    {% include 'includes/site_footer.html' %}
 </main>
+{% if user.is_authenticated %}
+    {% include 'includes/user_drawer.html' %}
+{% endif %}
 {% endblock %}
