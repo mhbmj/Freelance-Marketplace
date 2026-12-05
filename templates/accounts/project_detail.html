@@ -144,7 +144,7 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             پیشنهاد شما به مبلغ {{ user_proposal.bid_amount|price_format }} تومان ثبت شده است
                         </span>
-                    {% else %}
+                    {% elif project.status == 'OPEN' %}
                         <button type="button" class="btn-send-proposal" onclick="openModal('proposal-modal')">
                             <span>ارسال پیشنهاد</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -152,6 +152,8 @@
                                 <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
                         </button>
+                    {% else %}
+                        <p>این پروژه در حال حاضر پیشنهاد جدید نمی‌پذیرد.</p>
                     {% endif %}
                 </div>
 

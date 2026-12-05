@@ -600,6 +600,30 @@ class AuthenticationTests(TestCase):
     # ------------------------------------------------------------------------
     # ۹. آزمون‌های صفحه دسته‌بندی‌ها و مهارت‌ها (/categories/)
     # ------------------------------------------------------------------------
+    def test_project_accepts_new_proposals_only_while_open(self):
+        from accounts.models import Project, Proposal
+
+        employer = User.objects.create_user(email='closed-project@example.com', password='Password123')
+        project = Project.objects.create(
+            employer=employer, title='پروژه آزمایشی', description='شرح پروژه',
+            pricing_type='FIXED_PRICE', budget=1000000,
+        )
+        self.client.force_login(self.user)
+        url = reverse('project_detail', args=[project.pk])
+        for status, _ in Project.STATUS_CHOICES:
+            if status == 'OPEN':
+                continue
+            with self.subTest(status=status):
+                Project.objects.filter(pk=project.pk).update(status=status)
+                response = self.client.post(url, {
+                    'bid_amount': '1000000',
+                    'estimated_duration': '5',
+                    'cover_letter': 'پیشنهاد آزمایشی',
+                }, follow=True)
+                self.assertContains(response, 'ارسال پیشنهاد فقط برای پروژه‌های باز امکان‌پذیر است.')
+                self.assertNotContains(response, 'class="btn-send-proposal"')
+                self.assertFalse(Proposal.objects.filter(project=project).exists())
+
     def test_categories_view_accessible_and_contents(self):
         """مشاهده صفحه دسته‌بندی‌ها و مهارت‌ها مطابق با تصویر ۲۸ پونیشا"""
         res = self.client.get(reverse('categories'))

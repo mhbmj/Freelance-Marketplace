@@ -397,15 +397,17 @@ def review_proposal_view(request, proposal_id):
     action = request.POST.get('action') or request.GET.get('action')
 
     if action == 'accept':
-        if project.status != 'OPEN':
-            messages.error(request, 'پیشنهاد فقط برای پروژه‌های باز قابل پذیرش است.')
-            return redirect('project_detail', project_id=project.id)
-
-        if proposal.status != 'PENDING':
-            messages.error(request, 'تنها پیشنهادهای در وضعیت انتظار (Pending) قابل پذیرش هستند.')
-            return redirect('project_detail', project_id=project.id)
-
         with transaction.atomic():
+            project = Project.objects.select_for_update().get(pk=project.pk)
+            proposal.refresh_from_db(fields=['status'])
+            if project.status != 'OPEN':
+                messages.error(request, 'پیشنهاد فقط برای پروژه‌های باز قابل پذیرش است.')
+                return redirect('project_detail', project_id=project.id)
+
+            if proposal.status != 'PENDING':
+                messages.error(request, 'تنها پیشنهادهای در وضعیت انتظار (Pending) قابل پذیرش هستند.')
+                return redirect('project_detail', project_id=project.id)
+
             # ۱. وضعیت پیشنهاد انتخابی -> ACCEPTED
             proposal.status = 'ACCEPTED'
             proposal.save(update_fields=['status'])
@@ -812,8 +814,8 @@ def project_detail_view(request, project_id):
             messages.error(request, 'کارفرما نمی‌تواند برای پروژه‌ای که خودش ثبت کرده پیشنهاد ثبت کند.')
             return redirect('project_detail', project_id=project.id)
 
-        if user_proposal:
-            messages.warning(request, 'شما قبلاً برای این پروژه پیشنهاد ارسال کرده‌اید.')
+        if project.status != 'OPEN':
+            messages.error(request, 'ارسال پیشنهاد فقط برای پروژه‌های باز امکان‌پذیر است.')
             return redirect('project_detail', project_id=project.id)
 
         bid_amount_str = request.POST.get('bid_amount', '').strip().replace(',', '')
@@ -839,14 +841,24 @@ def project_detail_view(request, project_id):
         if not cover_letter:
             cover_letter = 'پیشنهاد انجام پروژه مطابق با الزامات کارفرما با بهترین کیفیت و در موعد مقرر.'
 
-        Proposal.objects.create(
-            project=project,
-            freelancer=user,
-            bid_amount=bid_amount,
-            estimated_duration=duration,
-            cover_letter=cover_letter,
-            status='PENDING'
-        )
+        with transaction.atomic():
+            project = Project.objects.select_for_update().get(pk=project.pk)
+            if project.status != 'OPEN':
+                messages.error(request, 'ارسال پیشنهاد فقط برای پروژه‌های باز امکان‌پذیر است.')
+                return redirect('project_detail', project_id=project.id)
+
+            if project.proposals.filter(freelancer=user).exists():
+                messages.warning(request, 'شما قبلاً برای این پروژه پیشنهاد ارسال کرده‌اید.')
+                return redirect('project_detail', project_id=project.id)
+
+            Proposal.objects.create(
+                project=project,
+                freelancer=user,
+                bid_amount=bid_amount,
+                estimated_duration=duration,
+                cover_letter=cover_letter,
+                status='PENDING',
+            )
 
         messages.success(request, 'پیشنهاد شما با موفقیت برای این پروژه ثبت شد!')
         return redirect('project_detail', project_id=project.id)
