@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
@@ -264,6 +264,8 @@ def dashboard_view(request):
     in_progress_projects = Project.objects.filter(
         Q(proposals__freelancer=user, proposals__status='ACCEPTED', status__in=ACTIVE_PROJECT_STATUSES) |
         Q(employer=user, status__in=ACTIVE_PROJECT_STATUSES)
+    ).annotate(
+        has_workspace=Exists(Proposal.objects.filter(project_id=OuterRef('pk'), status='ACCEPTED'))
     ).distinct().select_related('employer').prefetch_related('proposals__freelancer', 'projectskill_set__skill').order_by('-updated_at')
     in_progress_count = in_progress_projects.count()
 

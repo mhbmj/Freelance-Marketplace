@@ -679,7 +679,7 @@
                                         </h4>
                                         <span style="font-size: 11px; background: #ecfeff; color: #0891b2; border: 1.5px solid #a5f3fc; padding: 2px 10px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                            در حال انجام
+                                            {{ proj.get_status_display }}
                                         </span>
                                     </div>
 
@@ -701,8 +701,8 @@
                                     </div>
 
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <a href="{% url 'project_detail' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: #fff5f8; color: #be185d; border: 1.5px solid #fbcfe8; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08); transition: all 0.2s ease;">
-                                            <span>ورود به صفحه پروژه</span>
+                                        <a href="{% if proj.has_workspace %}{% url 'project_workspace' proj.id %}{% else %}{% url 'project_detail' proj.id %}{% endif %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: #fff5f8; color: #be185d; border: 1.5px solid #fbcfe8; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08); transition: all 0.2s ease;">
+                                            <span>{% if proj.has_workspace %}ورود به فضای کاری{% else %}ورود به صفحه پروژه{% endif %}</span>
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                                         </a>
                                     </div>

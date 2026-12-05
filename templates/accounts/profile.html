@@ -415,7 +415,7 @@
                                             </h4>
                                             <span style="font-size: 11px; background: rgba(255, 245, 248, 0.85); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                                در حال انجام
+                                                {{ proj.get_status_display }}
                                             </span>
                                         </div>
                                         <div style="font-size: 12px; color: var(--text-muted);">
@@ -425,8 +425,8 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <a href="{% url 'project_detail' proj.id %}" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
-                                            <span>مشاهده پروژه</span>
+                                        <a href="{% url 'project_workspace' proj.id %}" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                                            <span>ورود به فضای کاری</span>
                                             <span>←</span>
                                         </a>
                                     </div>
@@ -479,8 +479,8 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <a href="{% url 'project_detail' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
-                                            مشاهده جزئیات ←
+                                        <a href="{% url 'project_workspace' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
+                                            مشاهده فضای کاری ←
                                         </a>
                                     </div>
                                 </div>
