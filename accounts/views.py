@@ -272,6 +272,7 @@ def dashboard_view(request):
     active_section = request.GET.get('section', 'workspace')
     conversations = {}
     selected_conversation = None
+    can_reply_to_conversation = False
     if active_section == 'messages':
         inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).select_related(
             'sender', 'receiver', 'project'
@@ -287,6 +288,13 @@ def dashboard_view(request):
             selected_conversation = next(iter(conversations.values()), None)
         if selected_conversation:
             selected_conversation['messages'].reverse()
+            project_id = selected_conversation['latest'].project_id
+            partner_id = selected_conversation['partner'].pk
+            if project_id:
+                can_reply_to_conversation = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
+                    Q(project__employer=user, freelancer_id=partner_id)
+                    | Q(project__employer_id=partner_id, freelancer=user)
+                ).exists()
 
     profile, _ = UserProfile.objects.get_or_create(user=user)
     initials = user.initials
@@ -316,6 +324,7 @@ def dashboard_view(request):
         'in_progress_count': in_progress_count,
         'user_conversations': conversations.values(),
         'selected_conversation': selected_conversation,
+        'can_reply_to_conversation': can_reply_to_conversation,
         'employer_in_progress_count': employer_in_progress_count,
         'query': query,
         'active_section': active_section,
@@ -488,6 +497,8 @@ def project_workspace_view(request, project_id):
                 project.messages.create(
                     sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
                 )
+            if request.POST.get('source') == 'dashboard':
+                return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
             return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
 
         submissions = project.submissions.all()

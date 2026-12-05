@@ -655,10 +655,19 @@ class AuthenticationTests(TestCase):
         })
         self.assertContains(dashboard, 'workspace-message workspace-message-sent')
         self.assertContains(dashboard, 'class="workspace-message"')
+        self.assertContains(dashboard, 'dashboard-message-content')
         self.assertEqual(
             [message.content for message in dashboard.context['selected_conversation']['messages']],
             ['متن محرمانهٔ پروژه', 'پاسخ فریلنسر'],
         )
+        response = self.client.post(url, {
+            'action': 'send_message', 'source': 'dashboard', 'content': 'ارسال از داشبورد',
+        }, follow=True)
+        self.assertRedirects(
+            response,
+            f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{worker.pk}#messages-detail-box",
+        )
+        self.assertContains(response, 'ارسال از داشبورد')
 
     def test_project_workspace_delivery_revision_and_completion(self):
         from accounts.models import Project, Proposal

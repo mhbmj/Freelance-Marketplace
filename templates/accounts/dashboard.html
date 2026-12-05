@@ -437,7 +437,7 @@
                         پیام های من
                     </h2>
 
-                    <div class="messages-container-card">
+                    <div class="messages-container-card dashboard-chat">
                         <!-- ستون راست: لیست پیام‌ها و تب‌ها -->
                         <div class="messages-sidebar-col">
                             <div class="messages-nav-tabs">
@@ -475,7 +475,7 @@
                         <div class="messages-chat-area-col">
                             {% if user_conversations %}
                                 {% with first_msg=selected_conversation.latest partner=selected_conversation.partner %}
-                                    <div id="messages-detail-box" class="messages-detail-card" style="width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 14px; padding: 20px; box-sizing: border-box; text-align: right;">
+                                    <div id="messages-detail-box" class="messages-detail-card dashboard-chat-detail">
                                         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.45); margin-bottom: 16px;">
                                             <div style="display: flex; align-items: center; gap: 10px;">
                                                 <div style="width: 40px; height: 40px; border-radius: 50%; background: #db2777; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
@@ -497,7 +497,7 @@
                                             {% endif %}
                                         </div>
 
-                                        <div class="workspace-message-list" aria-label="گفت‌وگو">
+                                        <div class="workspace-message-list dashboard-chat-history" aria-label="گفت‌وگو" tabindex="0">
                                             {% for message in selected_conversation.messages %}
                                                 <article class="workspace-message{% if message.sender_id == user.pk %} workspace-message-sent{% endif %}">
                                                     {% if message.subject %}<strong>{{ message.subject }}</strong>{% endif %}
@@ -506,6 +506,16 @@
                                                 </article>
                                             {% endfor %}
                                         </div>
+                                        {% if can_reply_to_conversation %}
+                                            <form class="dashboard-chat-compose" method="post" action="{% url 'project_workspace' first_msg.project_id %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="send_message">
+                                                <input type="hidden" name="source" value="dashboard">
+                                                <label class="form-label" for="dashboard-message-content">متن پیام</label>
+                                                <textarea class="form-input" id="dashboard-message-content" name="content" rows="3" maxlength="4000" placeholder="پیامت را بنویس…" required></textarea>
+                                                <button class="btn-pink" type="submit">ارسال پیام</button>
+                                            </form>
+                                        {% endif %}
                                     </div>
                                 {% endwith %}
                             {% else %}
