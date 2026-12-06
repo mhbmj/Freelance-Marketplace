@@ -458,8 +458,8 @@
                                     {% for conv in user_conversations %}
                                         <div class="dashboard-conversation" {% if conv.key == selected_conversation.key %}aria-current="true"{% endif %}>
                                             <strong>{% include 'includes/public_user_link.html' with member=conv.partner only %}</strong>
-                                            <a class="public-user-link" href="?section=messages&amp;conversation={{ conv.key }}">
-                                                {% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %} ←
+                                            <a class="dashboard-conversation-preview" href="?section=messages&amp;conversation={{ conv.key }}">
+                                                <span><bdi>{% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %}</bdi> <span aria-hidden="true">←</span></span>
                                                 <small>{{ conv.latest.content|truncatechars:65 }}</small>
                                             </a>
                                         </div>

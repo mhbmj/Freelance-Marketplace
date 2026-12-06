@@ -4505,9 +4505,26 @@ body.liquid-glass-active .project-filter-tab:hover {
     background: #faeaf2;
 }
 
-.dashboard-conversation small {
+.dashboard-conversation-preview {
+    display: block;
+    padding-inline-start: 34px;
+    color: #733754;
+    font-size: 13px;
+    line-height: 1.7;
+    text-decoration: none;
+}
+
+.dashboard-conversation-preview:hover {
+    color: #a02b62;
+}
+
+.dashboard-conversation-preview small {
     display: block;
     color: var(--text-muted);
+    font-size: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .workspace-message header {
