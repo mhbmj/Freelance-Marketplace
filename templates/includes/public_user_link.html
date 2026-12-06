@@ -1,5 +1,5 @@
 {% if member.status == 'ACTIVE' %}
-    <a class="public-user-link" href="{% url 'public_profile' member.pk %}">{{ member.full_name|default:member.username|default:"کاربر پروژه" }}</a>
+    <a class="public-user-link public-user-name" href="{% url 'public_profile' member.pk %}">{{ member.full_name|default:member.username|default:"کاربر پروژه" }}</a>
 {% else %}
     {{ member.full_name|default:member.username|default:"کاربر پروژه" }}
 {% endif %}

@@ -4532,6 +4532,10 @@ body.liquid-glass-active .project-filter-tab:hover {
     color: #a02b62;
 }
 
+.public-user-link.public-user-name {
+    text-decoration: none;
+}
+
 .site-content-page .glass-page-hero h1 {
     font-size: 20px;
 }
