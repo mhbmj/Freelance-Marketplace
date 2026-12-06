@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Avg, Exists, OuterRef, Q
+from django.db.models import Avg, Exists, OuterRef, Prefetch, Q
 
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
@@ -1140,6 +1140,11 @@ def categories_view(request):
 def freelancers_list_view(request):
     """صفحه لیست تمام فریلنسرهای فعال در دیتابیس با امکان جستجو، مشاهده مهارت‌ها و دعوت به همکاری"""
     freelancers = User.objects.filter(role='FREELANCER').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
+    freelancers = freelancers.prefetch_related(Prefetch(
+        'portfolios',
+        queryset=Portfolio.objects.filter(file__iregex=r'\.(png|jpe?g|webp|gif)$'),
+        to_attr='image_portfolios',
+    ))
 
     # جستجو بر اساس نام، نام کاربری، عنوان شغلی، بیوگرافی یا نام مهارت
     query = request.GET.get('q', '').strip()

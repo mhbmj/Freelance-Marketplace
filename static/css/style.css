@@ -4575,8 +4575,95 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     pointer-events: none;
 }
 
+.glass-auth-card .glass-auth-notice {
+    background: rgba(251, 231, 241, .65);
+    border: 1px solid #efdae5;
+    color: #733754;
+}
+
+.glass-freelancers .freelancers-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
 .glass-freelancers .freelancer-card {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    background: linear-gradient(140deg, rgba(255,255,255,.82), rgba(250,229,240,.42));
+    border: 1px solid #efdae5;
+    backdrop-filter: blur(18px);
+}
+
+.freelancer-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.freelancer-identity h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.freelancer-identity p,
+.freelancer-bio {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.freelancer-identity .freelancer-card-avatar {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #faeaf2;
+    color: #733754;
+}
+
+.freelancer-identity img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.glass-freelancers .freelancer-card::before {
+    display: none;
+}
+
+.freelancer-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.freelancer-portfolio-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-block: 4px 8px;
+}
+
+.freelancer-portfolio-strip a {
+    flex: 0 0 clamp(145px, 23vw, 260px);
+}
+
+.freelancer-portfolio-strip img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #efdae5;
 }
 
 .glass-freelancers .btn-invite-freelancer {

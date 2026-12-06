@@ -38,7 +38,7 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'project_create' %}" class="btn-quick-project">
                         <span>ثبت سریع پروژه</span>
-                        <span style="font-size: 10px;">▾</span>
+
                     </a>
                     <div class="user-menu-wrapper" onclick="toggleUserDrawer(true)" style="cursor: pointer;" title="مشاهده حساب کاربری">
                         <div style="display: flex; align-items: center; gap: 4px;">
@@ -49,7 +49,7 @@
                                     {{ user.initials|default:user_initials|default:"MA" }}
                                 {% endif %}
                             </div>
-                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                         </div>
                     </div>
 
@@ -86,17 +86,9 @@
         {% endfor %}
     {% endif %}
 
-    <!-- سربرگ صفحه فریلنسرها -->
     <div class="glass-page-hero glass-surface freelancer-search-panel">
-        <span class="user-badge-tag" style="margin-bottom: 10px;">
-            بانک استعدادهای برتر
-        </span>
-        <h1 style="font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
-            مشاهده تمام فریلنسرها
-        </h1>
-        <p style="font-size: 14px; color: var(--text-muted); max-width: 580px; margin: 0 auto 22px; line-height: 1.8;">
-            متخصصین تاییدشده سامانه را بر اساس مهارت‌ها، سوابق کاری و امتیازها بررسی کرده و مستقیماً به پروژه‌های خود دعوت کنید.
-        </p>
+        <h1>فریلنسرها</h1>
+        <p>بر اساس نام یا مهارت جستجو کنید.</p>
 
         <!-- نوار جستجوی فریلنسرها -->
         <form method="get" action="{% url 'freelancers_list' %}" style="max-width: 580px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap;">
@@ -125,77 +117,46 @@
     <div class="freelancers-grid">
         {% if freelancers %}
             {% for fl in freelancers %}
-                <div class="freelancer-card glass-surface">
-                    <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px;">
-                        <!-- آواتار فریلنسر -->
-                        <div class="freelancer-card-avatar" style="width: 64px; height: 64px; min-width: 64px; max-width: 64px; min-height: 64px; max-height: 64px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #9ca3af; color: #ffffff; font-size: 20px; font-weight: 700;">
-                            {% if fl.avatar_url %}
-                                <img src="{{ fl.avatar_url }}" alt="{{ fl.full_name }}" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 50%; display: block;">
-                            {% else %}
-                                {{ fl.initials|default:"FL" }}
-                            {% endif %}
+                <article class="freelancer-card glass-surface">
+                    <div class="freelancer-card-heading">
+                    <div class="freelancer-identity">
+                        <div class="freelancer-card-avatar" aria-hidden="true">
+                            {% with avatar_url=fl.avatar_url %}
+                                {% if avatar_url %}<img src="{{ avatar_url }}" alt="" loading="lazy">{% else %}{{ fl.initials }}{% endif %}
+                            {% endwith %}
                         </div>
-
-                        <!-- مشخصات و نام -->
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
-                                <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">
-                                    {% include 'includes/public_user_link.html' with member=fl hide_avatar=True only %}
-                                </h3>
-                                <span style="color: #3b82f6; font-size: 14px;" title="حساب تایید شده">✔</span>
-                            </div>
-
-                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;" dir="ltr">
-                                @{{ fl.username|default:"freelancer" }}
-                            </div>
-
-                            <div style="font-size: 13px; font-weight: 600; color: var(--pastel-pink-hover); margin-bottom: 4px;">
-                                {{ fl.userprofile.professional_title|default:"فریلنسر متخصص" }}
-                            </div>
-
-                            <div style="font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
-                                <span>📍</span>
-                                <span>{{ fl.userprofile.location|default:"ایران" }}</span>
-                            </div>
+                        <div>
+                            <h2>{% include 'includes/public_user_link.html' with member=fl hide_avatar=True only %}</h2>
+                            {% if fl.username %}<p><bdi>@{{ fl.username }}</bdi></p>{% endif %}
+                            {% if fl.userprofile.professional_title %}<p>{{ fl.userprofile.professional_title }}</p>{% endif %}
+                            {% if fl.userprofile.location %}<p>{{ fl.userprofile.location }}</p>{% endif %}
                         </div>
                     </div>
-
-                    <!-- بیوگرافی و معرفی کوتاه -->
-                    <p style="font-size: 12.5px; color: #4b5563; line-height: 1.8; margin-bottom: 14px; min-height: 44px;">
-                        {{ fl.userprofile.bio|truncatewords:20|default:"آماده پذیرش پروژه‌های جدید با کیفیت عالی و تحویل به موقع." }}
-                    </p>
-
-                    <!-- مهارت‌های فریلنسر -->
-                    <div style="margin-bottom: 16px;">
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;">مهارت‌ها:</div>
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                            {% for us in fl.userskill_set.all %}
-                                <a href="{% url 'projects_list' %}?q={{ us.skill.name|urlencode }}" class="user-skill-pill" style="font-size: 11px; padding: 3px 10px; text-decoration: none;" title="مشاهده پروژه‌های این مهارت">
-                                    {{ us.skill.name }}
-                                </a>
-                            {% empty %}
-                                <span class="user-skill-pill" style="font-size: 11px; padding: 3px 10px;">مهارت عمومی</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <!-- ردیف پایین: امتیاز و دکمه دعوت به همکاری -->
-                    <div class="freelancer-card-footer">
-                        <div style="font-size: 12.5px; color: #854d0e; display: flex; align-items: center; gap: 4px;">
-                            <span>⭐ ۵.۰</span>
-                            <span style="color: var(--text-muted); font-size: 11.5px;">(عضو فعال)</span>
-                        </div>
-
-                        <button type="button" class="btn-invite-freelancer" onclick="openInviteModal('{{ fl.id }}', '{{ fl.full_name|default:fl.username }}')">
-                            <span>دعوت به همکاری</span>
-                            <span>🤝</span>
+                        <button type="button" class="btn-invite-freelancer" onclick="openInviteModal(this.dataset.id, this.dataset.name)" data-id="{{ fl.id }}" data-name="{{ fl.full_name|default:fl.username }}">
+                            دعوت به همکاری
                         </button>
                     </div>
-                </div>
+                    {% if fl.userprofile.bio %}
+                        <p class="freelancer-bio">{{ fl.userprofile.bio|truncatewords:20 }}</p>
+                    {% endif %}
+                    <div class="glass-skills">
+                        {% for us in fl.userskill_set.all %}
+                            <a href="{% url 'projects_list' %}?q={{ us.skill.name|urlencode:'' }}" class="user-skill-pill">{{ us.skill.name }}</a>
+                        {% endfor %}
+                    </div>
+                    {% if fl.image_portfolios %}
+                        <div class="freelancer-portfolio-strip" tabindex="0" role="region" aria-label="نمونه‌کارهای تصویری">
+                            {% for item in fl.image_portfolios|slice:":8" %}
+                                <a href="{% url 'public_profile' fl.pk %}#portfolio">
+                                    <img src="{{ item.file.url }}" alt="{{ item.title }}" loading="lazy">
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </article>
             {% endfor %}
         {% else %}
             <div class="empty-tab-box" style="grid-column: 1 / -1; padding: 60px 20px;">
-                <div class="dots-icon-circle"><span>🔍</span></div>
                 <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
                     فریلنسری با این مشخصات یافت نشد!
                 </h4>
@@ -256,7 +217,7 @@
                     انصراف
                 </button>
                 <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 8px; padding: 11px 28px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
-                    ارسال دعوت‌نامه 🤝
+                    ارسال دعوت‌نامه
                 </button>
             </div>
         </form>
