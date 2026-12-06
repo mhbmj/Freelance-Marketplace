@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static persian_tags %}
 
 {% block title %}فهرست فریلنسرها و متخصصین | سامانه بازار کار فریلنسری{% endblock %}
 
@@ -109,7 +109,7 @@
 
     <!-- نوار تعداد نتایج -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--text-muted);">
-        <span>تعداد فریلنسرهای فعال: <strong style="color: var(--text-main);">{{ total_count }} متخصص</strong></span>
+        <span>تعداد فریلنسرهای فعال: <strong style="color: var(--text-main);">{{ total_count|to_fa }} متخصص</strong></span>
         <span style="font-size: 12px;">مرتب‌سازی: جدیدترین فریلنسرها</span>
     </div>
 
@@ -199,7 +199,7 @@
                     <select name="project_id" id="project_select" class="form-input custom-select" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: #ffffff; color: #1e293b;">
                         <option value="">-- دعوت آزاد (بدون پروژه مشخص) --</option>
                         {% for p in employer_projects %}
-                            <option value="{{ p.id }}">{{ p.title }} (بودجه: {{ p.budget|floatformat:0 }} تومان)</option>
+                            <option value="{{ p.id }}">{{ p.title }} (بودجه: {{ p.budget|price_format }} تومان)</option>
                         {% endfor %}
                     </select>
                 </div>

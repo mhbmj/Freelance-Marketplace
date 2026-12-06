@@ -35,7 +35,7 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'project_create' %}" class="btn-quick-project">
                         <span>ثبت سریع پروژه</span>
-                        <span style="font-size: 10px;">▾</span>
+
                     </a>
                     <div class="user-menu-wrapper" onclick="toggleUserDrawer(true)" style="cursor: pointer;" title="مشاهده حساب کاربری">
                         <div style="display: flex; align-items: center; gap: 4px;">
@@ -46,7 +46,7 @@
                                     {{ user.initials|default:user_initials|default:"MA" }}
                                 {% endif %}
                             </div>
-                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                         </div>
                     </div>
 
@@ -83,7 +83,7 @@
         {% endfor %}
     {% endif %}
 
-    <a class="glass-back-link" href="{% url 'projects_list' %}">← بازگشت به پروژه‌ها</a>
+    <a class="glass-back-link" href="{% url 'projects_list' %}">بازگشت به پروژه‌ها</a>
 
     <header class="glass-page-hero glass-surface">
         <div class="glass-project-status">
@@ -126,7 +126,7 @@
             </dl>
             <div class="glass-project-action">
                 {% if can_open_workspace %}
-                    <a class="glass-back-link" href="{% url 'project_workspace' project.id %}">ورود به فضای کاری ←</a>
+                    <a class="glass-back-link" href="{% url 'project_workspace' project.id %}">ورود به فضای کاری</a>
                 {% endif %}
                 <div class="employer-info-box">
                     <span style="font-size: 13.5px; color: #4b5563;">
@@ -147,10 +147,7 @@
                     {% elif project.status == 'OPEN' %}
                         <button type="button" class="btn-send-proposal" onclick="openModal('proposal-modal')">
                             <span>ارسال پیشنهاد</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
+
                         </button>
                     {% else %}
                         <p>این پروژه در حال حاضر پیشنهاد جدید نمی‌پذیرد.</p>

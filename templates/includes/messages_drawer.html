@@ -250,7 +250,7 @@
                 <span>پیام‌ها</span>
                 {% if unread_notifications_count > 0 %}
                     <span id="md-tab-messages-badge" data-unread-received="{{ unread_received_messages_count|default:0 }}" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 10px; font-weight: 800; margin-right: 6px;">
-                        {{ unread_notifications_count }}
+                        {{ unread_notifications_count|to_fa }}
                     </span>
                 {% endif %}
             </button>
@@ -297,7 +297,7 @@
                                         {% include 'includes/public_user_link.html' with member=msg.sender hide_avatar=True only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
-                                        {{ msg.created_at|timesince }} پیش
+                                        {{ msg.created_at|timesince|to_fa }} پیش
                                     </span>
 
                             </div>
@@ -323,7 +323,7 @@
                                         </span>
                                     {% endif %}
                                 </div>
-                                <a class="public-user-link" href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}">مشاهدهٔ جزئیات ←</a>
+                                <a class="public-user-link drawer-details-link" href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}">مشاهدهٔ جزئیات</a>
                             </div>
                         </div>
                     {% endfor %}
@@ -369,8 +369,8 @@
                                         پذیرفته شد
                                     </span>
                                 </div>
-                                <a class="public-user-link" href="{% url 'project_detail' prop.project.id %}"
-                           onclick="markProposalAsRead('acc-{{ prop.id }}')">مشاهدهٔ جزئیات ←</a>
+                                <a class="public-user-link drawer-details-link" href="{% url 'project_detail' prop.project.id %}"
+                           onclick="markProposalAsRead('acc-{{ prop.id }}')">مشاهدهٔ جزئیات</a>
                             </div>
                         </div>
                     {% endfor %}
@@ -415,8 +415,8 @@
                                         جدید
                                     </span>
                                 </div>
-                                <a class="public-user-link" href="{% url 'project_detail' prop.project.id %}"
-                           onclick="markProposalAsRead('{{ prop.id }}')">مشاهدهٔ جزئیات ←</a>
+                                <a class="public-user-link drawer-details-link" href="{% url 'project_detail' prop.project.id %}"
+                           onclick="markProposalAsRead('{{ prop.id }}')">مشاهدهٔ جزئیات</a>
                             </div>
                         </div>
                     {% endfor %}

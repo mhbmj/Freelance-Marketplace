@@ -162,7 +162,7 @@
                     <a href="javascript:void(0)" class="nav-link-btn" id="nav-help-btn">
                         <span class="nav-dot" style="background: var(--accent-teal);"></span>
                         <span>راهنما</span>
-                        <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                     </a>
 
                     <!-- منوی آبشاری راهنما -->
@@ -202,7 +202,7 @@
                 <!-- دکمه صورتی پاستلی شیشه‌ای ثبت سریع پروژه -->
                 <a href="{% url 'project_create' %}" class="btn-quick-project">
                     <span>ثبت سریع پروژه</span>
-                    <span style="font-size: 10px;">▾</span>
+
                 </a>
 
                 <!-- آواتار کاربر با کلیک برای باز کردن سایدبار کشویی مطابق عکس ۱۴ و ۱۵ -->
@@ -215,7 +215,7 @@
                                 {{ user.initials|default:user_initials|default:"MA" }}
                             {% endif %}
                         </div>
-                        <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                     </div>
                 </div>
 
@@ -424,9 +424,8 @@
 
                     <!-- صفحه‌بندی مطابق تصویر ۲۹ پونیشا -->
                     <div class="announcement-pagination">
-                        <span class="pagination-nav-arrow">←</span>
                         <span class="pagination-page-active">۱</span>
-                        <span class="pagination-nav-arrow">→</span>
+
                     </div>
                 </div>
 
@@ -459,7 +458,7 @@
                                         <div class="dashboard-conversation" {% if conv.key == selected_conversation.key %}aria-current="true"{% endif %}>
                                             <strong>{% include 'includes/public_user_link.html' with member=conv.partner only %}</strong>
                                             <a class="dashboard-conversation-preview" href="?section=messages&amp;conversation={{ conv.key }}">
-                                                <span><bdi>{% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %}</bdi> <span aria-hidden="true">←</span></span>
+                                                <span><bdi>{% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %}</bdi> </span>
                                                 <small>{{ conv.latest.content|truncatechars:65 }}</small>
                                             </a>
                                         </div>
@@ -499,7 +498,7 @@
                                             </div>
                                             {% if first_msg.project %}
                                                 <a href="{% if first_msg.message_type == 'DIRECT' %}{% url 'project_workspace' first_msg.project.id %}#project-conversation{% else %}{% url 'project_detail' first_msg.project.id %}{% endif %}" class="btn-submit-proposal" style="padding: 5px 12px; font-size: 12px; text-decoration: none; border-radius: 6px;">
-                                                    مشاهده صفحه پروژه ←
+                                                    مشاهده صفحه پروژه
                                                 </a>
                                             {% endif %}
                                         </div>
@@ -583,7 +582,7 @@
                         <div style="display: flex; justify-content: flex-end;">
                             <a href="javascript:void(0)" onclick="startProfileAudit()" class="link-clinic-start">
                                 <span>شروع بررسی</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+
                             </a>
                         </div>
                     </div>
@@ -638,7 +637,7 @@
                         پروژه‌های در حال انجام
                         {% if in_progress_count > 0 %}
                             <span style="background: var(--accent-teal, #18bead); color: #ffffff; border-radius: 12px; padding: 1px 7px; font-size: 11px; font-weight: 800; margin-right: 4px;">
-                                {{ in_progress_count }}
+                                {{ in_progress_count|to_fa }}
                             </span>
                         {% endif %}
                     </a>
@@ -699,7 +698,7 @@
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <a href="{% if proj.has_workspace %}{% url 'project_workspace' proj.id %}{% else %}{% url 'project_detail' proj.id %}{% endif %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: #fff5f8; color: #be185d; border: 1.5px solid #fbcfe8; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08); transition: all 0.2s ease;">
                                             <span>{% if proj.has_workspace %}ورود به فضای کاری{% else %}ورود به صفحه پروژه{% endif %}</span>
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+
                                         </a>
                                     </div>
                                 </div>
@@ -872,7 +871,7 @@
                                             </a>
                                         {% else %}
                                             <a href="{% url 'project_detail' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
-                                                بررسی پیشنهادها ({{ proj.proposals.count|to_fa }}) ←
+                                                بررسی پیشنهادها ({{ proj.proposals.count|to_fa }})
                                             </a>
                                         {% endif %}
 
@@ -923,7 +922,7 @@
                                 پروژه‌های باز جهت همکاری و پیشنهاددهی
                             </h3>
                             <a href="{% url 'projects_list' %}" class="link-pink" style="font-size: 13px; font-weight: 700;">
-                                ← مشاهده همه پروژه‌ها
+مشاهده همه پروژه‌ها
                             </a>
                         </div>
 
@@ -953,10 +952,7 @@
                                         </div>
                                         <a href="{% url 'project_detail' proj.id %}" class="btn-bid" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                                             <span>ارسال پیشنهاد همکاری</span>
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                <polyline points="12 5 19 12 12 19"></polyline>
-                                            </svg>
+
                                         </a>
                                     </div>
                                 </div>

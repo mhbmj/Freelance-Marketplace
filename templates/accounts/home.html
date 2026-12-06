@@ -376,7 +376,7 @@ body.liquid-glass-active .btn-quick-project:hover {
                     <a href="javascript:void(0)" class="nav-link-btn">
                         <span class="nav-dot" style="background: var(--accent-teal);"></span>
                         <span>راهنما</span>
-                        <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                     </a>
 
                     <div class="help-dropdown-menu">
@@ -414,7 +414,7 @@ body.liquid-glass-active .btn-quick-project:hover {
                 {% if user.is_authenticated %}
                     <a href="{% url 'project_create' %}" class="btn-quick-project">
                         <span>ثبت سریع پروژه</span>
-                        <span style="font-size: 10px;">▾</span>
+
                     </a>
 
                     <!-- منوی کاربر لاگین‌شده با کلیک برای باز کردن سایدبار کشویی مطابق عکس ۱۴ و ۱۵ -->
@@ -427,7 +427,7 @@ body.liquid-glass-active .btn-quick-project:hover {
                                     {{ user.initials|default:user_initials|default:"MA" }}
                                 {% endif %}
                             </div>
-                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                         </div>
                     </div>
 
@@ -624,7 +624,7 @@ body.liquid-glass-active .btn-quick-project:hover {
                 جدیدترین پروژه‌های ثبت‌شده
             </h3>
             <a href="{% url 'projects_list' %}" class="link-pink" style="font-size: 13.5px; font-weight: 700; text-decoration: none; color: #be185d;">
-                ← مشاهده همه پروژه‌ها
+مشاهده همه پروژه‌ها
             </a>
         </div>
 
@@ -712,10 +712,7 @@ body.liquid-glass-active .btn-quick-project:hover {
 
                             <a href="{% url 'project_detail' proj.id %}" class="btn-pink" style="padding: 10px 16px; font-size: 12.5px; text-decoration: none; background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1.5px solid rgba(244, 114, 182, 0.5); box-shadow: 0 4px 12px rgba(244, 114, 182, 0.12); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; border-radius: 12px;">
                                 <span>مشاهده پروژه و ارسال پیشنهاد</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    <polyline points="12 5 19 12 12 19"></polyline>
-                                </svg>
+
                             </a>
                         </div>
                     </div>

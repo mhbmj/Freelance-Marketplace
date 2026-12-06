@@ -4687,7 +4687,8 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     color: #a02b62;
 }
 
-.public-user-link.public-user-name {
+.public-user-link.public-user-name,
+.public-user-link.drawer-details-link {
     text-decoration: none;
 }
 

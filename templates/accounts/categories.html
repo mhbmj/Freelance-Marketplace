@@ -34,7 +34,7 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'project_create' %}" class="btn-quick-project">
                         <span>ثبت سریع پروژه</span>
-                        <span style="font-size: 10px;">▾</span>
+
                     </a>
                     <div class="user-menu-wrapper" onclick="toggleUserDrawer(true)" style="cursor: pointer;" title="مشاهده حساب کاربری">
                         <div style="display: flex; align-items: center; gap: 4px;">
@@ -45,7 +45,7 @@
                                     {{ user.initials|default:user_initials|default:"MA" }}
                                 {% endif %}
                             </div>
-                            <span style="font-size: 11px; color: #9ca3af;">▾</span>
+
                         </div>
                     </div>
 
@@ -101,7 +101,7 @@
                     {% for skill in cat.skills %}
                         <li class="category-skill-wrapper">
                             <a href="{% url 'projects_list' %}?q={{ skill|urlencode:'' }}" class="category-skill-link">
-                                <bdi>{{ skill }}</bdi><span aria-hidden="true">←</span>
+                                <bdi>{{ skill }}</bdi>
                             </a>
                         </li>
                     {% endfor %}
