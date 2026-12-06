@@ -4540,6 +4540,57 @@ body.liquid-glass-active .project-filter-tab:hover {
     margin: 6px 0 0;
 }
 
+.glass-auth-card,
+body.liquid-glass-active .modal-card.freelancer-invite-modal {
+    background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(251,231,241,.76)) !important;
+    border: 1px solid #efdae5 !important;
+    box-shadow: inset 0 1px 0 #fff, 0 16px 38px rgba(89,46,67,.09) !important;
+    backdrop-filter: blur(18px);
+}
+
+.glass-auth-card::before {
+    display: none;
+}
+
+.glass-auth-card .auth-title {
+    font-size: 20px;
+}
+
+.glass-auth-card .form-input,
+.glass-freelancers .form-input {
+    background: rgba(255,255,255,.8);
+    border-color: #efdae5;
+}
+
+.freelancer-search-panel {
+    text-align: center;
+}
+
+.freelancer-search-icon {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #733754;
+    pointer-events: none;
+}
+
+.glass-freelancers .freelancer-card {
+    min-width: 0;
+}
+
+.glass-freelancers .btn-invite-freelancer {
+    background: #faeaf2;
+    border: 1px solid #efdae5;
+    color: #733754;
+    box-shadow: none;
+}
+
+.glass-freelancers .btn-invite-freelancer:hover {
+    background: #f4d6e5;
+    color: #52243d;
+}
+
 .public-user-link {
     color: #733754;
     text-underline-offset: 3px;
