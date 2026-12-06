@@ -490,7 +490,7 @@
                                                 </div>
                                                 <div>
                                                     <div style="font-weight: 800; font-size: 14px; color: var(--text-main);">
-                                                        {% include 'includes/public_user_link.html' with member=partner only %}
+                                                        {% include 'includes/public_user_link.html' with member=partner hide_avatar=True only %}
                                                     </div>
                                                     <div style="font-size: 11.5px; color: var(--text-muted);">
                                                         {{ first_msg.created_at|to_jalali }}

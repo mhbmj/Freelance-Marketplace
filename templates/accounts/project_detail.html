@@ -5,7 +5,7 @@
 {% block title %}{{ project.title }} | سامانه بازار کار فریلنسری{% endblock %}
 
 {% block content %}
-<div class="home-page-container glass-page glass-project">
+<div class="home-page-container glass-page glass-project site-content-page">
 
     <!-- نوار منوی بالای سایت -->
     <header class="top-navbar" style="border-radius: 14px; margin-bottom: 24px;">
@@ -129,9 +129,6 @@
                     <a class="glass-back-link" href="{% url 'project_workspace' project.id %}">ورود به فضای کاری ←</a>
                 {% endif %}
                 <div class="employer-info-box">
-                    <div class="employer-avatar-circle" style="display: flex; align-items: center; justify-content: center; color: var(--pastel-pink-dark);">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    </div>
                     <span style="font-size: 13.5px; color: #4b5563;">
                         <strong>{% include 'includes/public_user_link.html' with member=project.employer only %}</strong> کارفرمای این پروژه است.
                     </span>
@@ -184,7 +181,7 @@
                         <div>
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
                                 <span style="font-size: 14.5px; font-weight: 700; color: var(--text-main);">
-                                    {% include 'includes/public_user_link.html' with member=prop.freelancer only %}
+                                    {% include 'includes/public_user_link.html' with member=prop.freelancer hide_avatar=True only %}
                                 </span>
                                 <span style="color: #3b82f6; display: inline-flex; align-items: center;" title="حساب تایید شده">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>

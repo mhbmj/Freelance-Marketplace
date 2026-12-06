@@ -294,7 +294,7 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        {% include 'includes/public_user_link.html' with member=msg.sender only %}
+                                        {% include 'includes/public_user_link.html' with member=msg.sender hide_avatar=True only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ msg.created_at|timesince }} پیش
@@ -351,7 +351,7 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        کارفرما {% include 'includes/public_user_link.html' with member=prop.project.employer only %}
+                                        کارفرما {% include 'includes/public_user_link.html' with member=prop.project.employer hide_avatar=True only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ prop.project.updated_at|timesince|to_fa }} پیش
@@ -397,7 +397,7 @@
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="font-size: 13.5px; color: var(--text-main);">
-                                        {% include 'includes/public_user_link.html' with member=prop.freelancer only %}
+                                        {% include 'includes/public_user_link.html' with member=prop.freelancer hide_avatar=True only %}
                                     </strong>
                                     <span style="font-size: 11px; color: var(--text-muted);">
                                         {{ prop.created_at|timesince|to_fa }} پیش
