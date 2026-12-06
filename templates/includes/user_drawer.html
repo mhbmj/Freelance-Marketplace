@@ -26,7 +26,7 @@
             {% if user.avatar_url %}
                 <img src="{{ user.avatar_url }}" alt="آواتار پروفایل" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 50%; display: block;">
             {% else %}
-                {{ user.initials|default:user_initials|default:"MA" }}
+                {{ user.initials|default:"MA" }}
             {% endif %}
         </div>
         <div class="user-display-username">
