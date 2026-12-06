@@ -130,3 +130,34 @@ function dismissMessageDot() {
         setTimeout(() => { d.style.display = 'none'; }, 200);
     });
 }
+
+const compactNavbar = window.matchMedia('(max-width: 1100px)');
+const navbarDropdowns = document.querySelectorAll('.top-navbar .nav-dropdown-wrapper');
+
+function closeNavbarDropdowns() {
+    navbarDropdowns.forEach(dropdown => {
+        dropdown.classList.remove('nav-expanded');
+        dropdown.querySelector('.nav-link-btn')?.setAttribute('aria-expanded', 'false');
+    });
+}
+
+navbarDropdowns.forEach(dropdown => {
+    const trigger = dropdown.querySelector('.nav-link-btn');
+    if (!trigger) return;
+    trigger.addEventListener('click', event => {
+        if (!compactNavbar.matches) return;
+        event.preventDefault();
+        const shouldOpen = !dropdown.classList.contains('nav-expanded');
+        closeNavbarDropdowns();
+        dropdown.classList.toggle('nav-expanded', shouldOpen);
+        trigger.setAttribute('aria-expanded', String(shouldOpen));
+    });
+});
+
+document.addEventListener('click', event => {
+    if (compactNavbar.matches && !event.target.closest('.nav-dropdown-wrapper')) closeNavbarDropdowns();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && compactNavbar.matches) closeNavbarDropdowns();
+});
+compactNavbar.addEventListener('change', closeNavbarDropdowns);
