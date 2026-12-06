@@ -76,6 +76,37 @@
             <p class="glass-description-text">{{ project.description }}</p>
         </aside>
     </div>
+    {% if project.status == 'COMPLETED' %}
+        <section class="glass-surface glass-project-description workspace-conversation" id="project-review">
+            <h2>نظر دربارهٔ همکاری</h2>
+            {% if own_review %}
+                <p>امتیاز شما {{ own_review.rating|to_fa }} از ۵</p>
+                <p class="glass-description-text">{{ own_review.feedback }}</p>
+            {% else %}
+                <p>امتیاز و نظر شما در پروفایل عمومی طرف مقابل نمایش داده می‌شود.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="review_project">
+                    <div class="form-group">
+                        <label class="form-label" for="review-rating">امتیاز از ۵</label>
+                        <select class="form-input" id="review-rating" name="rating" required>
+                            <option value="">انتخاب امتیاز</option>
+                            <option value="1">۱</option>
+                            <option value="2">۲</option>
+                            <option value="3">۳</option>
+                            <option value="4">۴</option>
+                            <option value="5">۵</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="review-feedback">متن نظر</label>
+                        <textarea class="form-input" id="review-feedback" name="feedback" rows="3" maxlength="2000" required></textarea>
+                    </div>
+                    <button class="btn-pink" type="submit">ثبت نظر</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
     <section class="glass-surface glass-project-description workspace-conversation" id="project-conversation">
         <h2>گفت‌وگوی پروژه</h2>
         {% if conversation_unread_count %}

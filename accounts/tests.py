@@ -750,6 +750,19 @@ class AuthenticationTests(TestCase):
         self.client.post(url, deliver)
         self.assertEqual(project.submissions.count(), 2)
 
+        review = {'action': 'review_project', 'rating': '5', 'feedback': 'همکاری خوب'}
+        self.client.post(url, {**review, 'rating': '6'})
+        self.assertFalse(project.reviews.exists())
+        self.client.post(url, review)
+        self.client.post(url, {**review, 'feedback': 'نظر تکراری'})
+        self.assertEqual(project.reviews.get(author=worker).recipient_id, self.user.pk)
+        self.client.force_login(self.user)
+        self.client.post(url, {**review, 'rating': '4', 'feedback': 'تحویل به‌موقع'})
+        self.assertEqual(project.reviews.count(), 2)
+        profile = self.client.get(reverse('public_profile', args=[worker.pk]))
+        self.assertContains(profile, 'تحویل به‌موقع')
+        self.assertContains(profile, 'میانگین امتیاز')
+
     def test_project_accepts_new_proposals_only_while_open(self):
         from accounts.models import Project, Proposal
 

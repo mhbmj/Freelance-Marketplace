@@ -14,12 +14,12 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Avg, Exists, OuterRef, Q
 
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
     Portfolio, Certificate, WorkExperience, Education, ProjectCategory, ProjectSkill,
-    Message, ProjectSubmission, ACTIVE_PROJECT_STATUSES
+    Message, ProjectReview, ProjectSubmission, ACTIVE_PROJECT_STATUSES
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
 from .rate_limit import (
@@ -489,6 +489,24 @@ def project_workspace_view(request, project_id):
         proposal = get_object_or_404(accepted)
         partner_id = proposal.freelancer_id if is_employer else project.employer_id
 
+        if request.method == 'POST' and request.POST.get('action') == 'review_project':
+            feedback = request.POST.get('feedback', '').strip()
+            rating = request.POST.get('rating')
+            if project.status != 'COMPLETED' or partner_id == request.user.pk:
+                messages.error(request, 'ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.')
+            elif rating not in ('1', '2', '3', '4', '5') or not 1 <= len(feedback) <= 2000:
+                messages.error(request, 'امتیاز ۱ تا ۵ و متن نظر تا ۲۰۰۰ حرف را وارد کنید.')
+            else:
+                _, created = ProjectReview.objects.get_or_create(
+                    project=project, author=request.user,
+                    defaults={'recipient_id': partner_id, 'rating': int(rating), 'feedback': feedback},
+                )
+                if created:
+                    messages.success(request, 'نظر شما ثبت شد.')
+                else:
+                    messages.error(request, 'قبلاً برای این پروژه نظر ثبت کرده‌اید.')
+            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-review')
+
         if request.method == 'POST' and request.POST.get('action') == 'send_message':
             content = request.POST.get('content', '').strip()
             if not content or len(content) > 4000:
@@ -568,6 +586,7 @@ def project_workspace_view(request, project_id):
         'can_submit': can_submit,
         'can_review': can_review,
         'conversation_messages': conversation_messages,
+        'own_review': project.reviews.filter(author=request.user).first() if project.status == 'COMPLETED' else None,
         'conversation_unread_count': len(unread_ids),
     })
 
@@ -586,8 +605,11 @@ def messages_redirect_view(request):
 
 def public_profile_view(request, user_id):
     member = get_object_or_404(User.objects.select_related('userprofile'), pk=user_id, status='ACTIVE')
+    reviews = member.received_reviews.select_related('author', 'project')
     return render(request, 'accounts/public_profile.html', {
         'member': member,
+        'member_reviews': reviews,
+        'average_rating': reviews.aggregate(average=Avg('rating'))['average'],
         'member_profile': getattr(member, 'userprofile', None),
         'member_skills': UserSkill.objects.filter(user=member).select_related('skill').order_by('skill__name'),
         'completed_count': Project.objects.filter(status='COMPLETED').filter(

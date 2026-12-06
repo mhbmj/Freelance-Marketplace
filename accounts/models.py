@@ -430,6 +430,22 @@ class ProjectSubmission(models.Model):
         ordering = ['-pk']
 
 
+class ProjectReview(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='reviews')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='written_reviews')
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_reviews')
+    rating = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'author'], name='one_review_per_project_author'),
+            models.CheckConstraint(condition=models.Q(rating__range=(1, 5)), name='project_review_rating_between_1_and_5'),
+        ]
+
+
 class Message(models.Model):
     """مدل پیام‌های خصوصی، گفت‌وگوی پروژه و اعلان‌های قبولی پیشنهاد (FR-14)"""
     MESSAGE_TYPES = [
