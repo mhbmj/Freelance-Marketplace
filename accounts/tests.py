@@ -856,6 +856,10 @@ class AuthenticationTests(TestCase):
         }, follow=True)
         self.assertEqual(res_invite.status_code, 200)
         self.assertContains(res_invite, 'دعوت‌نامه همکاری با موفقیت برای')
+        self.assertTrue(new_freelancer.received_messages.filter(content='دعوت به پروژه موبایل', is_read=False).exists())
+        self.client.force_login(new_freelancer)
+        inbox = self.client.get(reverse('dashboard'), {'section': 'messages'})
+        self.assertContains(inbox, 'دعوت به پروژه موبایل')
 
     # ------------------------------------------------------------------------
     # ۱۱. آزمون‌های بخش اطلاعیه‌ها و پیام‌های داشبورد (تصاویر ۲۹ و ۳۰)

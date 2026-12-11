@@ -1169,8 +1169,26 @@ def freelancers_list_view(request):
 
         if request.user.id == target_freelancer.id:
             messages.warning(request, 'شما نمی‌توانید برای خودتان دعوت‌نامه همکاری ارسال کنید.')
-        else:
-            messages.success(request, f'دعوت‌نامه همکاری با موفقیت برای {target_freelancer.full_name or target_freelancer.username} ارسال شد!')
+            return redirect('freelancers_list')
+
+        project_id = request.POST.get('project_id')
+        project = None
+        if project_id:
+            if project_id.isascii() and project_id.isdecimal() and len(project_id) <= 19:
+                project = Project.objects.filter(pk=project_id, employer=request.user, status='OPEN').first()
+            if project is None:
+                messages.error(request, 'برای دعوت، یکی از پروژه‌های باز خودتان را انتخاب کنید.')
+                return redirect('freelancers_list')
+
+        Message.objects.create(
+            sender=request.user,
+            receiver=target_freelancer,
+            project=project,
+            subject='دعوت به همکاری',
+            content=request.POST.get('message', '').strip() or 'از شما برای همکاری دعوت شده است.',
+            message_type='SYSTEM',
+        )
+        messages.success(request, f'دعوت‌نامه همکاری با موفقیت برای {target_freelancer.full_name or target_freelancer.username} ارسال شد!')
 
         return redirect('freelancers_list')
 
