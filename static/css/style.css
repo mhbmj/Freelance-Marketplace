@@ -4393,6 +4393,12 @@ body.liquid-glass-active .project-filter-tab:hover {
     border-color: var(--glass-line);
 }
 
+.glass-page .project-status-badge.project-status-open {
+    background: #e4f6e8;
+    color: #296740;
+    border-color: #bde2c7;
+}
+
 .glass-project-facts {
     margin: 0;
 }

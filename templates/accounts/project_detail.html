@@ -89,10 +89,9 @@
 
     <header class="glass-page-hero glass-surface">
         <div class="glass-project-status">
-            <span class="project-status-badge">{{ project.get_status_display|default:"باز" }}</span>
-            <span dir="rtl">شناسه پروژه {{ project.id|to_fa }}</span>
+            <h1>{{ project.title }}</h1>
+            <span class="project-status-badge{% if project.status == 'OPEN' %} project-status-open{% endif %}">{{ project.get_status_display }}</span>
         </div>
-        <h1>{{ project.title }}</h1>
         {% if project_categories %}
             <p>{% for pc in project_categories %}{{ pc.category.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</p>
         {% endif %}
