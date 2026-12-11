@@ -16,9 +16,11 @@
     <!-- پیام‌های سامانه -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-success" style="margin-top: 18px;">
-                <span>{{ message }}</span>
-            </div>
+            {% if message.level_tag != "success" %}
+                <div class="alert alert-success" style="margin-top: 18px;">
+                    <span>{{ message }}</span>
+                </div>
+            {% endif %}
         {% endfor %}
     {% endif %}
 

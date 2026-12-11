@@ -12,9 +12,11 @@
     <!-- پیام‌های موفقیت یا خطا -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'info' %}alert-info{% else %}alert-danger{% endif %}">
-                <span>{{ message }}</span>
-            </div>
+            {% if message.level_tag != "success" %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'info' %}alert-info glass-auth-notice{% else %}alert-danger{% endif %}" role="status">
+                    <span>{{ message }}</span>
+                </div>
+            {% endif %}
         {% endfor %}
     {% endif %}
 

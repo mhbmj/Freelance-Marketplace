@@ -132,6 +132,9 @@ function dismissMessageDot() {
 }
 
 const compactNavbar = window.matchMedia('(max-width: 1100px)');
+document.querySelectorAll('.success-toast').forEach(toast => {
+    window.setTimeout(() => toast.remove(), 5000);
+});
 const navbarDropdowns = document.querySelectorAll('.top-navbar .nav-dropdown-wrapper');
 
 function closeNavbarDropdowns() {

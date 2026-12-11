@@ -15,7 +15,9 @@
     </header>
 
     {% for message in messages %}
-        <p class="alert alert-{% if 'error' in message.tags %}danger{% else %}success{% endif %}" role="status">{{ message }}</p>
+        {% if message.level_tag != "success" %}
+            <p class="alert alert-{% if 'error' in message.tags %}danger{% else %}success{% endif %}" role="status">{{ message }}</p>
+        {% endif %}
     {% endfor %}
 
     <div class="glass-project-layout">
