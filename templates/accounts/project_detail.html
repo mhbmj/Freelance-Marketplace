@@ -134,17 +134,19 @@
                 </div>
             </dl>
             <div class="glass-project-action">
-                <div class="employer-info-box">
-                    <span style="font-size: 13.5px; color: #4b5563;">
-                        <strong>{% include 'includes/public_user_link.html' with member=project.employer only %}</strong> کارفرمای این پروژه است.
-                    </span>
-                </div>
+                {% if project.employer_id != user.id %}
+                    <div class="employer-info-box">
+                        <span style="font-size: 13.5px; color: #4b5563;">
+                            <strong>{% include 'includes/public_user_link.html' with member=project.employer only %}</strong> کارفرمای این پروژه است.
+                        </span>
+                    </div>
+                {% endif %}
 
                 <div>
                     {% if user.is_authenticated and project.employer_id == user.id %}
-                        <span class="badge-role" style="font-size: 13px; padding: 10px 18px;">
+                        <p style="font-size: 13px; margin: 0;">
                             شما کارفرمای این پروژه هستید
-                        </span>
+                        </p>
                     {% elif user_proposal %}
                         <span class="btn-bid-submitted" style="display: inline-flex; align-items: center; gap: 6px;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
