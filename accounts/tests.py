@@ -860,6 +860,14 @@ class AuthenticationTests(TestCase):
         self.client.force_login(new_freelancer)
         inbox = self.client.get(reverse('dashboard'), {'section': 'messages'})
         self.assertContains(inbox, 'دعوت به پروژه موبایل')
+        invitation = new_freelancer.received_messages.get(content='دعوت به پروژه موبایل')
+        open_url = reverse('open_received_message', args=[invitation.pk])
+        self.assertEqual(self.client.get(open_url).status_code, 405)
+        details = self.client.post(open_url, follow=True)
+        invitation.refresh_from_db()
+        self.assertTrue(invitation.is_read)
+        self.assertContains(details, 'دعوت به پروژه موبایل')
+        self.assertNotContains(details, 'id="md-tab-messages-badge"')
 
     # ------------------------------------------------------------------------
     # ۱۱. آزمون‌های بخش اطلاعیه‌ها و پیام‌های داشبورد (تصاویر ۲۹ و ۳۰)

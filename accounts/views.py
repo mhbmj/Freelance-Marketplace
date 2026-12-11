@@ -3,7 +3,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import HttpResponseNotAllowed, JsonResponse
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
@@ -601,6 +601,18 @@ def notifications_redirect_view(request):
 def messages_redirect_view(request):
     """هدایت مستقیم به بخش پیام‌های داشبورد"""
     return redirect(f"{reverse('dashboard')}?section=messages")
+
+
+@login_required
+def open_received_message(request, message_id):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    message = get_object_or_404(Message, pk=message_id, receiver=request.user)
+    if not message.is_read:
+        message.is_read = True
+        message.save(update_fields=['is_read'])
+    conversation = f'{message.project_id or 0}-{message.sender_id}'
+    return redirect(f"{reverse('dashboard')}?section=messages&conversation={conversation}#messages-detail-box")
 
 
 def public_profile_view(request, user_id):

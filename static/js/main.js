@@ -121,16 +121,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }, false);
 });
 
-// مدیریت نقطه اعلان پیام‌ها
-function dismissMessageDot() {
-    const dots = document.querySelectorAll('.nav-tiny-dot');
-    dots.forEach(d => {
-        d.style.opacity = '0';
-        d.style.transform = 'scale(0)';
-        setTimeout(() => { d.style.display = 'none'; }, 200);
-    });
-}
-
 const compactNavbar = window.matchMedia('(max-width: 1100px)');
 document.querySelectorAll('.success-toast').forEach(toast => {
     window.setTimeout(() => toast.remove(), 5000);

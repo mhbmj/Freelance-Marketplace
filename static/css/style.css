@@ -4803,6 +4803,14 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     text-decoration: none;
 }
 
+.drawer-details-button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
 .public-user-avatar {
     display: inline-grid;
     place-items: center;

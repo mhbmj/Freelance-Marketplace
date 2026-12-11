@@ -323,7 +323,10 @@
                                         </span>
                                     {% endif %}
                                 </div>
-                                <a class="public-user-link drawer-details-link" href="{% if msg.project and msg.message_type == 'DIRECT' %}{% url 'project_workspace' msg.project.id %}#project-conversation{% elif msg.project %}{% url 'project_detail' msg.project.id %}{% else %}{% url 'dashboard' %}?section=messages{% endif %}">مشاهدهٔ جزئیات</a>
+                                <form method="post" action="{% url 'open_received_message' msg.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="public-user-link drawer-details-link drawer-details-button">مشاهدهٔ جزئیات</button>
+                                </form>
                             </div>
                         </div>
                     {% endfor %}
