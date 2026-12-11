@@ -33,9 +33,9 @@
 
         <!-- فیلد ایمیل با پیشنهاد خودکار -->
         <div class="form-group">
-            <label for="email" class="form-label">آدرس ایمیل</label>
+            <label for="email" class="form-label">ایمیل یا نام کاربری</label>
             <div class="input-wrapper">
-                <input type="email" name="email" value="{{ form.email.value|default:remembered_email|default:'' }}" class="form-input" placeholder="example@email.com" id="email" autocomplete="username email" list="email-suggestions" required>
+                <input dir="ltr" style="text-align: left;" type="text" name="email" value="{{ form.email.value|default:remembered_email|default:'' }}" class="form-input" placeholder="example@email.com / @username" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" list="email-suggestions" required>
                 <datalist id="email-suggestions">
                     <option value="mahtabmj96@gmail.com">
                     {% if remembered_email and remembered_email != 'mahtabmj96@gmail.com' %}
@@ -54,7 +54,7 @@
         <div class="form-group">
             <label for="password" class="form-label">رمز عبور</label>
             <div class="input-wrapper">
-                <input type="password" name="password" class="form-input input-with-toggle" placeholder="رمز عبور خود را وارد کنید" id="password" autocomplete="current-password" required>
+                <input dir="ltr" style="text-align: left;" type="password" name="password" class="form-input input-with-toggle" placeholder="رمز عبور خود را وارد کنید" id="password" autocomplete="current-password" required>
                 <button type="button" class="password-toggle-btn" data-target="password" title="نمایش/مخفی‌کردن رمز عبور" aria-label="نمایش/مخفی‌کردن رمز عبور">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
