@@ -31,7 +31,7 @@
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                         </svg>
                         <span>کارفرما هستم</span>
-                        <span style="font-size: 11px; color: #9ca3af;">+</span>
+                        <span style="font-size: 12px; color: #9ca3af;">+</span>
                     </a>
 
                     <!-- مگامنوی کارفرما مطابق تصویر ۷ -->
@@ -98,7 +98,7 @@
                             <line x1="12" y1="17" x2="12" y2="21"></line>
                         </svg>
                         <span>فریلنسر هستم</span>
-                        <span style="font-size: 11px; color: #9ca3af;">+</span>
+                        <span style="font-size: 12px; color: #9ca3af;">+</span>
                     </a>
 
                     <!-- مگامنوی فریلنسر مطابق تصویر ۸ -->
@@ -270,7 +270,7 @@
                 <div class="user-display-username">
                     {{ user.full_name }}
                 </div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;" dir="ltr">
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;" dir="ltr">
                     @{{ user.username|default:"mahtabmrj" }}
                 </div>
                 <div class="user-follow-stats">
@@ -376,8 +376,8 @@
             <!-- جعبه مهارت‌های من -->
             <div class="ponisha-card" style="padding: 18px 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <span style="font-size: 13px; font-weight: 700; color: var(--text-main);">مهارت‌های من</span>
-                    <a href="{% url 'onboarding_skills' %}?next={% url 'dashboard' %}" class="link-pink" style="font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">
+                    <span style="font-size: 14px; font-weight: 700; color: var(--text-main);">مهارت‌های من</span>
+                    <a href="{% url 'onboarding_skills' %}?next={% url 'dashboard' %}" class="link-pink" style="font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px;">
                         <span>ویرایش</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                     </a>
@@ -385,12 +385,12 @@
                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                     {% if user_skills %}
                         {% for us in user_skills %}
-                            <span class="user-skill-pill" style="font-size: 11px; padding: 3px 10px;">
+                            <span class="user-skill-pill" style="font-size: 12px; padding: 3px 10px;">
                                 {{ us.skill.name }}
                             </span>
                         {% endfor %}
                     {% else %}
-                        <span style="font-size: 11.5px; color: var(--text-muted);">
+                        <span style="font-size: 12.5px; color: var(--text-muted);">
                             مهارتی ثبت نشده است. <a href="{% url 'onboarding_skills' %}?next={% url 'dashboard' %}" class="link-pink">انتخاب مهارت</a>
                         </span>
                     {% endif %}
@@ -490,16 +490,16 @@
                                                     {% endwith %}
                                                 </div>
                                                 <div>
-                                                    <div style="font-weight: 800; font-size: 14px; color: var(--text-main);">
+                                                    <div style="font-weight: 800; font-size: 15px; color: var(--text-main);">
                                                         {% include 'includes/public_user_link.html' with member=partner hide_avatar=True only %}
                                                     </div>
-                                                    <div style="font-size: 11.5px; color: var(--text-muted);">
+                                                    <div style="font-size: 12.5px; color: var(--text-muted);">
                                                         {{ first_msg.created_at|to_jalali }}
                                                     </div>
                                                 </div>
                                             </div>
                                             {% if first_msg.project %}
-                                                <a href="{% if first_msg.message_type == 'DIRECT' %}{% url 'project_workspace' first_msg.project.id %}#project-conversation{% else %}{% url 'project_detail' first_msg.project.id %}{% endif %}" class="btn-submit-proposal" style="padding: 5px 12px; font-size: 12px; text-decoration: none; border-radius: 6px;">
+                                                <a href="{% if first_msg.message_type == 'DIRECT' %}{% url 'project_workspace' first_msg.project.id %}#project-conversation{% else %}{% url 'project_detail' first_msg.project.id %}{% endif %}" class="btn-submit-proposal" style="padding: 5px 12px; font-size: 13px; text-decoration: none; border-radius: 6px;">
                                                     مشاهده صفحه پروژه
                                                 </a>
                                             {% endif %}
@@ -553,7 +553,7 @@
                                 <h2 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin: 0 0 4px 0;">
                                     کلینیک پروفایل
                                 </h2>
-                                <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+                                <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
                                     یک بررسی مبتنی بر شواهد برای شناخت نقاط قوت و بهبود پروفایل حرفه‌ای شما.
                                 </p>
                             </div>
@@ -573,11 +573,11 @@
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14"></path></svg>
                         </div>
 
-                        <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
+                        <h3 style="font-size: 19px; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0;">
                             اولین بررسی پروفایل خود را شروع کنید
                         </h3>
 
-                        <p style="font-size: 13.5px; color: #4b5563; line-height: 1.8; margin: 0 0 24px 0;">
+                        <p style="font-size: 14.5px; color: #4b5563; line-height: 1.8; margin: 0 0 24px 0;">
                             معرفی حرفه‌ای، مهارت‌ها، نمونه‌کارها و نشانه‌های اعتماد بررسی می‌شوند و پیشنهادهای عملی دریافت می‌کنید.
                         </p>
 
@@ -593,12 +593,12 @@
                     <div class="clinic-card" style="padding: 28px 26px;">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #be185d;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                            <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
+                            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0;">
                                 بررسی‌های قبلی پروفایل
                             </h3>
                         </div>
 
-                        <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 16px 0;">
+                        <p style="font-size: 14px; color: var(--text-muted); margin: 0 0 16px 0;">
                             نتیجه بررسی‌های قبلی و تغییر امتیاز پروفایل خود را مقایسه کنید.
                         </p>
 
@@ -638,7 +638,7 @@
                     <a href="?tab=in_progress" class="tab-btn {% if active_tab == 'in_progress' %}active{% endif %}" style="position: relative;">
                         پروژه‌های در حال انجام
                         {% if in_progress_count > 0 %}
-                            <span style="background: var(--accent-teal, #18bead); color: #ffffff; border-radius: 12px; padding: 1px 7px; font-size: 11px; font-weight: 800; margin-right: 4px;">
+                            <span style="background: var(--accent-teal, #18bead); color: #ffffff; border-radius: 12px; padding: 1px 7px; font-size: 12px; font-weight: 800; margin-right: 4px;">
                                 {{ in_progress_count|to_fa }}
                             </span>
                         {% endif %}
@@ -654,11 +654,11 @@
             {% if active_tab == 'in_progress' %}
                 <!-- ==================== تب پروژه‌های در حال انجام فریلنسر ==================== -->
                 <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                    <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #0891b2;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                         <span>پروژه‌های در حال انجام شما ({{ in_progress_count|to_fa }})</span>
                     </h3>
-                    <span style="font-size: 12.5px; color: var(--text-muted);">
+                    <span style="font-size: 13.5px; color: var(--text-muted);">
                         پروژه‌هایی که پیشنهاد شما برای آنها توسط کارفرما تایید شده و قرارداد کاری آغاز شده است.
                     </span>
                 </div>
@@ -674,7 +674,7 @@
                                                 {{ proj.title }}
                                             </a>
                                         </h4>
-                                        <span style="font-size: 11px; background: #ecfeff; color: #0891b2; border: 1.5px solid #a5f3fc; padding: 2px 10px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                                        <span style="font-size: 12px; background: #ecfeff; color: #0891b2; border: 1.5px solid #a5f3fc; padding: 2px 10px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                             {{ proj.get_status_display }}
                                         </span>
@@ -689,7 +689,7 @@
                                 <p class="project-desc">{{ proj.description|truncatewords:28 }}</p>
 
                                 <div class="project-card-footer" style="padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap;">
+                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--text-muted); flex-wrap: wrap;">
                                         <span>کارفرما: <strong style="color: var(--text-main);">{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong></span>
                                         <span>تاریخ شروع: {{ proj.updated_at|to_jalali }}</span>
                                         <span style="color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.9); padding: 2px 8px; border-radius: 6px;">
@@ -698,7 +698,7 @@
                                     </div>
 
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <a href="{% if proj.has_workspace %}{% url 'project_workspace' proj.id %}{% else %}{% url 'project_detail' proj.id %}{% endif %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: #fff5f8; color: #be185d; border: 1.5px solid #fbcfe8; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08); transition: all 0.2s ease;">
+                                        <a href="{% if proj.has_workspace %}{% url 'project_workspace' proj.id %}{% else %}{% url 'project_detail' proj.id %}{% endif %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 13.5px; text-decoration: none; border-radius: 8px; font-weight: 700; background: #fff5f8; color: #be185d; border: 1.5px solid #fbcfe8; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(244, 114, 182, 0.08); transition: all 0.2s ease;">
                                             <span>{% if proj.has_workspace %}ورود به فضای کاری{% else %}ورود به صفحه پروژه{% endif %}</span>
 
                                         </a>
@@ -713,13 +713,13 @@
                         <div class="empty-state-icon" style="display: flex; justify-content: center; color: var(--pastel-pink-dark); margin-bottom: 12px;">
                             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                         </div>
-                        <div class="empty-state-title" style="font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                        <div class="empty-state-title" style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
                             در حال حاضر پروژه‌ای در حال انجام ندارید
                         </div>
-                        <p class="empty-state-subtitle" style="font-size: 13.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto; line-height: 1.8;">
+                        <p class="empty-state-subtitle" style="font-size: 14.5px; color: var(--text-muted); max-width: 520px; margin: 0 auto 20px auto; line-height: 1.8;">
                             برای شروع، پروژه‌های باز در سایت را بررسی کرده و پیشنهاد خود را ارسال کنید تا پس از پذیرش کارفرما در این بخش فعال شوند.
                         </p>
-                        <a href="{% url 'projects_list' %}" class="btn-submit-proposal" style="padding: 10px 24px; text-decoration: none; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
+                        <a href="{% url 'projects_list' %}" class="btn-submit-proposal" style="padding: 10px 24px; text-decoration: none; font-size: 14.5px; display: inline-flex; align-items: center; gap: 6px;">
                             <span>مشاهده پروژه‌های باز و ارسال پیشنهاد</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path></svg>
                         </a>
@@ -758,13 +758,13 @@
                                 </div>
                                 <p class="project-desc">{{ pr.cover_letter }}</p>
                                 <div class="project-card-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                                    <div style="display: flex; align-items: center; gap: 12px; font-size: 12.5px;">
+                                    <div style="display: flex; align-items: center; gap: 12px; font-size: 13.5px;">
                                         <span>وضعیت: <strong>{{ pr.get_status_display }}</strong></span>
                                         <span>مدت تخمینی: <strong>{{ pr.estimated_duration|default:1|to_fa }} روز</strong></span>
                                     </div>
 
                                     {% if pr.status == 'PENDING' %}
-                                        <a href="{% url 'proposal_withdraw' pr.id %}" onclick="return confirm('آیا از پس گرفتن این پیشنهاد (انصراف) اطمینان دارید؟');" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; color: #dc2626; border-color: #fecaca; text-decoration: none;">
+                                        <a href="{% url 'proposal_withdraw' pr.id %}" onclick="return confirm('آیا از پس گرفتن این پیشنهاد (انصراف) اطمینان دارید؟');" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 13px; color: #dc2626; border-color: #fecaca; text-decoration: none;">
                                             انصراف از پیشنهاد ×
                                         </a>
                                     {% endif %}
@@ -788,7 +788,7 @@
                 <!-- ==================== تب محصولات (مطابق تصویر ۵) ==================== -->
                 <!-- کادر سفید محصولات دقیقا با متن پونیشا -->
                 <div class="empty-tab-box" style="padding: 95px 28px;">
-                    <h3 style="font-size: 15.5px; font-weight: 700; color: var(--text-main); line-height: 2.3; max-width: 620px; margin: 0 auto;">
+                    <h3 style="font-size: 16.5px; font-weight: 700; color: var(--text-main); line-height: 2.3; max-width: 620px; margin: 0 auto;">
                         قابلیت مدیریت محصولات در نسخه اول داشبورد موجود نبود، اما به‌زودی در نسخه‌های جدید اضافه خواهد شد. مرسی از شکیبایی شما!
                     </h3>
                 </div>
@@ -812,8 +812,8 @@
 
                     <!-- اینپوت جستجوی زنده در پروژه‌های من -->
                     <div style="position: relative; width: 260px; max-width: 100%;">
-                        <input type="text" id="my-projects-live-search" placeholder="جستجوی آنی در پروژه‌ها..." class="form-input" style="height: 38px; font-size: 12.5px; padding-left: 28px; border-radius: 8px;">
-                        <span id="my-projects-clear-btn" onclick="clearMyProjectsSearch()" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #94a3b8; cursor: pointer; display: none;">×</span>
+                        <input type="text" id="my-projects-live-search" placeholder="جستجوی آنی در پروژه‌ها..." class="form-input" style="height: 38px; font-size: 13.5px; padding-left: 28px; border-radius: 8px;">
+                        <span id="my-projects-clear-btn" onclick="clearMyProjectsSearch()" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: #94a3b8; cursor: pointer; display: none;">×</span>
                     </div>
                 </div>
 
@@ -831,19 +831,19 @@
                                         </h4>
                                         <!-- نشان وضعیت پروژه -->
                                         {% if proj.status == 'DRAFT' %}
-                                            <span style="font-size: 11px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
+                                            <span style="font-size: 12px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
                                                 پیش‌نویس (Draft)
                                             </span>
                                         {% elif proj.status == 'OPEN' %}
-                                            <span style="font-size: 11px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
+                                            <span style="font-size: 12px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
                                                 باز
                                             </span>
                                         {% elif proj.status == 'IN_PROGRESS' %}
-                                            <span style="font-size: 11px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
+                                            <span style="font-size: 12px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
                                                 در حال انجام
                                             </span>
                                         {% else %}
-                                            <span style="font-size: 11px; background: #f3f4f6; color: #475569; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
+                                            <span style="font-size: 12px; background: #f3f4f6; color: #475569; padding: 2px 10px; border-radius: 12px; font-weight: 700;">
                                                 {{ proj.get_status_display }}
                                             </span>
                                         {% endif %}
@@ -858,7 +858,7 @@
                                 <p class="project-desc">{{ proj.description|truncatewords:26 }}</p>
 
                                 <div class="project-card-footer" style="padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap;">
+                                    <div style="display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--text-muted); flex-wrap: wrap;">
                                         <span>پیشنهادهای دریافتی: <strong style="color: var(--text-main);">{{ proj.proposals.count|to_fa }}</strong></span>
                                         <span>ثبت: {{ proj.created_at|to_jalali }}</span>
                                         <span style="color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.9); padding: 2px 8px; border-radius: 6px;">
@@ -868,17 +868,17 @@
 
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         {% if proj.status == 'DRAFT' %}
-                                            <a href="{% url 'project_publish' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 12.5px; text-decoration: none; border-radius: 8px; font-weight: 700;">
+                                            <a href="{% url 'project_publish' proj.id %}" class="btn-submit-proposal" style="padding: 7px 18px; font-size: 13.5px; text-decoration: none; border-radius: 8px; font-weight: 700;">
                                                 انتشار پروژه
                                             </a>
                                         {% else %}
-                                            <a href="{% url 'project_detail' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
+                                            <a href="{% url 'project_detail' proj.id %}" class="link-pink" style="font-size: 13.5px; font-weight: 700; text-decoration: none;">
                                                 بررسی پیشنهادها ({{ proj.proposals.count|to_fa }})
                                             </a>
                                         {% endif %}
 
                                         {% if proj.status in 'DRAFT,OPEN' %}
-                                            <a href="{% url 'project_edit' proj.id %}" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                                            <a href="{% url 'project_edit' proj.id %}" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 13px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
                                                 <span>ویرایش</span>
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                                             </a>
@@ -893,9 +893,9 @@
                             <div class="empty-state-icon" style="display: flex; justify-content: center; color: var(--pastel-pink-dark); margin-bottom: 10px;">
                                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </div>
-                            <div class="empty-state-title" style="font-size: 15px; margin-bottom: 6px;">پروژه‌ای با این عنوان یافت نشد</div>
-                            <p class="empty-state-subtitle" style="font-size: 12.5px; margin-bottom: 12px;">لطفاً کلمه کلیدی دیگری وارد کنید یا فیلتر را پاک نمایید.</p>
-                            <button type="button" onclick="clearMyProjectsSearch()" class="btn-cancel-modal" style="padding: 6px 16px; font-size: 12px; cursor: pointer;">پاک‌سازی فیلتر</button>
+                            <div class="empty-state-title" style="font-size: 16px; margin-bottom: 6px;">پروژه‌ای با این عنوان یافت نشد</div>
+                            <p class="empty-state-subtitle" style="font-size: 13.5px; margin-bottom: 12px;">لطفاً کلمه کلیدی دیگری وارد کنید یا فیلتر را پاک نمایید.</p>
+                            <button type="button" onclick="clearMyProjectsSearch()" class="btn-cancel-modal" style="padding: 6px 16px; font-size: 13px; cursor: pointer;">پاک‌سازی فیلتر</button>
                         </div>
                     </div>
                 {% else %}
@@ -910,7 +910,7 @@
                         <p class="empty-state-subtitle">
                             با ایجاد پروژه امکان همکاری با هزاران فریلنسر متخصص و مجرب را خواهید داشت.
                         </p>
-                        <a href="{% url 'project_create' %}" class="btn-pink" style="padding: 10px 24px; text-decoration: none; font-size: 13.5px;">
+                        <a href="{% url 'project_create' %}" class="btn-pink" style="padding: 10px 24px; text-decoration: none; font-size: 14.5px;">
                             + ثبت سریع پروژه جدید
                         </a>
                     </div>
@@ -920,10 +920,10 @@
                 {% if explore_projects %}
                     <div id="projects-section" style="margin-top: 10px; padding-top: 18px; border-top: 1.5px solid var(--border-card);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">
+                            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">
                                 پروژه‌های باز جهت همکاری و پیشنهاددهی
                             </h3>
-                            <a href="{% url 'projects_list' %}" class="link-pink" style="font-size: 13px; font-weight: 700;">
+                            <a href="{% url 'projects_list' %}" class="link-pink" style="font-size: 14px; font-weight: 700;">
 مشاهده همه پروژه‌ها
                             </a>
                         </div>
@@ -949,7 +949,7 @@
                                         <div class="employer-badge">
                                             <span>کارفرما: <strong>{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong></span>
                                         </div>
-                                        <div style="font-size: 12px; color: #be185d; font-weight: 700;">
+                                        <div style="font-size: 13px; color: #be185d; font-weight: 700;">
                                             مهلت: {{ proj.deadline_days_fa }} روز
                                         </div>
                                         <a href="{% url 'project_detail' proj.id %}" class="btn-bid" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
@@ -1088,16 +1088,16 @@ function startProfileAudit() {
     if (skillsCount < 3) advice.push('افزودن حداقل ۳ مهارت تخصصی (+۱۵٪)');
 
     let adviceHtml = advice.length > 0
-        ? '<div style="margin-top: 8px; font-size: 12px; color: #be185d;"><strong>پیشنهادهای بهبود:</strong> ' + advice.join(' • ') + '</div>'
-        : '<div style="margin-top: 8px; font-size: 12px; color: #be185d;"><strong>وضعیت عالی:</strong> پروفایل شما از نظر معیارهای پایه کامل است!</div>';
+        ? '<div style="margin-top: 8px; font-size: 13px; color: #be185d;"><strong>پیشنهادهای بهبود:</strong> ' + advice.join(' • ') + '</div>'
+        : '<div style="margin-top: 8px; font-size: 13px; color: #be185d;"><strong>وضعیت عالی:</strong> پروفایل شما از نظر معیارهای پایه کامل است!</div>';
 
     historyBox.innerHTML = `
         <div style="width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <span style="font-weight: 700; color: #be185d;">بررسی هوشمند کلینیک پروفایل (امروز)</span>
-                <span style="background: linear-gradient(135deg, #f472b6, #ec4899); color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700;">امتیاز: ${String(percent).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}٪</span>
+                <span style="background: linear-gradient(135deg, #f472b6, #ec4899); color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 700;">امتیاز: ${String(percent).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}٪</span>
             </div>
-            <div style="font-size: 12.5px; color: #374151; line-height: 1.8;">
+            <div style="font-size: 13.5px; color: #374151; line-height: 1.8;">
                 تعداد مهارت‌ها: <strong>${String(skillsCount).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}</strong> | بیوگرافی: <strong>${hasBio ? 'ثبت شده' : 'ناقص'}</strong> | آواتار: <strong>${hasAvatar ? 'تایید شده' : 'ثبت نشده'}</strong>
             </div>
             ${adviceHtml}

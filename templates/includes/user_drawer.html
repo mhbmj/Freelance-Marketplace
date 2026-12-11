@@ -4,7 +4,7 @@
 <div class="user-drawer" id="user-drawer">
     <!-- هدر سایدبار با دکمه بستن -->
     <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; margin-bottom: 6px;">
-        <span style="font-size: 14.5px; font-weight: 800; color: var(--text-main);">حساب کاربری</span>
+        <span style="font-size: 15.5px; font-weight: 800; color: var(--text-main);">حساب کاربری</span>
         <button type="button" class="user-drawer-close-btn" onclick="toggleUserDrawer(false)" title="بستن منو" aria-label="بستن">
             ✕
         </button>
@@ -58,8 +58,8 @@
     </div>
 
     <!-- دکمه «+ ثبت سریع پروژه» مخصوص حالت کارفرما (مطابق تصویر ۵۰ پونیشا) -->
-    <a href="{% url 'project_create' %}" id="drawer-employer-project-btn" style="display: {% if user.role == 'EMPLOYER' %}flex{% else %}none{% endif %}; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--text-main); text-decoration: none; box-sizing: border-box; box-shadow: var(--shadow-minimal); margin-bottom: 2px; transition: all 0.2s ease;">
-        <span style="font-size: 18px; color: var(--accent-teal);">+</span>
+    <a href="{% url 'project_create' %}" id="drawer-employer-project-btn" style="display: {% if user.role == 'EMPLOYER' %}flex{% else %}none{% endif %}; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 10px; font-size: 14.5px; font-weight: 700; color: var(--text-main); text-decoration: none; box-sizing: border-box; box-shadow: var(--shadow-minimal); margin-bottom: 2px; transition: all 0.2s ease;">
+        <span style="font-size: 19px; color: var(--accent-teal);">+</span>
         <span>ثبت سریع پروژه</span>
     </a>
 
@@ -217,18 +217,18 @@
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
         </div>
-        <h3 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0;" id="role-confirm-title">
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0;" id="role-confirm-title">
             تغییر نقش کاربری
         </h3>
-        <p style="font-size: 13.5px; color: #4b5563; line-height: 1.8; margin: 0 0 22px 0;" id="role-confirm-desc">
+        <p style="font-size: 14.5px; color: #4b5563; line-height: 1.8; margin: 0 0 22px 0;" id="role-confirm-desc">
             آیا می‌خواهید به حالت کارفرما تغییر نقش دهید؟
         </p>
 
         <div style="display: flex; justify-content: center; gap: 10px;">
-            <button type="button" class="btn-cancel-modal" onclick="closeRoleConfirmModal()" style="padding: 10px 22px; font-size: 13.5px; border-radius: 10px;">
+            <button type="button" class="btn-cancel-modal" onclick="closeRoleConfirmModal()" style="padding: 10px 22px; font-size: 14.5px; border-radius: 10px;">
                 انصراف
             </button>
-            <button type="button" class="btn-submit-proposal" id="btn-role-confirm-accept" onclick="confirmRoleSwitch()" style="padding: 10px 26px; font-size: 13.5px; border-radius: 10px;">
+            <button type="button" class="btn-submit-proposal" id="btn-role-confirm-accept" onclick="confirmRoleSwitch()" style="padding: 10px 26px; font-size: 14.5px; border-radius: 10px;">
                 تایید و تغییر نقش
             </button>
         </div>
@@ -239,11 +239,11 @@
 <div id="role-switch-toast" style="display: none; position: fixed; top: 24px; left: 24px; z-index: 3200; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 16px; box-shadow: 0 16px 45px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; width: 340px; max-width: 90vw; overflow: hidden; animation: slideToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); direction: rtl;">
     <div style="padding: 16px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
         <!-- دکمه ضربدر بستن در سمت چپ -->
-        <button type="button" onclick="dismissRoleToast()" style="background: none; border: none; font-size: 15px; color: #94a3b8; cursor: pointer; padding: 2px; line-height: 1;">✕</button>
+        <button type="button" onclick="dismissRoleToast()" style="background: none; border: none; font-size: 16px; color: #94a3b8; cursor: pointer; padding: 2px; line-height: 1;">✕</button>
 
         <!-- متن اعلان و آیکون تیک دایره‌ای -->
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span id="role-toast-text" style="font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.6;">
+            <span id="role-toast-text" style="font-size: 14.5px; font-weight: 700; color: #334155; line-height: 1.6;">
                 پروفایل شما به عنوان کارفرما نمایش داده خواهد شد.
             </span>
             <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f472b6, #ec4899); color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(244, 114, 182, 0.3);">

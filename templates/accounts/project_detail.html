@@ -68,8 +68,8 @@
                         </svg>
                     </a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ورود</a>
-                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ثبت‌نام</a>
+                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">ورود</a>
+                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">ثبت‌نام</a>
                 {% endif %}
             </div>
         </div>
@@ -136,7 +136,7 @@
             <div class="glass-project-action">
                 {% if project.employer_id != user.id %}
                     <div class="employer-info-box">
-                        <span style="font-size: 13.5px; color: #4b5563;">
+                        <span style="font-size: 14.5px; color: #4b5563;">
                             <strong>{% include 'includes/public_user_link.html' with member=project.employer only %}</strong> کارفرمای این پروژه است.
                         </span>
                     </div>
@@ -144,7 +144,7 @@
 
                 <div>
                     {% if user.is_authenticated and project.employer_id == user.id %}
-                        <p style="font-size: 13px; margin: 0;">
+                        <p style="font-size: 14px; margin: 0;">
                             شما کارفرمای این پروژه هستید
                         </p>
                     {% elif user_proposal %}
@@ -186,14 +186,14 @@
 
                         <div>
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-                                <span style="font-size: 14.5px; font-weight: 700; color: var(--text-main);">
+                                <span style="font-size: 15.5px; font-weight: 700; color: var(--text-main);">
                                     {% include 'includes/public_user_link.html' with member=prop.freelancer hide_avatar=True only %}
                                 </span>
                                 <span style="color: #3b82f6; display: inline-flex; align-items: center;" title="حساب تایید شده">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 </span>
                             </div>
-                            <div style="font-size: 12px; color: #854d0e; display: flex; align-items: center; gap: 4px;">
+                            <div style="font-size: 13px; color: #854d0e; display: flex; align-items: center; gap: 4px;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                                 <span>{{ "4.98"|to_fa }}</span>
                                 <span style="color: var(--text-muted);">(۱۱ امتیاز)</span>
@@ -201,7 +201,7 @@
                         </div>
                     </div>
 
-                    <div style="text-align: left; font-size: 12.5px; color: var(--text-muted); line-height: 1.8;">
+                    <div style="text-align: left; font-size: 13.5px; color: var(--text-muted); line-height: 1.8;">
                         <div>
                             <span>مبلغ پیشنهادی: </span>
                             <strong style="color: var(--text-main);">{{ prop.bid_amount|price_format }} تومان</strong>
@@ -236,7 +236,7 @@
                                     <form method="post" action="{% url 'proposal_review' prop.id %}" style="margin: 0;">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="accept">
-                                        <button type="submit" onclick="return confirm('آیا مایلید این پیشنهاد را بپذیرید؟ وضعیت پروژه به «در حال انجام» تغییر خواهد یافت.');" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
+                                        <button type="submit" onclick="return confirm('آیا مایلید این پیشنهاد را بپذیرید؟ وضعیت پروژه به «در حال انجام» تغییر خواهد یافت.');" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 13px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                                             <span>پذیرش پیشنهاد</span>
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                         </button>
@@ -244,7 +244,7 @@
                                     <form method="post" action="{% url 'proposal_review' prop.id %}" style="margin: 0;">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="reject">
-                                        <button type="submit" onclick="return confirm('آیا از رد این پیشنهاد اطمینان دارید؟');" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 12px; border-radius: 8px; color: #dc2626; border-color: #fecaca; display: inline-flex; align-items: center; gap: 4px;">
+                                        <button type="submit" onclick="return confirm('آیا از رد این پیشنهاد اطمینان دارید؟');" class="btn-cancel-modal" style="padding: 6px 14px; font-size: 13px; border-radius: 8px; color: #dc2626; border-color: #fecaca; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>رد</span>
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                         </button>
@@ -259,10 +259,10 @@
                     <div style="margin-bottom: 12px; display: flex; justify-content: center; color: var(--pastel-pink-dark);">
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                     </div>
-                    <div style="font-size: 14.5px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
+                    <div style="font-size: 15.5px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
                         هنوز پیشنهادی برای این پروژه ثبت نشده است
                     </div>
-                    <p style="font-size: 13px; margin: 0 auto; max-width: 480px;">
+                    <p style="font-size: 14px; margin: 0 auto; max-width: 480px;">
                         شما می‌توانید اولین فریلنسری باشید که برای انجام این پروژه به کارفرما پیشنهاد همکاری ارسال می‌کند!
                     </p>
                 </div>

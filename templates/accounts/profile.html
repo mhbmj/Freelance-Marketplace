@@ -138,7 +138,7 @@
                             </svg>
                         </a>
                     </div>
-                    <span style="font-size: 11.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px;">
+                    <span style="font-size: 12.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
@@ -169,7 +169,7 @@
                     </button>
                 </div>
                 {% if profile.bio %}
-                    <p style="font-size: 13.5px; color: var(--text-main); line-height: 1.9; text-align: justify; margin: 0;">
+                    <p style="font-size: 14.5px; color: var(--text-main); line-height: 1.9; text-align: justify; margin: 0;">
                         {{ profile.bio }}
                     </p>
                 {% else %}
@@ -183,7 +183,7 @@
             <div class="profile-section-card">
                 <div class="profile-section-header">
                     <h2 class="profile-section-title">مهارت‌ها</h2>
-                    <a href="{% url 'onboarding_skills' %}?next={% url 'profile' %}" class="btn-add-section" style="font-size: 12.5px; text-decoration: none;">
+                    <a href="{% url 'onboarding_skills' %}?next={% url 'profile' %}" class="btn-add-section" style="font-size: 13.5px; text-decoration: none;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -223,12 +223,12 @@
                         {% for exp in work_experiences %}
                             <div class="ponisha-card" style="padding: 16px 20px; border: 1.5px solid rgba(251, 207, 232, 0.85); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border-radius: 16px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-                                    <strong style="font-size: 15px; color: var(--text-main);">{{ exp.title }}</strong>
-                                    <span style="font-size: 12px; color: var(--text-muted);">
+                                    <strong style="font-size: 16px; color: var(--text-main);">{{ exp.title }}</strong>
+                                    <span style="font-size: 13px; color: var(--text-muted);">
                                         {{ exp.start_date|default:'' }}{% if exp.start_date and exp.end_date %} تا {% endif %}{{ exp.end_date|default:'' }}
                                     </span>
                                 </div>
-                                <div style="font-size: 13px; color: #be185d; font-weight: 700; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 5px;">
+                                <div style="font-size: 14px; color: #be185d; font-weight: 700; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 5px;">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
                                         <line x1="9" y1="22" x2="9" y2="22.01"></line>
@@ -243,7 +243,7 @@
                                     <span>{{ exp.company }}</span>
                                 </div>
                                 {% if exp.description %}
-                                    <p style="font-size: 12.5px; color: #4b5563; line-height: 1.8; margin: 0;">{{ exp.description }}</p>
+                                    <p style="font-size: 13.5px; color: #4b5563; line-height: 1.8; margin: 0;">{{ exp.description }}</p>
                                 {% endif %}
                             </div>
                         {% endfor %}
@@ -272,12 +272,12 @@
                         {% for edu in educations %}
                             <div class="ponisha-card" style="padding: 16px 20px; border: 1.5px solid rgba(251, 207, 232, 0.85); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border-radius: 16px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-                                    <strong style="font-size: 15px; color: var(--text-main);">{{ edu.degree }}</strong>
-                                    <span style="font-size: 12px; color: var(--text-muted);">
+                                    <strong style="font-size: 16px; color: var(--text-main);">{{ edu.degree }}</strong>
+                                    <span style="font-size: 13px; color: var(--text-muted);">
                                         {{ edu.start_date|default:'' }}{% if edu.start_date and edu.end_date %} تا {% endif %}{{ edu.end_date|default:'' }}
                                     </span>
                                 </div>
-                                <div style="font-size: 13px; color: #be185d; font-weight: 700; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 5px;">
+                                <div style="font-size: 14px; color: #be185d; font-weight: 700; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 5px;">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                                         <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
@@ -285,7 +285,7 @@
                                     <span>{{ edu.institution }}</span>
                                 </div>
                                 {% if edu.description %}
-                                    <p style="font-size: 12.5px; color: #4b5563; line-height: 1.8; margin: 0;">{{ edu.description }}</p>
+                                    <p style="font-size: 13.5px; color: #4b5563; line-height: 1.8; margin: 0;">{{ edu.description }}</p>
                                 {% endif %}
                             </div>
                         {% endfor %}
@@ -316,9 +316,9 @@
                             <div class="ponisha-card" style="padding: 18px 20px; border: 1.5px solid rgba(251, 207, 232, 0.85); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between;">
                                 <div>
                                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 8px;">
-                                        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0;">{{ pf.title }}</h4>
+                                        <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0;">{{ pf.title }}</h4>
                                         {% if pf.duration %}
-                                            <span style="font-size: 11px; background: #fdf2f8; color: #be185d; padding: 2px 8px; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
+                                            <span style="font-size: 12px; background: #fdf2f8; color: #be185d; padding: 2px 8px; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                                 {{ pf.duration|to_fa }}
                                             </span>
@@ -326,26 +326,26 @@
                                     </div>
 
                                     {% if pf.service_type or pf.user_role %}
-                                        <div style="font-size: 12px; color: var(--pastel-pink-hover); font-weight: 600; margin-bottom: 8px;">
+                                        <div style="font-size: 13px; color: var(--pastel-pink-hover); font-weight: 600; margin-bottom: 8px;">
                                             {{ pf.service_type|default:'' }}{% if pf.service_type and pf.user_role %} • {% endif %}{{ pf.user_role|default:'' }}
                                         </div>
                                     {% endif %}
 
                                     {% if pf.description %}
-                                        <p style="font-size: 12.5px; color: #4b5563; line-height: 1.7; margin-bottom: 12px;">
+                                        <p style="font-size: 13.5px; color: #4b5563; line-height: 1.7; margin-bottom: 12px;">
                                             {{ pf.description|truncatewords:24 }}
                                         </p>
                                     {% endif %}
 
                                     {% if pf.skills %}
                                         <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px;">
-                                            <span style="font-size: 11px; color: var(--text-muted);">مهارت‌ها: </span>
-                                            <span class="user-skill-pill" style="font-size: 10.5px; padding: 2px 8px;">{{ pf.skills }}</span>
+                                            <span style="font-size: 12px; color: var(--text-muted);">مهارت‌ها: </span>
+                                            <span class="user-skill-pill" style="font-size: 11.5px; padding: 2px 8px;">{{ pf.skills }}</span>
                                         </div>
                                     {% endif %}
                                 </div>
 
-                                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed var(--border-card); font-size: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed var(--border-card); font-size: 13px;">
                                     {% if pf.min_price or pf.max_price %}
                                         <span style="color: #be185d; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                             {{ pf.min_price|default:''|price_format }}{% if pf.min_price and pf.max_price %} تا {% endif %}{{ pf.max_price|default:''|price_format }} تومان
@@ -356,13 +356,13 @@
 
                                     <div style="display: flex; gap: 8px;">
                                         {% if pf.file %}
-                                            <a href="{{ pf.file.url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                            <a href="{{ pf.file.url }}" target="_blank" class="link-pink" style="font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
                                                 فایل ضمیمه
                                             </a>
                                         {% endif %}
                                         {% if pf.project_url %}
-                                            <a href="{{ pf.project_url }}" target="_blank" class="link-pink" style="font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                            <a href="{{ pf.project_url }}" target="_blank" class="link-pink" style="font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                 مشاهده پروژه
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
                                             </a>
@@ -375,13 +375,13 @@
                 {% else %}
                     <!-- کادر نمونه کار مطابق تصویر پونیشا -->
                     <div class="empty-tab-box" style="padding: 38px 20px;">
-                        <div class="dots-icon-circle" style="font-size: 18px; color: var(--pastel-pink-dark);">
+                        <div class="dots-icon-circle" style="font-size: 19px; color: var(--pastel-pink-dark);">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                         </div>
                         <p class="empty-tab-text" style="margin-bottom: 14px;">
                             نمونه‌کارهای خفن و باکیفیت خودت رو بگذار
                         </p>
-                        <a href="{% url 'portfolio_create' %}" class="btn-add-section" style="font-size: 13.5px; text-decoration: none; display: inline-block;">
+                        <a href="{% url 'portfolio_create' %}" class="btn-add-section" style="font-size: 14.5px; text-decoration: none; display: inline-block;">
                             + افزودن نمونه‌کار
                         </a>
                     </div>
@@ -392,11 +392,11 @@
             <div class="profile-section-card">
                 <div class="profile-section-header">
                     <h2 class="profile-section-title">پروژه‌ها</h2>
-                    <div style="display: flex; gap: 14px; font-size: 13px;">
-                        <button type="button" id="profile-tab-inprogress" onclick="switchProfileProjectsTab('inprogress')" style="background: none; border: none; font-size: 13px; font-family: inherit; font-weight: 700; color: #be185d; border-bottom: 2px solid var(--pastel-pink, #f472b6); padding-bottom: 4px; cursor: pointer;">
+                    <div style="display: flex; gap: 14px; font-size: 14px;">
+                        <button type="button" id="profile-tab-inprogress" onclick="switchProfileProjectsTab('inprogress')" style="background: none; border: none; font-size: 14px; font-family: inherit; font-weight: 700; color: #be185d; border-bottom: 2px solid var(--pastel-pink, #f472b6); padding-bottom: 4px; cursor: pointer;">
                             در حال انجام ({{ in_progress_count|to_fa }})
                         </button>
-                        <button type="button" id="profile-tab-completed" onclick="switchProfileProjectsTab('completed')" style="background: none; border: none; font-size: 13px; font-family: inherit; font-weight: 600; color: var(--text-muted, #64748b); border-bottom: 2px solid transparent; padding-bottom: 4px; cursor: pointer;">
+                        <button type="button" id="profile-tab-completed" onclick="switchProfileProjectsTab('completed')" style="background: none; border: none; font-size: 14px; font-family: inherit; font-weight: 600; color: var(--text-muted, #64748b); border-bottom: 2px solid transparent; padding-bottom: 4px; cursor: pointer;">
                             پایان‌یافته ({{ completed_count|to_fa }})
                         </button>
                     </div>
@@ -410,24 +410,24 @@
                                 <div class="ponisha-card" style="padding: 16px 20px; border: 1.5px solid rgba(251, 207, 232, 0.85); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                            <h4 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin: 0;">
+                                            <h4 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin: 0;">
                                                 <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                     {{ proj.title }}
                                                 </a>
                                             </h4>
-                                            <span style="font-size: 11px; background: rgba(255, 245, 248, 0.85); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                            <span style="font-size: 12px; background: rgba(255, 245, 248, 0.85); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                                                 {{ proj.get_status_display }}
                                             </span>
                                         </div>
-                                        <div style="font-size: 12px; color: var(--text-muted);">
+                                        <div style="font-size: 13px; color: var(--text-muted);">
                                             کارفرما: <strong style="color: var(--text-main);">{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong>
                                             • بودجه: <strong style="color: #be185d;">{{ proj.budget|price_format }} تومان</strong>
                                             • مهلت: <strong style="color: var(--text-main);">{{ proj.deadline_days_fa }} روز</strong>
                                         </div>
                                     </div>
                                     <div>
-                                        <a href="{% url 'project_workspace' proj.id %}" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 12px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <a href="{% url 'project_workspace' proj.id %}" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 13px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>ورود به فضای کاری</span>
 
                                         </a>
@@ -466,22 +466,22 @@
                                 <div class="ponisha-card" style="padding: 16px 20px; border: 1.5px solid rgba(251, 207, 232, 0.85); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                            <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0;">
+                                            <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0;">
                                                 <a href="{% url 'project_detail' proj.id %}" style="text-decoration: none; color: inherit;">
                                                     {{ proj.title }}
                                                 </a>
                                             </h4>
-                                            <span style="font-size: 11px; background: rgba(255, 245, 248, 0.85); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                            <span style="font-size: 12px; background: rgba(255, 245, 248, 0.85); color: #be185d; border: 1px solid rgba(251, 207, 232, 0.9); padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                                 پایان‌یافته
                                             </span>
                                         </div>
-                                        <div style="font-size: 12px; color: var(--text-muted);">
+                                        <div style="font-size: 13px; color: var(--text-muted);">
                                             کارفرما: <strong style="color: var(--text-main);">{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong>
                                         </div>
                                     </div>
                                     <div>
-                                        <a href="{% url 'project_workspace' proj.id %}" class="link-pink" style="font-size: 12.5px; font-weight: 700; text-decoration: none;">
+                                        <a href="{% url 'project_workspace' proj.id %}" class="link-pink" style="font-size: 13.5px; font-weight: 700; text-decoration: none;">
                                             مشاهده فضای کاری
                                         </a>
                                     </div>
@@ -527,13 +527,13 @@
                                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                             </svg>
                         </div>
-                        <span style="font-size: 14px; font-weight: 800; color: var(--text-main);">تو رقابت، زودتر دیده شو!</span>
+                        <span style="font-size: 15px; font-weight: 800; color: var(--text-main);">تو رقابت، زودتر دیده شو!</span>
                     </div>
-                    <span style="font-size: 11px; color: #9ca3af;">
+                    <span style="font-size: 12px; color: #9ca3af;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
                     </span>
                 </div>
-                <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px;">
+                <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px;">
                     راهکارهای تبلیغاتی بهت کمک می‌کنن تا در زمان درست و جای درست جلوی چشم کارفرما باشی.
                 </p>
                 <button type="button" class="btn-upgrade-membership" style="margin: 0;" onclick="alert('قابلیت راهکارهای تبلیغاتی در فاز بعدی فعال خواهد شد!')">
@@ -561,11 +561,11 @@
                     </div>
                 </div>
 
-                <p style="font-size: 12px; color: var(--text-muted); line-height: 1.8; margin-bottom: 14px;">
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.8; margin-bottom: 14px;">
                     عکس پروفایل خود را وارد کنید تا حس حضور و فعال بودن بیشتری در کارفرمایان ایجاد کنید و پروفایلی حرفه‌ای داشته باشید.
                 </p>
 
-                <button type="button" class="btn-pink btn-outline-pink" style="width: 100%; font-size: 12.5px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="openModal('photo-modal')">
+                <button type="button" class="btn-pink btn-outline-pink" style="width: 100%; font-size: 13.5px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="openModal('photo-modal')">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                         <circle cx="12" cy="13" r="4"></circle>
@@ -576,10 +576,10 @@
 
             <!-- کارت احراز هویت -->
             <div class="ponisha-card" style="padding: 22px 20px; text-align: center;">
-                <p style="font-size: 12.5px; font-weight: 700; color: var(--text-main); line-height: 1.7; margin-bottom: 14px;">
+                <p style="font-size: 13.5px; font-weight: 700; color: var(--text-main); line-height: 1.7; margin-bottom: 14px;">
                     برای دریافت نشان سطح کاربری باید احراز هویت خود را تکمیل کنید!
                 </p>
-                <button type="button" class="btn-pink btn-outline-pink" style="width: 100%; font-size: 12.5px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="alert('قابلیت احراز هویت در فاز بعدی فعال خواهد شد!')">
+                <button type="button" class="btn-pink btn-outline-pink" style="width: 100%; font-size: 13.5px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="alert('قابلیت احراز هویت در فاز بعدی فعال خواهد شد!')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="3" width="20" height="18" rx="2"></rect>
                         <line x1="8" y1="21" x2="8" y2="17"></line>
@@ -639,13 +639,13 @@
 <div id="bio-modal" class="user-drawer-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 2500;" onclick="if(event.target===this) closeModal('bio-modal')">
     <div class="modal-card" style="width: 480px; max-width: 92vw; padding: 26px 28px; background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; border-radius: 20px; box-sizing: border-box;" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(251, 207, 232, 0.7);">
-            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">ویرایش درباره من</h3>
+            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">ویرایش درباره من</h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('bio-modal')" title="بستن">✕</button>
         </div>
         <form method="post" action="{% url 'profile' %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_bio">
-            <textarea name="bio" class="form-input" rows="4" placeholder="معرفی کوتاه خود را بنویسید..." style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-size: 13.5px; color: var(--text-main); resize: vertical;">{{ profile.bio|default:'' }}</textarea>
+            <textarea name="bio" class="form-input" rows="4" placeholder="معرفی کوتاه خود را بنویسید..." style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-size: 14.5px; color: var(--text-main); resize: vertical;">{{ profile.bio|default:'' }}</textarea>
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 8px 18px;" onclick="closeModal('bio-modal')">انصراف</button>
                 <button type="submit" class="btn-pink" style="width: auto; padding: 8px 24px;">ذخیره</button>
@@ -657,13 +657,13 @@
 <div id="location-modal" class="user-drawer-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 2500;" onclick="if(event.target===this) closeModal('location-modal')">
     <div class="modal-card" style="width: 420px; max-width: 92vw; padding: 26px 28px; background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; border-radius: 20px; box-sizing: border-box;" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(251, 207, 232, 0.7);">
-            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">ثبت محل سکونت</h3>
+            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">ثبت محل سکونت</h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('location-modal')" title="بستن">✕</button>
         </div>
         <form method="post" action="{% url 'profile' %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="update_location">
-            <input type="text" name="location" value="{{ profile.location|default:'' }}" class="form-input" placeholder="مثال: تهران، ایران" required style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 13.5px; color: var(--text-main);">
+            <input type="text" name="location" value="{{ profile.location|default:'' }}" class="form-input" placeholder="مثال: تهران، ایران" required style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 14.5px; color: var(--text-main);">
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 8px 18px;" onclick="closeModal('location-modal')">انصراف</button>
                 <button type="submit" class="btn-pink" style="width: auto; padding: 8px 24px;">ذخیره</button>
@@ -675,15 +675,15 @@
 <div id="portfolio-modal" class="user-drawer-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 2500;" onclick="if(event.target===this) closeModal('portfolio-modal')">
     <div class="modal-card" style="width: 480px; max-width: 92vw; padding: 26px 28px; background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; border-radius: 20px; box-sizing: border-box;" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(251, 207, 232, 0.7);">
-            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">افزودن نمونه‌کار جدید</h3>
+            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">افزودن نمونه‌کار جدید</h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('portfolio-modal')" title="بستن">✕</button>
         </div>
         <form method="post" action="{% url 'profile' %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_portfolio">
-            <input type="text" name="portfolio_title" class="form-input" placeholder="عنوان نمونه‌کار (الزامی)" style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 13.5px; color: var(--text-main); margin-bottom: 12px;" required>
-            <textarea name="portfolio_desc" class="form-input" rows="3" placeholder="توضیحات نمونه‌کار..." style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 13.5px; color: var(--text-main); margin-bottom: 12px; resize: vertical;"></textarea>
-            <input type="url" name="portfolio_url" class="form-input" placeholder="لینک آنلاین یا گیت‌هاب (اختیاری)" dir="ltr" style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 13.5px; color: var(--text-main);">
+            <input type="text" name="portfolio_title" class="form-input" placeholder="عنوان نمونه‌کار (الزامی)" style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 14.5px; color: var(--text-main); margin-bottom: 12px;" required>
+            <textarea name="portfolio_desc" class="form-input" rows="3" placeholder="توضیحات نمونه‌کار..." style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 14.5px; color: var(--text-main); margin-bottom: 12px; resize: vertical;"></textarea>
+            <input type="url" name="portfolio_url" class="form-input" placeholder="لینک آنلاین یا گیت‌هاب (اختیاری)" dir="ltr" style="width: 100%; box-sizing: border-box; height: 46px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 14.5px; color: var(--text-main);">
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
                 <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 8px 18px;" onclick="closeModal('portfolio-modal')">انصراف</button>
                 <button type="submit" class="btn-pink" style="width: auto; padding: 8px 24px;">افزودن</button>
@@ -697,10 +697,10 @@
     <div class="modal-card" style="background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; max-width: 540px; width: 95%; padding: 28px 32px; border-radius: 20px; box-sizing: border-box; position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.8); margin-bottom: 22px;">
-            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">
+            <h3 style="font-size: 18.5px; font-weight: 800; color: var(--text-main); margin: 0;">
                 سوابق کاری
             </h3>
-            <button type="button" class="user-drawer-close-btn" onclick="closeModal('experience-modal')" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8;">✕</button>
+            <button type="button" class="user-drawer-close-btn" onclick="closeModal('experience-modal')" title="بستن" style="background: none; border: none; font-size: 19px; cursor: pointer; color: #94a3b8;">✕</button>
         </div>
 
         <form method="post" action="{% url 'profile' %}">
@@ -708,56 +708,56 @@
             <input type="hidden" name="action" value="add_experience">
 
             <div class="form-group" style="margin-bottom: 18px;">
-                <label class="form-label" for="exp_title" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="exp_title" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     سمت
                 </label>
-                <input type="text" name="title" id="exp_title" class="form-input" placeholder="مثال: توسعه‌دهنده فرانت‌اند یا فریلنسر" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
+                <input type="text" name="title" id="exp_title" class="form-input" placeholder="مثال: توسعه‌دهنده فرانت‌اند یا فریلنسر" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
             </div>
 
             <div class="form-group" style="margin-bottom: 18px;">
-                <label class="form-label" for="exp_company" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="exp_company" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     شرکت
                 </label>
-                <input type="text" name="company" id="exp_company" class="form-input" placeholder="مثال: دیجی‌کالا یا شرکت نرم‌افزاری" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
+                <input type="text" name="company" id="exp_company" class="form-input" placeholder="مثال: دیجی‌کالا یا شرکت نرم‌افزاری" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
             </div>
 
             <!-- ردیف تاریخ‌ها و چک‌باکس تا امروز -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="exp_start_date" style="font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                    <label class="form-label" for="exp_start_date" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                         از تاریخ
                     </label>
-                    <input type="date" name="start_date" id="exp_start_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
+                    <input type="date" name="start_date" id="exp_start_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="exp_end_date" style="font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                    <label class="form-label" for="exp_end_date" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                         تا تاریخ
                     </label>
-                    <input type="date" name="end_date" id="exp_end_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
+                    <input type="date" name="end_date" id="exp_end_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
                 </div>
             </div>
 
             <div style="margin-bottom: 18px;">
-                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; cursor: pointer;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #475569; cursor: pointer;">
                     <input type="checkbox" name="is_current" id="exp_is_current" onchange="document.getElementById('exp_end_date').disabled = this.checked;" style="width: 18px; height: 18px; accent-color: var(--pastel-pink, #f472b6); cursor: pointer;">
                     <span>تا امروز</span>
                 </label>
             </div>
 
             <div class="form-group" style="margin-bottom: 24px;">
-                <label class="form-label" for="exp_description" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="exp_description" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     توضیحات
                 </label>
-                <textarea name="description" id="exp_description" class="form-input" rows="4" placeholder="مسئولیت‌ها، تکنولوژی‌های استفاده‌شده و دستاوردهای کاری شما..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 12px 14px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); resize: vertical;"></textarea>
+                <textarea name="description" id="exp_description" class="form-input" rows="4" placeholder="مسئولیت‌ها، تکنولوژی‌های استفاده‌شده و دستاوردهای کاری شما..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); resize: vertical;"></textarea>
             </div>
 
             <!-- دکمه‌های انصراف و ذخیره -->
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
-                <button type="button" class="btn-cancel-modal" onclick="closeModal('experience-modal')" style="background: transparent; border: 1.5px solid rgba(251, 207, 232, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+                <button type="button" class="btn-cancel-modal" onclick="closeModal('experience-modal')" style="background: transparent; border: 1.5px solid rgba(251, 207, 232, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 14.5px; font-weight: 700; cursor: pointer;">
                     لغو
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 10px; padding: 10px 32px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
+                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 10px; padding: 10px 32px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
                     ذخیره
                 </button>
             </div>
@@ -770,10 +770,10 @@
     <div class="modal-card" style="background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 24px 60px rgba(244, 114, 182, 0.18), inset 0 1px 2px #fff; max-width: 540px; width: 95%; padding: 28px 32px; border-radius: 20px; box-sizing: border-box; position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.8); margin-bottom: 22px;">
-            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">
+            <h3 style="font-size: 18.5px; font-weight: 800; color: var(--text-main); margin: 0;">
                 سوابق تحصیلی
             </h3>
-            <button type="button" class="user-drawer-close-btn" onclick="closeModal('education-modal')" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8;">✕</button>
+            <button type="button" class="user-drawer-close-btn" onclick="closeModal('education-modal')" title="بستن" style="background: none; border: none; font-size: 19px; cursor: pointer; color: #94a3b8;">✕</button>
         </div>
 
         <form method="post" action="{% url 'profile' %}">
@@ -781,56 +781,56 @@
             <input type="hidden" name="action" value="add_education">
 
             <div class="form-group" style="margin-bottom: 18px;">
-                <label class="form-label" for="edu_degree" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="edu_degree" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     مدرک
                 </label>
-                <input type="text" name="degree" id="edu_degree" class="form-input" placeholder="مثال: کارشناسی مهندسی کامپیوتر یا دیپلم گرافیک" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
+                <input type="text" name="degree" id="edu_degree" class="form-input" placeholder="مثال: کارشناسی مهندسی کامپیوتر یا دیپلم گرافیک" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
             </div>
 
             <div class="form-group" style="margin-bottom: 18px;">
-                <label class="form-label" for="edu_institution" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="edu_institution" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     نام آموزشگاه
                 </label>
-                <input type="text" name="institution" id="edu_institution" class="form-input" placeholder="مثال: دانشگاه تهران یا مجتمع فنی" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
+                <input type="text" name="institution" id="edu_institution" class="form-input" placeholder="مثال: دانشگاه تهران یا مجتمع فنی" required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main);">
             </div>
 
             <!-- ردیف تاریخ‌ها و چک‌باکس تا امروز -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="edu_start_date" style="font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                    <label class="form-label" for="edu_start_date" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                         از تاریخ
                     </label>
-                    <input type="date" name="start_date" id="edu_start_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
+                    <input type="date" name="start_date" id="edu_start_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="edu_end_date" style="font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                    <label class="form-label" for="edu_end_date" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                         تا تاریخ
                     </label>
-                    <input type="date" name="end_date" id="edu_end_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
+                    <input type="date" name="end_date" id="edu_end_date" class="form-input" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); direction: ltr; text-align: right;">
                 </div>
             </div>
 
             <div style="margin-bottom: 18px;">
-                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; cursor: pointer;">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #475569; cursor: pointer;">
                     <input type="checkbox" name="is_current" id="edu_is_current" onchange="document.getElementById('edu_end_date').disabled = this.checked;" style="width: 18px; height: 18px; accent-color: var(--pastel-pink, #f472b6); cursor: pointer;">
                     <span>تا امروز</span>
                 </label>
             </div>
 
             <div class="form-group" style="margin-bottom: 24px;">
-                <label class="form-label" for="edu_description" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="edu_description" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     توضیحات
                 </label>
-                <textarea name="description" id="edu_description" class="form-input" rows="4" placeholder="توضیحات گرایش، معدل، پروژه‌های دانشجویی یا دوره‌های گذرانده‌شده..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 12px 14px; font-size: 13px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); resize: vertical;"></textarea>
+                <textarea name="description" id="edu_description" class="form-input" rows="4" placeholder="توضیحات گرایش، معدل، پروژه‌های دانشجویی یا دوره‌های گذرانده‌شده..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.85); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: var(--text-main); resize: vertical;"></textarea>
             </div>
 
             <!-- دکمه‌های انصراف و ذخیره -->
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
-                <button type="button" class="btn-cancel-modal" onclick="closeModal('education-modal')" style="background: transparent; border: 1.5px solid rgba(251, 207, 232, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+                <button type="button" class="btn-cancel-modal" onclick="closeModal('education-modal')" style="background: transparent; border: 1.5px solid rgba(251, 207, 232, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 14.5px; font-weight: 700; cursor: pointer;">
                     لغو
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 10px; padding: 10px 32px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
+                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 10px; padding: 10px 32px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
                     ذخیره
                 </button>
             </div>
@@ -843,7 +843,7 @@
 
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(251, 207, 232, 0.7);">
-            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--text-main); margin: 0;">تصویر پروفایل</h3>
+            <h3 style="font-size: 17.5px; font-weight: 800; color: var(--text-main); margin: 0;">تصویر پروفایل</h3>
             <button type="button" class="user-drawer-close-btn" onclick="closeModal('photo-modal')" title="بستن">✕</button>
         </div>
 
@@ -852,7 +852,7 @@
             <input type="hidden" name="action" value="upload_avatar">
 
             <!-- کادر اعلان راهنما -->
-            <div style="background: rgba(255, 245, 248, 0.9); border: 1px solid rgba(251, 207, 232, 0.95); border-radius: 12px; padding: 14px 16px; color: #be185d; font-size: 12.5px; line-height: 1.8; margin-bottom: 20px; text-align: justify; box-shadow: 0 2px 8px rgba(244, 114, 182, 0.08);">
+            <div style="background: rgba(255, 245, 248, 0.9); border: 1px solid rgba(251, 207, 232, 0.95); border-radius: 12px; padding: 14px 16px; color: #be185d; font-size: 13.5px; line-height: 1.8; margin-bottom: 20px; text-align: justify; box-shadow: 0 2px 8px rgba(244, 114, 182, 0.08);">
                 انتخاب یک تصویر پروفایل مناسب به اعتماد‌سازی کارفرمایان و همچنین بهتر دیده شدن شما کمک می‌کند. لطفاً راهنمای مربوط به انتخاب تصویر پروفایل مناسب را مطالعه کنید.
             </div>
 
@@ -865,9 +865,9 @@
                         {{ user.initials|default:user_initials|default:"MA" }}
                     {% endif %}
                 </div>
-                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--text-main);" dir="ltr">
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: var(--text-main);" dir="ltr">
                     <span>@{{ user.username|default:"mahtabmrj" }}</span>
-                    <span style="color: #059669; font-size: 13px; display: inline-flex; align-items: center;">
+                    <span style="color: #059669; font-size: 14px; display: inline-flex; align-items: center;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </span>
                 </div>
@@ -885,27 +885,27 @@
                     </svg>
                 </div>
 
-                <button type="button" class="btn-pink btn-outline-pink" style="display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 8px 18px; font-size: 13px; margin-bottom: 10px;" onclick="event.stopPropagation(); document.getElementById('avatar_file_input').click()">
+                <button type="button" class="btn-pink btn-outline-pink" style="display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 8px 18px; font-size: 14px; margin-bottom: 10px;" onclick="event.stopPropagation(); document.getElementById('avatar_file_input').click()">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
                     </svg>
                     <span>انتخاب فایل تصویر</span>
                 </button>
 
-                <p style="font-size: 13px; color: #4b5563; margin-bottom: 5px; font-weight: 500;" id="file-chosen-label">
+                <p style="font-size: 14px; color: #4b5563; margin-bottom: 5px; font-weight: 500;" id="file-chosen-label">
                     عکس را اینجا بکشید و رها کنید (Drag & Drop) یا انتخاب نمایید
                 </p>
-                <span style="font-size: 11px; color: #9ca3af;" id="file-chosen-hint">
+                <span style="font-size: 12px; color: #9ca3af;" id="file-chosen-hint">
                     حداکثر حجم ۵MB، فرمت‌های jpeg, jpg, png, webp
                 </span>
             </div>
 
             <!-- دکمه‌های انصراف و تایید -->
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 9px 20px; font-size: 13px;" onclick="closeModal('photo-modal')">
+                <button type="button" class="btn-pink btn-outline-pink" style="width: auto; padding: 9px 20px; font-size: 14px;" onclick="closeModal('photo-modal')">
                     انصراف
                 </button>
-                <button type="submit" class="btn-pink" style="width: auto; padding: 9px 24px; font-size: 13px;">
+                <button type="submit" class="btn-pink" style="width: auto; padding: 9px 24px; font-size: 14px;">
                     ذخیره تصویر پروفایل
                 </button>
             </div>

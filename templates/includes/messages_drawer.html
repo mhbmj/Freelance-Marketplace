@@ -76,7 +76,7 @@
     background: transparent !important;
     border: none !important;
     border-bottom: 3px solid transparent !important;
-    font-size: 14px !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
     color: var(--text-muted, #64748b) !important;
     cursor: pointer !important;
@@ -108,7 +108,7 @@
     transform: translateY(-50%) !important;
     background: transparent !important;
     border: none !important;
-    font-size: 16px !important;
+    font-size: 17px !important;
     color: #94a3b8 !important;
     cursor: pointer !important;
     padding: 6px 10px !important;
@@ -153,7 +153,7 @@
     border: 1.5px solid rgba(251, 207, 232, 0.75) !important;
     border-radius: 10px !important;
     padding: 9px 14px !important;
-    font-size: 13px !important;
+    font-size: 14px !important;
     font-family: inherit !important;
     color: var(--text-main, #1e293b) !important;
     box-sizing: border-box !important;
@@ -176,7 +176,7 @@
     padding: 40px 24px !important;
     text-align: center !important;
     color: #64748b !important;
-    font-size: 14px !important;
+    font-size: 15px !important;
     line-height: 1.8 !important;
 }
 
@@ -201,7 +201,7 @@
     border: 1px solid var(--pastel-pink) !important;
     border-radius: 10px !important;
     padding: 12px 18px !important;
-    font-size: 14px !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
@@ -249,7 +249,7 @@
             <button type="button" class="messages-drawer-tab active" id="md-tab-messages" onclick="switchMessagesDrawerTab('messages')">
                 <span>پیام‌ها</span>
                 {% if unread_notifications_count > 0 %}
-                    <span id="md-tab-messages-badge" data-unread-received="{{ unread_received_messages_count|default:0 }}" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 10px; font-weight: 800; margin-right: 6px;">
+                    <span id="md-tab-messages-badge" data-unread-received="{{ unread_received_messages_count|default:0 }}" style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; margin-right: 6px;">
                         {{ unread_notifications_count|to_fa }}
                     </span>
                 {% endif %}
@@ -274,7 +274,7 @@
             <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1;" id="proposals-messages-list">
 
                 {% if user_received_messages %}
-                    <div style="font-size: 12px; font-weight: 700; color: #be185d; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #be185d; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                         <span>پیام‌های جدید شما:</span>
                     </div>
@@ -283,7 +283,7 @@
                            class="proposal-message-card"
                            id="user-msg-card-{{ msg.id }}"
                            style="background: {% if not msg.is_read %}rgba(253, 242, 248, 0.85){% else %}rgba(255, 255, 255, 0.65){% endif %}; border: 1.5px solid {% if not msg.is_read %}rgba(244, 114, 182, 0.45){% else %}rgba(255, 255, 255, 0.85){% endif %}; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: {% if msg.message_type == 'PROPOSAL_ACCEPTED' %}#059669{% else %}#db2777{% endif %}; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: {% if msg.message_type == 'PROPOSAL_ACCEPTED' %}#059669{% else %}#db2777{% endif %}; color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
                                 {% if msg.sender.avatar_url %}
                                     <img src="{{ msg.sender.avatar_url }}" alt="فرستنده" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -293,23 +293,23 @@
 
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                    <strong style="font-size: 13.5px; color: var(--text-main);">
+                                    <strong style="font-size: 14.5px; color: var(--text-main);">
                                         {% include 'includes/public_user_link.html' with member=msg.sender hide_avatar=True only %}
                                     </strong>
-                                    <span style="font-size: 11px; color: var(--text-muted);">
+                                    <span style="font-size: 12px; color: var(--text-muted);">
                                         {{ msg.created_at|timesince|to_fa }} پیش
                                     </span>
 
                             </div>
                                 {% if msg.subject %}
-                                    <div style="font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 2px;">
+                                    <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 2px;">
                                         {{ msg.subject }}
                                     </div>
                                 {% endif %}
-                                <div style="font-size: 12px; color: #475569; margin-bottom: 4px; line-height: 1.6;">
+                                <div style="font-size: 13px; color: #475569; margin-bottom: 4px; line-height: 1.6;">
                                     {{ msg.content|truncatechars:50 }}
                                 </div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
                                     {% if msg.project %}
                                         <span style="color: #0891b2; font-weight: 600;">
                                             پروژه: {{ msg.project.title|truncatechars:20 }}
@@ -318,7 +318,7 @@
                                         <span></span>
                                     {% endif %}
                                     {% if not msg.is_read %}
-                                        <span style="background: #e11d48; color: #fff; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
+                                        <span style="background: #e11d48; color: #fff; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
                                             جدید
                                         </span>
                                     {% endif %}
@@ -333,7 +333,7 @@
                 {% endif %}
 
                 {% if freelancer_accepted_proposals %}
-                    <div style="font-size: 12px; font-weight: 700; color: #059669; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #059669; padding: 0 4px; display: flex; align-items: center; gap: 6px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                         <span>پیشنهادهای پذیرفته‌شده شما:</span>
                     </div>
@@ -343,7 +343,7 @@
                            id="prop-msg-card-acc-{{ prop.id }}"
                            data-prop-id="acc-{{ prop.id }}"
                            style="background: rgba(240, 253, 244, 0.8); border: 1.5px solid rgba(187, 247, 208, 0.9); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #059669; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #059669; color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);">
                                 {% if prop.project.employer.avatar_url %}
                                     <img src="{{ prop.project.employer.avatar_url }}" alt="کارفرما" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -353,22 +353,22 @@
 
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                    <strong style="font-size: 13.5px; color: var(--text-main);">
+                                    <strong style="font-size: 14.5px; color: var(--text-main);">
                                         کارفرما {% include 'includes/public_user_link.html' with member=prop.project.employer hide_avatar=True only %}
                                     </strong>
-                                    <span style="font-size: 11px; color: var(--text-muted);">
+                                    <span style="font-size: 12px; color: var(--text-muted);">
                                         {{ prop.project.updated_at|timesince|to_fa }} پیش
                                     </span>
 
                             </div>
-                                <div style="font-size: 12px; color: #166534; margin-bottom: 4px; line-height: 1.6;">
+                                <div style="font-size: 13px; color: #166534; margin-bottom: 4px; line-height: 1.6;">
                                     پیشنهاد شما برای پروژه <strong>«{{ prop.project.title|truncatechars:24 }}»</strong> پذیرفته شد! پروژه در حال انجام است.
                                 </div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
                                     <span style="color: #047857; font-weight: 700;">
                                         مبلغ: {{ prop.bid_amount|price_format }} تومان
                                     </span>
-                                    <span class="badge-new-tag" id="prop-new-badge-acc-{{ prop.id }}" style="background: #059669; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800;">
+                                    <span class="badge-new-tag" id="prop-new-badge-acc-{{ prop.id }}" style="background: #059669; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 800;">
                                         پذیرفته شد
                                     </span>
                                 </div>
@@ -380,7 +380,7 @@
                 {% endif %}
 
                 {% if employer_received_proposals %}
-                    <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 0 4px; margin-top: 4px;">
+                    <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); padding: 0 4px; margin-top: 4px;">
                         پیشنهادهای جدید دریافتی شما:
                     </div>
                     {% for prop in employer_received_proposals %}
@@ -389,7 +389,7 @@
                            id="prop-msg-card-{{ prop.id }}"
                            data-prop-id="{{ prop.id }}"
                            style="background: rgba(253, 242, 248, 0.85); border: 1.5px solid rgba(244, 114, 182, 0.45); display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: inherit; transition: all 0.25s ease;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #be185d; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.2);">
+                            <div style="width: 42px; height: 42px; border-radius: 50%; background: #be185d; color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(190, 24, 93, 0.2);">
                                 {% if prop.freelancer.avatar_url %}
                                     <img src="{{ prop.freelancer.avatar_url }}" alt="آواتار" style="width: 100%; height: 100%; object-fit: cover;">
                                 {% else %}
@@ -399,22 +399,22 @@
 
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                    <strong style="font-size: 13.5px; color: var(--text-main);">
+                                    <strong style="font-size: 14.5px; color: var(--text-main);">
                                         {% include 'includes/public_user_link.html' with member=prop.freelancer hide_avatar=True only %}
                                     </strong>
-                                    <span style="font-size: 11px; color: var(--text-muted);">
+                                    <span style="font-size: 12px; color: var(--text-muted);">
                                         {{ prop.created_at|timesince|to_fa }} پیش
                                     </span>
 
                             </div>
-                                <div style="font-size: 12px; color: #475569; margin-bottom: 4px; line-height: 1.6;">
+                                <div style="font-size: 13px; color: #475569; margin-bottom: 4px; line-height: 1.6;">
                                     پیشنهاد جدید برای پروژه <strong>«{{ prop.project.title|truncatechars:26 }}»</strong>
                                 </div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
                                     <span style="color: var(--pastel-pink-hover); font-weight: 700;">
                                         مبلغ: {{ prop.bid_amount|price_format }} تومان
                                     </span>
-                                    <span class="badge-new-tag" id="prop-new-badge-{{ prop.id }}" style="background: #e11d48; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
+                                    <span class="badge-new-tag" id="prop-new-badge-{{ prop.id }}" style="background: #e11d48; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);">
                                         جدید
                                     </span>
                                 </div>
@@ -457,32 +457,32 @@
 <div class="modal-backdrop" id="ticket-modal" style="display: none; align-items: center; justify-content: center;" onclick="if(event.target===this) closeNewTicketModal()">
     <div class="modal-card" style="background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(30px) saturate(180%) !important; -webkit-backdrop-filter: blur(30px) saturate(180%) !important; border: 1.5px solid rgba(255, 255, 255, 0.9) !important; max-width: 560px; width: 95%; padding: 28px 32px; border-radius: 20px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(244, 114, 182, 0.2), inset 0 1px 2px #fff !important; position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.5); margin-bottom: 22px;">
-            <h3 style="font-size: 18px; font-weight: 800; color: #1e293b; margin: 0;">
+            <h3 style="font-size: 19px; font-weight: 800; color: #1e293b; margin: 0;">
                 ارتباط با پشتیبانی
             </h3>
-            <button type="button" class="user-drawer-close-btn" onclick="closeNewTicketModal()" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8; transition: color 0.2s;">✕</button>
+            <button type="button" class="user-drawer-close-btn" onclick="closeNewTicketModal()" title="بستن" style="background: none; border: none; font-size: 19px; cursor: pointer; color: #94a3b8; transition: color 0.2s;">✕</button>
         </div>
 
         <form onsubmit="submitNewTicket(event)">
             <div class="form-group" style="margin-bottom: 20px;">
-                <label class="form-label" for="ticket_subject" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="ticket_subject" style="font-size: 14.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     موضوع
                 </label>
-                <input type="text" id="ticket_subject" class="form-input" placeholder="موضوع تیکت خود را وارد کنید..." required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: rgba(255, 255, 255, 0.7); color: #1e293b;">
+                <input type="text" id="ticket_subject" class="form-input" placeholder="موضوع تیکت خود را وارد کنید..." required style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: rgba(255, 255, 255, 0.7); color: #1e293b;">
             </div>
 
             <div class="form-group" style="margin-bottom: 24px;">
-                <label class="form-label" for="ticket_message" style="font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="ticket_message" style="font-size: 14.5px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     توضیحات
                 </label>
-                <textarea id="ticket_message" class="form-input" rows="6" placeholder="شرح کامل پیام، درخواست یا سوال خود را اینجا بنویسید..." required style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: rgba(255, 255, 255, 0.7); color: #1e293b;"></textarea>
+                <textarea id="ticket_message" class="form-input" rows="6" placeholder="شرح کامل پیام، درخواست یا سوال خود را اینجا بنویسید..." required style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid rgba(251, 207, 232, 0.8); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: rgba(255, 255, 255, 0.7); color: #1e293b;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
-                <button type="button" class="btn-cancel-modal" onclick="closeNewTicketModal()" style="background: rgba(255, 255, 255, 0.7); border: 1.5px solid rgba(226, 232, 240, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
+                <button type="button" class="btn-cancel-modal" onclick="closeNewTicketModal()" style="background: rgba(255, 255, 255, 0.7); border: 1.5px solid rgba(226, 232, 240, 0.9); color: #475569; border-radius: 10px; padding: 10px 24px; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
                     انصراف
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, rgba(255, 245, 248, 0.95) 0%, rgba(253, 232, 240, 0.95) 100%); color: #be185d; border: 1.5px solid rgba(251, 207, 232, 0.9); border-radius: 10px; padding: 11px 34px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2); display: inline-flex; align-items: center; gap: 6px;">
+                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, rgba(255, 245, 248, 0.95) 0%, rgba(253, 232, 240, 0.95) 100%); color: #be185d; border: 1.5px solid rgba(251, 207, 232, 0.9); border-radius: 10px; padding: 11px 34px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2); display: inline-flex; align-items: center; gap: 6px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     <span>ثبت تیکت</span>
                 </button>
@@ -568,11 +568,11 @@ function submitNewTicket(e) {
         ticketCard.style.cssText = 'background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(251, 207, 232, 0.7); border-radius: 14px; padding: 14px 16px; text-align: right; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.08);';
         ticketCard.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <strong style="font-size: 13.5px; color: var(--text-main, #1e293b);">${subject}</strong>
-                <span style="font-size: 11px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 10px; font-weight: 700;">در حال بررسی</span>
+                <strong style="font-size: 14.5px; color: var(--text-main, #1e293b);">${subject}</strong>
+                <span style="font-size: 12px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 10px; font-weight: 700;">در حال بررسی</span>
             </div>
-            <div style="font-size: 11.5px; color: var(--text-muted, #64748b); margin-bottom: 6px;">زمان ارسال: هم‌اکنون</div>
-            <p style="font-size: 12px; color: #4b5563; line-height: 1.7; margin: 0;">${msg}</p>
+            <div style="font-size: 12.5px; color: var(--text-muted, #64748b); margin-bottom: 6px;">زمان ارسال: هم‌اکنون</div>
+            <p style="font-size: 13px; color: #4b5563; line-height: 1.7; margin: 0;">${msg}</p>
         `;
         container.prepend(ticketCard);
     }

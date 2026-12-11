@@ -29,7 +29,7 @@
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                         </svg>
                         <span>کارفرما هستم</span>
-                        <span style="font-size: 11px; color: #9ca3af;">+</span>
+                        <span style="font-size: 12px; color: #9ca3af;">+</span>
                     </a>
 
                     <div class="mega-menu-panel">
@@ -74,7 +74,7 @@
                             <line x1="12" y1="17" x2="12" y2="21"></line>
                         </svg>
                         <span>فریلنسر هستم</span>
-                        <span style="font-size: 11px; color: #9ca3af;">+</span>
+                        <span style="font-size: 12px; color: #9ca3af;">+</span>
                     </a>
 
                     <div class="mega-menu-panel">
@@ -173,10 +173,10 @@
                         </svg>
                     </a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">
+                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">
                         ورود
                     </a>
-                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">
+                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">
                         ثبت‌نام
                     </a>
                 {% endif %}
@@ -191,7 +191,7 @@
         <h1 style="font-size: 24px; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">
             پروژه‌های باز و آماده همکاری
         </h1>
-        <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.7;">
+        <p style="font-size: 14.5px; color: var(--text-muted); line-height: 1.7;">
             از بین پروژه‌های فعال سامانه جستجو کنید، نیازمندی‌ها و بودجه‌ها را مقایسه نمایید و پیشنهاد خود را ارسال کنید.
         </p>
     </div>
@@ -208,7 +208,7 @@
                     <datalist id="project-skill-options">
                         {% for skill in search_skills %}<option value="{{ skill.name }}">{% endfor %}
                     </datalist>
-                    <button type="button" id="clear-search-btn" onclick="clearLiveSearch()" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer; display: {% if query %}block{% else %}none{% endif %};">
+                    <button type="button" id="clear-search-btn" onclick="clearLiveSearch()" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-muted); background: none; border: none; cursor: pointer; display: {% if query %}block{% else %}none{% endif %};">
                         پاک‌سازی ×
                     </button>
                 </div>
@@ -221,14 +221,14 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn-pink" style="width: auto; padding: 11px 24px; font-size: 13.5px;">
+                <button type="submit" class="btn-pink" style="width: auto; padding: 11px 24px; font-size: 14.5px;">
                     جستجو
                 </button>
             </div>
 
             <!-- ردیف دوم: تگ‌های افقی انتخاب دسته‌بندی -->
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pt: 8px; border-top: 1px dashed var(--border-card);">
-                <span style="font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-left: 6px;">حوزه فعالیت:</span>
+                <span style="font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-left: 6px;">حوزه فعالیت:</span>
 
                 <a href="?q={{ query|urlencode:'' }}{% if selected_pricing_type %}&pricing_type={{ selected_pricing_type }}{% endif %}" class="filter-category-pill {% if not selected_category %}active{% endif %}">
                     همه حوزه‌ها
@@ -245,9 +245,9 @@
     </div>
 
     <!-- آمار نتایج -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--text-muted);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 14px; color: var(--text-muted);">
         <span>تعداد پروژه‌های یافت‌شده: <strong style="color: var(--text-main);" id="visible-projects-count" aria-live="polite">{{ total_count|to_fa }}</strong> پروژه</span>
-        <a id="reset-project-filters" href="{% url 'projects_list' %}" class="link-pink" style="font-size: 12px; font-weight: 700;" {% if not query and not selected_category and not selected_pricing_type %}hidden{% endif %}>حذف فیلترها و مشاهده همه</a>
+        <a id="reset-project-filters" href="{% url 'projects_list' %}" class="link-pink" style="font-size: 13px; font-weight: 700;" {% if not query and not selected_category and not selected_pricing_type %}hidden{% endif %}>حذف فیلترها و مشاهده همه</a>
     </div>
 
     <!-- لیست کارت‌های پروژه‌ها -->
@@ -287,9 +287,9 @@
                     <!-- تگ‌های مهارت‌های لازم برای پروژه -->
                     {% if proj.projectskill_set.all %}
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
-                            <span style="font-size: 11.5px; color: var(--text-muted);">مهارت‌های لازم:</span>
+                            <span style="font-size: 12.5px; color: var(--text-muted);">مهارت‌های لازم:</span>
                             {% for ps in proj.projectskill_set.all %}
-                                <span class="user-skill-pill" style="font-size: 11px; padding: 3px 10px;">
+                                <span class="user-skill-pill" style="font-size: 12px; padding: 3px 10px;">
                                     {{ ps.skill.name }}
                                 </span>
                             {% endfor %}
@@ -305,14 +305,14 @@
                                 </svg>
                                 <span>کارفرما: <strong>{% include 'includes/public_user_link.html' with member=proj.employer only %}</strong></span>
                             </div>
-                            <span style="font-size: 11.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="font-size: 12.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <polyline points="12 6 12 12 16 14"></polyline>
                                 </svg>
                                 ثبت شده در: {{ proj.created_at|timesince|to_fa }} پیش
                             </span>
-                            <span style="font-size: 11.5px; color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.95); border: 1px solid rgba(251, 207, 232, 0.85); padding: 3px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="font-size: 12.5px; color: #be185d; font-weight: 700; background: rgba(253, 242, 248, 0.95); border: 1px solid rgba(251, 207, 232, 0.85); padding: 3px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <polyline points="12 6 12 12 14 14"></polyline>
@@ -336,7 +336,7 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                 </div>
-                <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                <h4 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
                     هیچ پروژه‌ای مطابق با فیلترهای انتخابی یافت نشد!
                 </h4>
                 <p class="empty-tab-text" style="margin-bottom: 18px;">

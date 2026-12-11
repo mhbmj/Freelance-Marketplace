@@ -71,8 +71,8 @@
                         </svg>
                     </a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ورود</a>
-                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 13px; width: auto; text-decoration: none;">ثبت‌نام</a>
+                    <a href="{% url 'login' %}" class="btn-pink btn-outline-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">ورود</a>
+                    <a href="{% url 'signup' %}" class="btn-pink" style="padding: 8px 18px; font-size: 14px; width: auto; text-decoration: none;">ثبت‌نام</a>
                 {% endif %}
             </div>
         </div>
@@ -95,14 +95,14 @@
         <!-- نوار جستجوی فریلنسرها -->
         <form method="get" action="{% url 'freelancers_list' %}" style="max-width: 580px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap;">
             <div style="flex: 1; position: relative;">
-                <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="جستجو بر اساس نام، نام کاربری، مهارت (مثلاً React, Python)..." style="padding: 12px 18px 12px 42px; font-size: 13.5px; border-radius: 12px; width: 100%;">
+                <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="جستجو بر اساس نام، نام کاربری، مهارت (مثلاً React, Python)..." style="padding: 12px 18px 12px 42px; font-size: 14.5px; border-radius: 12px; width: 100%;">
                 <svg class="freelancer-search-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
             </div>
-            <button type="submit" class="btn-pink" style="width: auto; padding: 12px 24px; font-size: 13.5px; border-radius: 12px;">
+            <button type="submit" class="btn-pink" style="width: auto; padding: 12px 24px; font-size: 14.5px; border-radius: 12px;">
                 جستجو
             </button>
             {% if query %}
-                <a href="{% url 'freelancers_list' %}" class="btn-pink btn-outline-pink" style="width: auto; padding: 12px 18px; font-size: 13px; text-decoration: none; border-radius: 12px; display: inline-flex; align-items: center;">
+                <a href="{% url 'freelancers_list' %}" class="btn-pink btn-outline-pink" style="width: auto; padding: 12px 18px; font-size: 14px; text-decoration: none; border-radius: 12px; display: inline-flex; align-items: center;">
                     حذف فیلتر
                 </a>
             {% endif %}
@@ -110,9 +110,9 @@
     </div>
 
     <!-- نوار تعداد نتایج -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--text-muted);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; color: var(--text-muted);">
         <span>تعداد فریلنسرهای فعال: <strong style="color: var(--text-main);">{{ total_count|to_fa }} متخصص</strong></span>
-        <span style="font-size: 12px;">مرتب‌سازی: جدیدترین فریلنسرها</span>
+        <span style="font-size: 13px;">مرتب‌سازی: جدیدترین فریلنسرها</span>
     </div>
 
     <!-- گرید کارت‌های فریلنسرها -->
@@ -161,7 +161,7 @@
             {% endfor %}
         {% else %}
             <div class="empty-tab-box" style="grid-column: 1 / -1; padding: 60px 20px;">
-                <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                <h4 style="font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
                     فریلنسری با این مشخصات یافت نشد!
                 </h4>
                 <p class="empty-tab-text" style="margin-bottom: 18px;">
@@ -181,26 +181,26 @@
     <div class="modal-card freelancer-invite-modal" style="max-width: 540px; width: 95%; padding: 28px 32px; border-radius: 18px; box-sizing: border-box; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22); position: relative; margin: 30px auto; direction: rtl; text-align: right;" onclick="event.stopPropagation()">
         <!-- هدر مودال -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 20px;">
-            <h3 style="font-size: 17.5px; font-weight: 800; color: #1e293b; margin: 0;">
+            <h3 style="font-size: 18.5px; font-weight: 800; color: #1e293b; margin: 0;">
                 دعوت به همکاری
             </h3>
-            <button type="button" class="user-drawer-close-btn" onclick="closeModal('invite-modal')" title="بستن" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #94a3b8;">✕</button>
+            <button type="button" class="user-drawer-close-btn" onclick="closeModal('invite-modal')" title="بستن" style="background: none; border: none; font-size: 19px; cursor: pointer; color: #94a3b8;">✕</button>
         </div>
 
         <form method="post" action="{% url 'freelancers_list' %}" id="invite-form">
             {% csrf_token %}
             <input type="hidden" name="freelancer_id" id="invite-freelancer-id" value="">
 
-            <div style="background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 16px; font-size: 13.5px; color: #be185d; margin-bottom: 20px; line-height: 1.7;">
+            <div style="background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px 16px; font-size: 14.5px; color: #be185d; margin-bottom: 20px; line-height: 1.7;">
                 شما در حال ارسال دعوت‌نامه همکاری به <strong id="invite-freelancer-name" style="font-weight: 800;">فریلنسر</strong> هستید.
             </div>
 
             {% if employer_projects %}
                 <div class="form-group" style="margin-bottom: 18px;">
-                    <label class="form-label" for="project_select" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                    <label class="form-label" for="project_select" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                         انتخاب پروژه برای دعوت (اختیاری):
                     </label>
-                    <select name="project_id" id="project_select" class="form-input custom-select" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; background: #ffffff; color: #1e293b;">
+                    <select name="project_id" id="project_select" class="form-input custom-select" style="width: 100% !important; box-sizing: border-box !important; height: 46px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; font-size: 14.5px; font-family: inherit; background: #ffffff; color: #1e293b;">
                         <option value="">-- دعوت آزاد (بدون پروژه مشخص) --</option>
                         {% for p in employer_projects %}
                             <option value="{{ p.id }}">{{ p.title }} (بودجه: {{ p.budget|price_format }} تومان)</option>
@@ -210,17 +210,17 @@
             {% endif %}
 
             <div class="form-group" style="margin-bottom: 24px;">
-                <label class="form-label" for="invite_message" style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
+                <label class="form-label" for="invite_message" style="font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 8px; display: block;">
                     متن پیام دعوت‌نامه:
                 </label>
-                <textarea name="message" id="invite_message" class="form-input" rows="4" placeholder="سلام، با بررسی رزومه و مهارت‌های شما، مایلیم از شما برای همکاری در پروژه خود دعوت نماییم..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: #ffffff; color: #1e293b;"></textarea>
+                <textarea name="message" id="invite_message" class="form-input" rows="4" placeholder="سلام، با بررسی رزومه و مهارت‌های شما، مایلیم از شما برای همکاری در پروژه خود دعوت نماییم..." style="width: 100% !important; box-sizing: border-box !important; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 14.5px; font-family: inherit; line-height: 1.8; resize: vertical; background: #ffffff; color: #1e293b;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <button type="button" class="btn-cancel-modal" onclick="closeModal('invite-modal')" style="background: transparent; border: 1.5px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 10px 24px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+                <button type="button" class="btn-cancel-modal" onclick="closeModal('invite-modal')" style="background: transparent; border: 1.5px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 10px 24px; font-size: 14.5px; font-weight: 700; cursor: pointer;">
                     انصراف
                 </button>
-                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 8px; padding: 11px 28px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
+                <button type="submit" class="btn-submit-proposal" style="background: linear-gradient(135deg, var(--pastel-pink, #f472b6) 0%, var(--pastel-pink-hover, #db2777) 100%); color: #ffffff; border: none; border-radius: 8px; padding: 11px 28px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);">
                     ارسال دعوت‌نامه
                 </button>
             </div>
