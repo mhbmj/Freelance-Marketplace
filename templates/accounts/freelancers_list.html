@@ -80,7 +80,7 @@
 
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'success' }}{% endif %}" style="margin-bottom: 20px;">
+            <div {% if message.level_tag == 'success' %}class="freelancer-invite-toast" role="status"{% else %}class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'success' }}{% endif %}" style="margin-bottom: 20px;"{% endif %}>
                 <span>{{ message }}</span>
             </div>
         {% endfor %}
@@ -132,9 +132,11 @@
                             {% if fl.userprofile.location %}<p>{{ fl.userprofile.location }}</p>{% endif %}
                         </div>
                     </div>
+                        {% if fl.pk != user.pk %}
                         <button type="button" class="btn-invite-freelancer" onclick="openInviteModal(this.dataset.id, this.dataset.name)" data-id="{{ fl.id }}" data-name="{{ fl.full_name|default:fl.username }}">
                             دعوت به همکاری
                         </button>
+                        {% endif %}
                     </div>
                     {% if fl.userprofile.bio %}
                         <p class="freelancer-bio">{{ fl.userprofile.bio|truncatewords:20 }}</p>
@@ -225,6 +227,10 @@
 </div>
 
 <script>
+document.querySelectorAll('.freelancer-invite-toast').forEach(toast => {
+    window.setTimeout(() => toast.remove(), 5000);
+});
+
 function openInviteModal(freelancerId, freelancerName) {
     document.getElementById('invite-freelancer-id').value = freelancerId;
     document.getElementById('invite-freelancer-name').textContent = freelancerName;

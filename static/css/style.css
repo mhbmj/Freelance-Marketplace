@@ -4617,6 +4617,55 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     border-color: #efdae5;
 }
 
+.freelancer-invite-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 3100;
+    max-width: min(390px, calc(100vw - 32px));
+    padding: 12px 16px;
+    overflow: hidden;
+    border: 1px solid #b4ddc1;
+    border-radius: 14px;
+    background: #eaf8ee;
+    color: #215e36;
+    box-shadow: 0 10px 24px rgba(33, 94, 54, .14);
+}
+
+.freelancer-invite-toast::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #34874e;
+    transform-origin: right;
+    animation: invite-toast-countdown 5s linear forwards;
+}
+
+@keyframes invite-toast-countdown {
+    to { transform: scaleX(0); }
+}
+
+.glass-project-summary-stack {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.project-workspace-entry .btn-send-proposal {
+    display: flex;
+    justify-content: center;
+    text-decoration: none;
+}
+
+@media (max-width: 780px) {
+    .glass-project-summary-stack {
+        grid-row: 1;
+    }
+}
+
 .freelancer-search-panel {
     text-align: center;
 }
