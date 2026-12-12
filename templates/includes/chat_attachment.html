@@ -1,0 +1,3 @@
+{% if message.attachment %}
+    <p><a class="public-user-link" href="{% url 'download_message_attachment' message.pk %}">دانلود پیوست <bdi>{{ message.attachment.filename }}</bdi></a></p>
+{% endif %}

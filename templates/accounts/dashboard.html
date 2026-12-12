@@ -461,7 +461,7 @@
                                             <strong>{% include 'includes/public_user_link.html' with member=conv.partner only %}</strong>
                                             <a class="dashboard-conversation-preview" href="?section=messages&amp;conversation={{ conv.key }}">
                                                 <span><bdi>{% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %}</bdi> </span>
-                                                <small>{{ conv.latest.content|truncatechars:65 }}</small>
+                                                <small>{% if conv.latest.content %}{{ conv.latest.content|truncatechars:65 }}{% else %}{{ conv.latest.attachment.filename|truncatechars:65 }}{% endif %}</small>
                                             </a>
                                         </div>
                                     {% endfor %}
@@ -509,18 +509,20 @@
                                             {% for message in selected_conversation.messages %}
                                                 <article class="workspace-message{% if message.sender_id == user.pk %} workspace-message-sent{% endif %}">
                                                     {% if message.subject %}<strong>{{ message.subject }}</strong>{% endif %}
-                                                    <p class="glass-description-text" dir="auto">{{ message.content }}</p>
+                                                    {% if message.content %}<p class="glass-description-text" dir="auto">{{ message.content }}</p>{% endif %}
+                                                    {% include 'includes/chat_attachment.html' %}
                                                     <header>{{ message.created_at|to_jalali }} · {{ message.created_at|date:'H:i'|to_fa }}</header>
                                                 </article>
                                             {% endfor %}
                                         </div>
                                         {% if can_reply_to_conversation %}
-                                            <form class="dashboard-chat-compose" method="post" action="{% url 'project_workspace' first_msg.project_id %}">
+                                            <form class="dashboard-chat-compose" method="post" enctype="multipart/form-data" action="{% url 'project_workspace' first_msg.project_id %}">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="action" value="send_message">
                                                 <input type="hidden" name="source" value="dashboard">
                                                 <label class="form-label" for="dashboard-message-content">متن پیام</label>
-                                                <textarea class="form-input" id="dashboard-message-content" name="content" rows="3" maxlength="4000" placeholder="پیامت را بنویس…" required></textarea>
+                                                <textarea class="form-input" id="dashboard-message-content" name="content" rows="3" maxlength="4000" placeholder="پیامت را بنویس…"></textarea>
+                                                {% include 'includes/chat_attachment_input.html' %}
                                                 <button class="btn-pink" type="submit">ارسال پیام</button>
                                             </form>
                                         {% endif %}

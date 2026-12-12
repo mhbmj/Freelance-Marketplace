@@ -1,9 +1,11 @@
 import datetime
+from pathlib import PurePath
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseNotAllowed, JsonResponse
+from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
+from django.utils.http import content_disposition_header
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
@@ -19,7 +21,7 @@ from django.db.models import Avg, Exists, OuterRef, Prefetch, Q
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
     Portfolio, Certificate, WorkExperience, Education, ProjectCategory, ProjectSkill,
-    Message, ProjectReview, ProjectSubmission, ACTIVE_PROJECT_STATUSES
+    Message, MessageAttachment, ProjectReview, ProjectSubmission, ACTIVE_PROJECT_STATUSES
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
 from .rate_limit import (
@@ -275,8 +277,8 @@ def dashboard_view(request):
     can_reply_to_conversation = False
     if active_section == 'messages':
         inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).select_related(
-            'sender', 'receiver', 'project'
-        ).order_by('-created_at', '-pk')
+            'sender', 'receiver', 'project', 'attachment'
+        ).defer('attachment__data').order_by('-created_at', '-pk')
         for message in inbox:
             partner = message.receiver if message.sender_id == user.pk else message.sender
             key = f'{message.project_id or 0}-{partner.pk}'
@@ -509,12 +511,24 @@ def project_workspace_view(request, project_id):
 
         if request.method == 'POST' and request.POST.get('action') == 'send_message':
             content = request.POST.get('content', '').strip()
-            if not content or len(content) > 4000:
-                messages.error(request, 'متن پیام باید بین ۱ تا ۴۰۰۰ حرف باشد.')
+            attachment = request.FILES.get('attachment')
+            if len(content) > 4000 or not (content or attachment):
+                messages.error(request, 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.')
+            elif attachment and (
+                not 0 < attachment.size <= 5 * 1024 * 1024
+                or PurePath(attachment.name).suffix.lower() not in {
+                    '.pdf', '.docx', '.xlsx', '.pptx', '.txt', '.zip', '.png', '.jpg', '.jpeg', '.webp',
+                }
+            ):
+                messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۵ مگابایت است.')
             else:
-                project.messages.create(
+                message = project.messages.create(
                     sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
                 )
+                if attachment:
+                    MessageAttachment.objects.create(
+                        message=message, filename=attachment.name, data=attachment.read(),
+                    )
             if request.POST.get('source') == 'dashboard':
                 return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
             return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
@@ -572,7 +586,8 @@ def project_workspace_view(request, project_id):
     conversation = project.messages.filter(message_type='DIRECT').filter(
         Q(sender=request.user, receiver_id=partner_id) | Q(sender_id=partner_id, receiver=request.user)
     )
-    conversation_messages = list(conversation.select_related('sender').order_by('created_at', 'pk'))
+    conversation_messages = list(conversation.select_related('sender', 'attachment')
+                                 .defer('attachment__data').order_by('created_at', 'pk'))
     unread_ids = [message.pk for message in conversation_messages
                   if message.receiver_id == request.user.pk and not message.is_read]
     if unread_ids:

@@ -473,3 +473,9 @@ class Message(models.Model):
     def __str__(self):
         return f"Message #{self.id} from {self.sender} to {self.receiver}"
 
+
+class MessageAttachment(models.Model):
+    message = models.OneToOneField(Message, on_delete=models.CASCADE, related_name='attachment')
+    filename = models.CharField(max_length=255)
+    data = models.BinaryField()
+

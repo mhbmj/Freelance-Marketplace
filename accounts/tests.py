@@ -631,6 +631,32 @@ class AuthenticationTests(TestCase):
     # ------------------------------------------------------------------------
     # ۹. آزمون‌های صفحه دسته‌بندی‌ها و مهارت‌ها (/categories/)
     # ------------------------------------------------------------------------
+    def test_project_chat_attachment_is_downloadable_only_by_participants(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from accounts.models import Project, Proposal
+
+        worker = User.objects.create_user(email='attachment-worker@example.com', password='Password123')
+        project = Project.objects.create(
+            employer=self.user, title='Attachment project', description='Test',
+            pricing_type='FIXED_PRICE', budget=1000000, status='IN_PROGRESS',
+        )
+        Proposal.objects.create(project=project, freelancer=worker, bid_amount=900000, status='ACCEPTED')
+        workspace = reverse('project_workspace', args=[project.pk])
+        self.client.force_login(worker)
+        response = self.client.post(workspace, {
+            'action': 'send_message', 'source': 'dashboard',
+            'attachment': SimpleUploadedFile('draft.txt', b'Private project file'),
+        }, follow=True)
+        self.assertContains(response, 'draft.txt')
+        message = project.messages.get()
+        download = reverse('download_message_attachment', args=[message.pk])
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(workspace), 'draft.txt')
+        self.assertEqual(self.client.get(download).content, b'Private project file')
+        outsider = User.objects.create_user(email='attachment-outsider@example.com', password='Password123')
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.get(download).status_code, 404)
+
     def test_workspace_messages_are_private_and_marked_read_by_recipient(self):
         from accounts.models import Message, Project, Proposal
 

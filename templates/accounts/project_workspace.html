@@ -126,19 +126,21 @@
                             <span class="project-status-badge">جدید</span>
                         {% endif %}
                     </header>
-                    <p class="glass-description-text">{{ message.content }}</p>
+                    {% if message.content %}<p class="glass-description-text">{{ message.content }}</p>{% endif %}
+                    {% include 'includes/chat_attachment.html' %}
                 </article>
             {% empty %}
                 <p>هنوز پیامی در این گفت‌وگو ثبت نشده است.</p>
             {% endfor %}
         </div>
-        <form method="post" class="glass-project-skills">
+        <form method="post" enctype="multipart/form-data" class="glass-project-skills">
             {% csrf_token %}
             <input type="hidden" name="action" value="send_message">
             <div class="form-group">
                 <label class="form-label" for="workspace-message">متن پیام</label>
-                <textarea class="form-input" id="workspace-message" name="content" rows="3" maxlength="4000" required></textarea>
+                <textarea class="form-input" id="workspace-message" name="content" rows="3" maxlength="4000"></textarea>
             </div>
+            {% include 'includes/chat_attachment_input.html' %}
             <button type="submit" class="btn-pink">ارسال پیام</button>
         </form>
     </section>
