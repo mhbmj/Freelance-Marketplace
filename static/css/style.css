@@ -4907,6 +4907,36 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     grid-template-columns: minmax(210px, 30%) minmax(0, 1fr);
 }
 
+.dashboard-chat.sidebar-compact {
+    grid-template-columns: 58px minmax(0, 1fr);
+}
+
+.dashboard-conversation-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dashboard-chat.sidebar-compact .messages-nav-tabs,
+.dashboard-chat.sidebar-compact .messages-search-wrap,
+.dashboard-chat.sidebar-compact .dashboard-conversation-preview,
+.dashboard-chat.sidebar-compact .dashboard-conversation-identity strong {
+    display: none;
+}
+
+.dashboard-chat.sidebar-compact .dashboard-conversation {
+    padding: 8px;
+}
+
+.dashboard-chat .dashboard-chat-sidebar-toggle {
+    align-self: flex-start;
+    width: auto;
+    margin-bottom: 10px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+}
+
 .dashboard-chat .messages-sidebar-col,
 .dashboard-chat .messages-chat-area-col {
     min-width: 0;

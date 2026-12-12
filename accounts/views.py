@@ -515,12 +515,12 @@ def project_workspace_view(request, project_id):
             if len(content) > 4000 or not (content or attachment):
                 messages.error(request, 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.')
             elif attachment and (
-                not 0 < attachment.size <= 5 * 1024 * 1024
+                not 0 < attachment.size <= 20 * 1024 * 1024
                 or PurePath(attachment.name).suffix.lower() not in {
                     '.pdf', '.docx', '.xlsx', '.pptx', '.txt', '.zip', '.png', '.jpg', '.jpeg', '.webp',
                 }
             ):
-                messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۵ مگابایت است.')
+                messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.')
             else:
                 message = project.messages.create(
                     sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',

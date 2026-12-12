@@ -154,3 +154,37 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && compactNavbar.matches) closeNavbarDropdowns();
 });
 compactNavbar.addEventListener('change', closeNavbarDropdowns);
+
+const sidebarToggle = document.querySelector('.dashboard-chat-sidebar-toggle');
+if (sidebarToggle) {
+    const chat = sidebarToggle.closest('.dashboard-chat');
+    let dragStart = null;
+    let dragged = false;
+
+    function setSidebarCompact(compact) {
+        chat.classList.toggle('sidebar-compact', compact);
+        sidebarToggle.setAttribute('aria-pressed', String(compact));
+        sessionStorage.setItem('dashboardChatCompact', String(compact));
+    }
+
+    setSidebarCompact(sessionStorage.getItem('dashboardChatCompact') === 'true');
+    sidebarToggle.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        dragged = false;
+        dragStart = event.clientX;
+        sidebarToggle.setPointerCapture(event.pointerId);
+    });
+    sidebarToggle.addEventListener('pointerup', event => {
+        if (!event.isPrimary || dragStart === null) return;
+        const distance = event.clientX - dragStart;
+        dragStart = null;
+        if (Math.abs(distance) < 35) return;
+        dragged = true;
+        setSidebarCompact(distance > 0);
+    });
+    sidebarToggle.addEventListener('pointercancel', () => { dragStart = null; });
+    sidebarToggle.addEventListener('click', event => {
+        if (event.detail > 0 && dragged) return;
+        setSidebarCompact(!chat.classList.contains('sidebar-compact'));
+    });
+}

@@ -643,16 +643,23 @@ class AuthenticationTests(TestCase):
         Proposal.objects.create(project=project, freelancer=worker, bid_amount=900000, status='ACCEPTED')
         workspace = reverse('project_workspace', args=[project.pk])
         self.client.force_login(worker)
+        limit = 20 * 1024 * 1024
+        self.client.post(workspace, {
+            'action': 'send_message',
+            'attachment': SimpleUploadedFile('too-large.txt', b'x' * (limit + 1)),
+        })
+        self.assertFalse(project.messages.exists())
+        file_content = b'x' * limit
         response = self.client.post(workspace, {
             'action': 'send_message', 'source': 'dashboard',
-            'attachment': SimpleUploadedFile('draft.txt', b'Private project file'),
+            'attachment': SimpleUploadedFile('draft.txt', file_content),
         }, follow=True)
         self.assertContains(response, 'draft.txt')
         message = project.messages.get()
         download = reverse('download_message_attachment', args=[message.pk])
         self.client.force_login(self.user)
         self.assertContains(self.client.get(workspace), 'draft.txt')
-        self.assertEqual(self.client.get(download).content, b'Private project file')
+        self.assertEqual(self.client.get(download).content, file_content)
         outsider = User.objects.create_user(email='attachment-outsider@example.com', password='Password123')
         self.client.force_login(outsider)
         self.assertEqual(self.client.get(download).status_code, 404)

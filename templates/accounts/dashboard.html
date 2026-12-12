@@ -458,7 +458,14 @@
                                 <div style="overflow-y: auto; flex: 1;">
                                     {% for conv in user_conversations %}
                                         <div class="dashboard-conversation" {% if conv.key == selected_conversation.key %}aria-current="true"{% endif %}>
-                                            <strong>{% include 'includes/public_user_link.html' with member=conv.partner only %}</strong>
+                                            <div class="dashboard-conversation-identity">
+                                                <a class="dashboard-chat-avatar" href="?section=messages&amp;conversation={{ conv.key }}" aria-label="گفت‌وگو با {{ conv.partner.full_name|default:conv.partner.username }}{% if conv.latest.project %}، {{ conv.latest.project.title }}{% endif %}">
+                                                    {% with avatar_url=conv.partner.avatar_url %}
+                                                        {% if avatar_url %}<img src="{{ avatar_url }}" alt="" loading="lazy">{% else %}{{ conv.partner.initials }}{% endif %}
+                                                    {% endwith %}
+                                                </a>
+                                                <strong>{% include 'includes/public_user_link.html' with member=conv.partner hide_avatar=True only %}</strong>
+                                            </div>
                                             <a class="dashboard-conversation-preview" href="?section=messages&amp;conversation={{ conv.key }}">
                                                 <span><bdi>{% if conv.latest.project %}{{ conv.latest.project.title }}{% else %}مشاهدهٔ گفت‌وگو{% endif %}</bdi> </span>
                                                 <small>{% if conv.latest.content %}{{ conv.latest.content|truncatechars:65 }}{% else %}{{ conv.latest.attachment.filename|truncatechars:65 }}{% endif %}</small>
@@ -478,6 +485,7 @@
                             {% if user_conversations %}
                                 {% with first_msg=selected_conversation.latest partner=selected_conversation.partner %}
                                     <div id="messages-detail-box" class="messages-detail-card dashboard-chat-detail">
+                                        <button type="button" class="dashboard-chat-sidebar-toggle btn-pink btn-outline-pink" aria-pressed="false">فقط عکس‌ها</button>
                                         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1.5px solid rgba(251, 207, 232, 0.45); margin-bottom: 16px;">
                                             <div style="display: flex; align-items: center; gap: 10px;">
                                                 <div class="dashboard-chat-avatar" aria-hidden="true">
