@@ -4824,6 +4824,63 @@ body.liquid-glass-active .modal-card.freelancer-invite-modal {
     color: #52243d;
 }
 
+.user-rating {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: #733754;
+    font-size: 13px;
+}
+
+.user-rating span,
+.user-rating-empty {
+    color: var(--text-muted);
+}
+
+.review-rating-picker {
+    border: 0;
+    padding: 0;
+    margin: 0 0 18px;
+}
+
+.review-rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.review-rating-options input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.review-rating-options label {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #efdae5;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .76);
+    color: #733754;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-rating-options label:hover,
+.review-rating-options input:checked + label {
+    background: #faeaf2;
+    border-color: #b86089;
+}
+
+.review-rating-options input:focus-visible + label {
+    outline: 2px solid #733754;
+    outline-offset: 3px;
+}
+
 .public-user-link {
     color: #733754;
     text-underline-offset: 3px;

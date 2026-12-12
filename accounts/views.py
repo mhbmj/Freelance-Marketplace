@@ -16,7 +16,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Avg, Exists, OuterRef, Prefetch, Q
+from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 
 from .models import (
     User, Category, Skill, UserSkill, Project, Proposal, UserProfile,
@@ -1029,7 +1029,10 @@ def project_detail_view(request, project_id):
 
     project_skills = project.projectskill_set.all()
     project_categories = project.projectcategory_set.all()
-    proposals = project.proposals.select_related('freelancer').order_by('-created_at')
+    proposals = project.proposals.select_related('freelancer').annotate(
+        average_rating=Avg('freelancer__received_reviews__rating'),
+        rating_count=Count('freelancer__received_reviews'),
+    ).order_by('-created_at')
 
     user = request.user
     user_proposal = None
@@ -1208,6 +1211,10 @@ def categories_view(request):
 def freelancers_list_view(request):
     """صفحه لیست تمام فریلنسرهای فعال در دیتابیس با امکان جستجو، مشاهده مهارت‌ها و دعوت به همکاری"""
     freelancers = User.objects.filter(role='FREELANCER').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
+    freelancers = freelancers.annotate(
+        average_rating=Avg('received_reviews__rating'),
+        rating_count=Count('received_reviews', distinct=True),
+    )
     freelancers = freelancers.prefetch_related(Prefetch(
         'portfolios',
         queryset=Portfolio.objects.filter(file__iregex=r'\.(png|jpe?g|webp|gif)$'),

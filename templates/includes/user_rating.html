@@ -1,0 +1,9 @@
+{% load persian_tags %}
+{% if rating_count %}
+    <span class="user-rating">
+        <strong>{{ average_rating|floatformat:"1u"|to_fa }} از ۵</strong>
+        <span>{{ rating_count|to_fa }} نظر</span>
+    </span>
+{% else %}
+    <span class="user-rating user-rating-empty">هنوز امتیازی ثبت نشده</span>
+{% endif %}

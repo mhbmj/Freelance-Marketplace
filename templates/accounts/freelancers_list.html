@@ -130,6 +130,7 @@
                         <div>
                             <h2>{% include 'includes/public_user_link.html' with member=fl hide_avatar=True only %}</h2>
                             {% if fl.username %}<p><bdi>@{{ fl.username }}</bdi></p>{% endif %}
+                            {% include 'includes/user_rating.html' with average_rating=fl.average_rating rating_count=fl.rating_count only %}
                             {% if fl.userprofile.professional_title %}<p>{{ fl.userprofile.professional_title }}</p>{% endif %}
                             {% if fl.userprofile.location %}<p>{{ fl.userprofile.location }}</p>{% endif %}
                         </div>

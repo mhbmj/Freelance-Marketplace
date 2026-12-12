@@ -95,17 +95,15 @@
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="review_project">
-                    <div class="form-group">
-                        <label class="form-label" for="review-rating">امتیاز از ۵</label>
-                        <select class="form-input" id="review-rating" name="rating" required>
-                            <option value="">انتخاب امتیاز</option>
-                            <option value="1">۱</option>
-                            <option value="2">۲</option>
-                            <option value="3">۳</option>
-                            <option value="4">۴</option>
-                            <option value="5">۵</option>
-                        </select>
-                    </div>
+                    <fieldset class="review-rating-picker">
+                        <legend class="form-label">امتیاز از ۵</legend>
+                        <div class="review-rating-options">
+                            {% for score in "12345" %}
+                                <input type="radio" name="rating" id="review-rating-{{ score }}" value="{{ score }}" required>
+                                <label for="review-rating-{{ score }}" aria-label="{{ score|to_fa }} از ۵">{{ score|to_fa }}</label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
                     <div class="form-group">
                         <label class="form-label" for="review-feedback">متن نظر</label>
                         <textarea class="form-input" id="review-feedback" name="feedback" rows="3" maxlength="2000" required></textarea>

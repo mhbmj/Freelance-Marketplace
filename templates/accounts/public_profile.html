@@ -52,8 +52,8 @@
 
             <section class="glass-project-skills">
                 <h2>نظر همکاران</h2>
-                {% if average_rating %}
-                    <p>میانگین امتیاز <strong>{{ average_rating|floatformat:"1u"|to_fa }} از ۵</strong></p>
+                {% if member_reviews %}
+                    <p>میانگین امتیاز {% include 'includes/user_rating.html' with average_rating=average_rating rating_count=member_reviews|length only %}</p>
                 {% endif %}
                 {% for review in member_reviews %}
                     <article class="public-profile-entry">
