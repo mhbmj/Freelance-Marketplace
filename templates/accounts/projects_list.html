@@ -208,6 +208,7 @@
                     <datalist id="project-skill-options">
                         {% for skill in search_skills %}<option value="{{ skill.name }}">{% endfor %}
                     </datalist>
+                    <div class="project-skill-suggestions" id="project-skill-suggestions" aria-label="مهارت‌های پیشنهادی" hidden></div>
                     <button type="button" id="clear-search-btn" onclick="clearLiveSearch()" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-muted); background: none; border: none; cursor: pointer; display: {% if query %}block{% else %}none{% endif %};">
                         پاک‌سازی ×
                     </button>
@@ -456,10 +457,53 @@ async function refreshProjectResults() {
 function clearLiveSearch() {
     projectsSearch.value = '';
     projectsSearch.focus();
+    showProjectSkillSuggestions();
     scheduleProjectSearch();
 }
 
-projectsSearch.addEventListener('input', scheduleProjectSearch);
+const projectSkillSuggestions = document.getElementById('project-skill-suggestions');
+const projectSkillNames = Array.from(document.querySelectorAll('#project-skill-options option'), option => option.value);
+projectsSearch.removeAttribute('list');
+
+function showProjectSkillSuggestions() {
+    const query = projectsSearch.value.trim().toLowerCase();
+    const matches = query ? projectSkillNames.filter(skill => {
+        const name = skill.toLowerCase();
+        return name !== query && name.includes(query);
+    }).slice(0, 6) : [];
+
+    projectSkillSuggestions.replaceChildren(...matches.map(skill => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.textContent = skill;
+        option.addEventListener('click', () => {
+            projectsSearch.value = skill;
+            projectsSearch.focus();
+            projectSkillSuggestions.hidden = true;
+            scheduleProjectSearch();
+        });
+        return option;
+    }));
+    projectSkillSuggestions.hidden = matches.length === 0;
+}
+
+projectsSearch.addEventListener('input', () => {
+    showProjectSkillSuggestions();
+    scheduleProjectSearch();
+});
+projectsSearch.addEventListener('focus', showProjectSkillSuggestions);
+projectsSearch.parentElement.addEventListener('focusout', event => {
+    if (!projectsSearch.parentElement.contains(event.relatedTarget)) projectSkillSuggestions.hidden = true;
+});
+projectsSearch.parentElement.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !projectSkillSuggestions.hidden) {
+        projectsSearch.focus();
+        projectSkillSuggestions.hidden = true;
+    } else if (event.key === 'ArrowDown' && event.target === projectsSearch && !projectSkillSuggestions.hidden) {
+        event.preventDefault();
+        projectSkillSuggestions.querySelector('button').focus();
+    }
+});
 document.getElementById('pricing-type-filter').addEventListener('change', scheduleProjectSearch);
 </script>
 {% endblock %}
