@@ -28,7 +28,12 @@
                     <span class="project-status-badge">{{ submission.get_status_display }}</span>
                     <p>زمان تحویل {{ submission.created_at|to_jalali }} · {{ submission.created_at|date:'H:i'|to_fa }}</p>
                     <p class="glass-description-text">{{ submission.description }}</p>
-                    <a class="glass-back-link" href="{{ submission.result_url }}" target="_blank" rel="noopener noreferrer">مشاهدهٔ خروجی کار</a>
+                    {% if submission.result_url %}
+                        <a class="glass-back-link" href="{{ submission.result_url }}" target="_blank" rel="noopener noreferrer">مشاهدهٔ خروجی کار</a>
+                    {% endif %}
+                    {% if submission.attachment_name %}
+                        <p><a class="glass-back-link" href="{% url 'download_submission_attachment' submission.pk %}">دانلود فایل تحویل <bdi>{{ submission.attachment_name }}</bdi></a></p>
+                    {% endif %}
                     {% if submission.revision_note %}
                         <h3>درخواست اصلاح</h3>
                         <p>{{ submission.reviewed_at|to_jalali }} · {{ submission.reviewed_at|date:'H:i'|to_fa }}</p>
@@ -40,7 +45,7 @@
             {% endfor %}
 
             {% if can_submit %}
-                <form method="post" class="glass-project-skills">
+                <form method="post" enctype="multipart/form-data" class="glass-project-skills">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="submit">
                     <div class="form-group">
@@ -49,8 +54,9 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="result-url">لینک خروجی</label>
-                        <input class="form-input" type="url" id="result-url" name="result_url" maxlength="1000" required>
+                        <input class="form-input" type="url" id="result-url" name="result_url" maxlength="1000">
                     </div>
+                    {% include 'includes/chat_attachment_input.html' with attachment_id='submission-attachment' %}
                     <button class="btn-pink" type="submit">تحویل کار</button>
                 </form>
             {% elif can_review %}

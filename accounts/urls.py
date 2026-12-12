@@ -21,6 +21,7 @@ urlpatterns = [
     path('projects/new/', views.project_create_view, name='project_create'),
     path('projects/<int:project_id>/', views.project_detail_view, name='project_detail'),
     path('projects/<int:project_id>/workspace/', views.project_workspace_view, name='project_workspace'),
+    path('submissions/<int:submission_id>/attachment/', views.download_submission_attachment, name='download_submission_attachment'),
     path('projects/<int:project_id>/publish/', views.publish_project_view, name='project_publish'),
     path('projects/<int:project_id>/edit/', views.project_edit_view, name='project_edit'),
     path('proposals/<int:proposal_id>/withdraw/', views.withdraw_proposal_view, name='proposal_withdraw'),

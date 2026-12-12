@@ -54,7 +54,8 @@ def login_view(request):
     remembered_email = request.COOKIES.get('remembered_email', 'mahtabmj96@gmail.com')
 
     if request.method == 'POST':
-        email = request.POST.get('email', '').strip().lower()
+        form = LoginForm(request.POST)
+        email = form.account.email.lower() if form.account else ''
         remember_me = request.POST.get('remember_me')
 
         # ۱. بررسی اینکه آیا کاربر قبلاً به دلیل ۵ بار اشتباه در رمز عبور قفل شده است
@@ -64,7 +65,6 @@ def login_view(request):
                 'wait_minutes': 5
             }, status=429)
 
-        form = LoginForm(request.POST)
         if form.is_valid():
             user = form.cleaned_data['user']
             reset_login_attempts(email)  # ریست شمارنده در ورود موفق
@@ -88,7 +88,7 @@ def login_view(request):
             return response
         else:
             # فقط در صورتی که کاربر در سیستم وجود داشته باشد و رمز اشتباه زده شود (کنترل Rate Limit فقط برای پسورد)
-            if email and User.objects.filter(email=email).exists():
+            if email and form.cleaned_data.get('password'):
                 attempts = record_login_failed_attempt(email)
                 if attempts >= 5:
                     return render(request, 'accounts/429.html', {
@@ -477,6 +477,12 @@ def review_proposal_view(request, proposal_id):
 
 
 
+def is_valid_project_attachment(attachment):
+    return 0 < attachment.size <= 20 * 1024 * 1024 and PurePath(attachment.name).suffix.lower() in {
+        '.pdf', '.docx', '.xlsx', '.pptx', '.txt', '.zip', '.png', '.jpg', '.jpeg', '.webp',
+    }
+
+
 @login_required
 def project_workspace_view(request, project_id):
     with transaction.atomic():
@@ -514,12 +520,7 @@ def project_workspace_view(request, project_id):
             attachment = request.FILES.get('attachment')
             if len(content) > 4000 or not (content or attachment):
                 messages.error(request, 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.')
-            elif attachment and (
-                not 0 < attachment.size <= 20 * 1024 * 1024
-                or PurePath(attachment.name).suffix.lower() not in {
-                    '.pdf', '.docx', '.xlsx', '.pptx', '.txt', '.zip', '.png', '.jpg', '.jpeg', '.webp',
-                }
-            ):
+            elif attachment and not is_valid_project_attachment(attachment):
                 messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.')
             else:
                 message = project.messages.create(
@@ -533,7 +534,7 @@ def project_workspace_view(request, project_id):
                 return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
             return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
 
-        submissions = project.submissions.all()
+        submissions = project.submissions.defer('attachment_data')
         latest = submissions.first()
         can_submit = not is_employer and project.status in ('IN_PROGRESS', 'REVISION_REQUESTED')
         can_review = (
@@ -547,20 +548,29 @@ def project_workspace_view(request, project_id):
             next_status = None
 
             if action == 'submit' and can_submit:
+                attachment = request.FILES.get('attachment')
                 try:
-                    result_url = forms.URLField(assume_scheme='https', max_length=1000).clean(
+                    result_url = forms.URLField(required=False, assume_scheme='https', max_length=1000).clean(
                         request.POST.get('result_url', '').strip()
                     )
-                    if not result_url.lower().startswith(('http://', 'https://')):
+                    if result_url and not result_url.lower().startswith(('http://', 'https://')):
                         raise ValidationError('Invalid result URL scheme')
                 except ValidationError:
                     messages.error(request, 'لینک معتبر خروجی کار را وارد کنید.')
                 else:
-                    if description:
-                        project.submissions.create(description=description, result_url=result_url)
-                        next_status = 'SUBMITTED'
-                    else:
+                    if not description:
                         messages.error(request, 'توضیحات کار انجام‌شده را وارد کنید.')
+                    elif not (result_url or attachment):
+                        messages.error(request, 'لینک خروجی یا فایل تحویل را وارد کنید.')
+                    elif attachment and not is_valid_project_attachment(attachment):
+                        messages.error(request, 'فایل تحویل باید از نوع مجاز و حداکثر ۲۰ مگابایت باشد.')
+                    else:
+                        project.submissions.create(
+                            description=description, result_url=result_url,
+                            attachment_name=attachment.name if attachment else '',
+                            attachment_data=attachment.read() if attachment else None,
+                        )
+                        next_status = 'SUBMITTED'
             elif can_review and request.POST.get('submission_id') == str(latest.pk):
                 if action == 'approve':
                     latest.status = ProjectSubmission.Status.APPROVED
@@ -604,6 +614,37 @@ def project_workspace_view(request, project_id):
         'own_review': project.reviews.filter(author=request.user).first() if project.status == 'COMPLETED' else None,
         'conversation_unread_count': len(unread_ids),
     })
+
+
+@login_required
+def download_message_attachment(request, message_id):
+    attachment = get_object_or_404(
+        MessageAttachment.objects.filter(
+            Q(message__sender=request.user) | Q(message__receiver=request.user),
+        ),
+        message_id=message_id,
+    )
+    return private_attachment_response(attachment.data, attachment.filename)
+
+
+@login_required
+def download_submission_attachment(request, submission_id):
+    accepted_projects = Proposal.objects.filter(
+        status='ACCEPTED', freelancer=request.user,
+    ).values('project_id')
+    submissions = ProjectSubmission.objects.filter(attachment_data__isnull=False).filter(
+        Q(project__employer=request.user) | Q(project_id__in=accepted_projects),
+    )
+    submission = get_object_or_404(submissions, pk=submission_id)
+    return private_attachment_response(submission.attachment_data, submission.attachment_name)
+
+
+def private_attachment_response(data, filename):
+    response = HttpResponse(bytes(data), content_type='application/octet-stream')
+    response.headers['Content-Disposition'] = content_disposition_header(True, filename)
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 @login_required

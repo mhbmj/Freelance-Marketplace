@@ -420,7 +420,9 @@ class ProjectSubmission(models.Model):
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='submissions')
     description = models.TextField()
-    result_url = models.URLField(max_length=1000)
+    result_url = models.URLField(max_length=1000, blank=True)
+    attachment_name = models.CharField(max_length=255, blank=True)
+    attachment_data = models.BinaryField(null=True, editable=False)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     revision_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

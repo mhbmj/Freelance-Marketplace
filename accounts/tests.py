@@ -133,6 +133,16 @@ class AuthenticationTests(TestCase):
         self.assertTrue('_auth_user_id' in self.client.session)
         self.assertEqual(int(self.client.session['_auth_user_id']), self.user.pk)
 
+    def test_login_with_username(self):
+        self.user.username = 'test-profile'
+        self.user.save(update_fields=['username'])
+        response = self.client.post(reverse('login'), {
+            'email': '@TEST-PROFILE',
+            'password': self.user_password,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(int(self.client.session['_auth_user_id']), self.user.pk)
+
     def test_remember_me_cookie_and_session_expiry(self):
         """بررسی عملکرد تیک مرا به خاطر بسپار و تنظیم کوکی ایمیل و سشن ۳۰ روزه"""
         login_url = reverse('login')
@@ -153,7 +163,7 @@ class AuthenticationTests(TestCase):
         }
         response = self.client.post(reverse('login'), login_data)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'ایمیل یا رمز عبور اشتباه است.')
+        self.assertContains(response, 'ایمیل، نام کاربری یا رمز عبور اشتباه است.')
 
     def test_login_nonexistent_email_shows_same_generic_error(self):
         """ورود ناموفق با ایمیل ناموجود با همان پیام خطای کلی و یکسان"""
@@ -163,7 +173,7 @@ class AuthenticationTests(TestCase):
         }
         response = self.client.post(reverse('login'), login_data)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'ایمیل یا رمز عبور اشتباه است.')
+        self.assertContains(response, 'ایمیل، نام کاربری یا رمز عبور اشتباه است.')
 
     def test_welcome_page_protected_against_unauthenticated_access(self):
         """مشاهده صفحه خوش‌آمدید بدون ورود مجاز نیست و ریدایرکت می‌شود"""
@@ -250,7 +260,9 @@ class AuthenticationTests(TestCase):
             self.assertEqual(response.status_code, 200)
 
         # تلاش پنجم با رمز عبور اشتباه -> دریافت خطای ۴۲۹ (Too Many Requests)
-        response_5th = self.client.post(login_url, payload)
+        self.user.username = 'rate-limit-user'
+        self.user.save(update_fields=['username'])
+        response_5th = self.client.post(login_url, {**payload, 'email': '@rate-limit-user'})
         self.assertEqual(response_5th.status_code, 429)
         self.assertContains(response_5th, 'خطای ۴۲۹', status_code=429)
         self.assertContains(response_5th, '۵ بار متوالی رمز عبور را اشتباه وارد کردید', status_code=429)
@@ -723,6 +735,7 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'ارسال از داشبورد')
 
     def test_project_workspace_delivery_revision_and_completion(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
         from accounts.models import Project, Proposal
 
         worker = User.objects.create_user(email='selected-worker@example.com', password='Password123')
@@ -767,9 +780,17 @@ class AuthenticationTests(TestCase):
         self.assertEqual(first.revision_note, 'اصلاح متن')
 
         self.client.force_login(worker)
-        self.client.post(url, {**deliver, 'description': 'نسخه نهایی', 'result_url': 'https://example.com/v2'})
+        self.client.post(url, {
+            'action': 'submit', 'description': 'نسخه نهایی',
+            'attachment': SimpleUploadedFile('final.txt', b'Final delivery'),
+        })
         latest = project.submissions.first()
+        self.assertEqual(latest.result_url, '')
+        download = reverse('download_submission_attachment', args=[latest.pk])
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.get(download).status_code, 404)
         self.client.force_login(self.user)
+        self.assertEqual(self.client.get(download).content, b'Final delivery')
         self.client.post(url, {'action': 'approve', 'submission_id': first.pk})
         project.refresh_from_db()
         self.assertEqual(project.status, 'SUBMITTED')

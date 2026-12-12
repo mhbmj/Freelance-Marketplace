@@ -1,17 +1,19 @@
 from django import forms
 from django.contrib.auth import authenticate
+from django.utils.functional import cached_property
 from .models import User
 
 
 class LoginForm(forms.Form):
     """فرم ورود به سامانه با پیام خطای امن و عمومی"""
-    email = forms.EmailField(
-        label='ایمیل',
-        widget=forms.EmailInput(attrs={
+    email = forms.CharField(
+        label='ایمیل یا نام کاربری',
+        max_length=254,
+        widget=forms.TextInput(attrs={
             'class': 'form-input',
             'placeholder': 'example@email.com',
             'id': 'email',
-            'autocomplete': 'email',
+            'autocomplete': 'username',
             'required': True
         })
     )
@@ -26,17 +28,30 @@ class LoginForm(forms.Form):
         })
     )
 
+    @cached_property
+    def account(self):
+        identifier = self.data.get('email', '').strip()
+        if not identifier or len(identifier) > 254:
+            return None
+        if '@' in identifier and not identifier.startswith('@'):
+            return User.objects.filter(email=identifier.lower()).first()
+        username = identifier.removeprefix('@')
+        if not username:
+            return None
+        matches = list(User.objects.filter(username__iexact=username)[:2])
+        return matches[0] if len(matches) == 1 else None
+
     def clean(self):
         cleaned_data = super().clean()
         email = cleaned_data.get('email')
         password = cleaned_data.get('password')
 
         if email and password:
-            email_normalized = email.strip().lower()
-            user = authenticate(email=email_normalized, password=password)
+            login_email = self.account.email if self.account else ''
+            user = authenticate(email=login_email, password=password)
             if user is None:
                 # طبق مشخصات تکلیف: پیام خطا نباید مشخص کند کدام یک اشتباه است
-                raise forms.ValidationError('ایمیل یا رمز عبور اشتباه است.')
+                raise forms.ValidationError('ایمیل، نام کاربری یا رمز عبور اشتباه است.')
             if not user.is_active or user.status == 'SUSPENDED':
                 raise forms.ValidationError('این حساب کاربری غیرفعال یا مسدود است.')
             cleaned_data['user'] = user
