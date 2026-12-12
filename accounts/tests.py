@@ -804,18 +804,25 @@ class AuthenticationTests(TestCase):
         self.client.post(url, deliver)
         self.assertEqual(project.submissions.count(), 2)
 
-        review = {'action': 'review_project', 'rating': '5', 'feedback': 'همکاری خوب'}
+        review = {'action': 'review_project', 'rating': '5'}
         self.client.post(url, {**review, 'rating': '6'})
         self.assertFalse(project.reviews.exists())
         self.client.post(url, review)
         self.client.post(url, {**review, 'feedback': 'نظر تکراری'})
         self.assertEqual(project.reviews.get(author=worker).recipient_id, self.user.pk)
+        self.assertEqual(project.reviews.get(author=worker).feedback, '')
         self.client.force_login(self.user)
         self.client.post(url, {**review, 'rating': '4', 'feedback': 'تحویل به‌موقع'})
         self.assertEqual(project.reviews.count(), 2)
         profile = self.client.get(reverse('public_profile', args=[worker.pk]))
         self.assertContains(profile, 'تحویل به‌موقع')
         self.assertContains(profile, 'میانگین امتیاز')
+        notices = self.client.get(reverse('dashboard'), {'section': 'announcements'})
+        self.assertContains(notices, 'خروجی پروژه تحویل داده شد', count=2)
+        self.assertContains(notices, url)
+        self.client.force_login(outsider)
+        notices = self.client.get(reverse('dashboard'), {'section': 'announcements'})
+        self.assertNotContains(notices, 'خروجی پروژه تحویل داده شد')
 
     def test_project_accepts_new_proposals_only_while_open(self):
         from accounts.models import Project, Proposal

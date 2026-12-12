@@ -437,7 +437,7 @@ class ProjectReview(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='written_reviews')
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_reviews')
     rating = models.PositiveSmallIntegerField()
-    feedback = models.TextField(max_length=2000)
+    feedback = models.TextField(max_length=2000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

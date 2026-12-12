@@ -19,7 +19,9 @@ def notifications_processor(request):
     )
 
     # ۲. پیام‌های دریافتی کاربر (شامل پیام‌های قبولی پیشنهاد، سیستم و مکالمات)
-    user_messages_qs = Message.objects.filter(receiver=request.user).select_related('sender', 'project').order_by('-created_at')
+    user_messages_qs = Message.objects.filter(receiver=request.user).exclude(
+        message_type='PROJECT_UPDATE',
+    ).select_related('sender', 'project').order_by('-created_at')
     unread_messages_count = user_messages_qs.filter(is_read=False).count()
     user_received_messages = list(user_messages_qs[:20])
 

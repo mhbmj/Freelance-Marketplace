@@ -272,11 +272,18 @@ def dashboard_view(request):
     in_progress_count = in_progress_projects.count()
 
     active_section = request.GET.get('section', 'workspace')
+    project_announcements = ()
+    if active_section == 'announcements':
+        project_announcements = Message.objects.filter(
+            receiver=user, message_type='PROJECT_UPDATE',
+        ).select_related('project').order_by('-created_at', '-pk')
     conversations = {}
     selected_conversation = None
     can_reply_to_conversation = False
     if active_section == 'messages':
-        inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).select_related(
+        inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
+            message_type='PROJECT_UPDATE',
+        ).select_related(
             'sender', 'receiver', 'project', 'attachment'
         ).defer('attachment__data').order_by('-created_at', '-pk')
         for message in inbox:
@@ -330,6 +337,7 @@ def dashboard_view(request):
         'employer_in_progress_count': employer_in_progress_count,
         'query': query,
         'active_section': active_section,
+        'project_announcements': project_announcements,
         'active_tab': active_tab,
         'active_subtab': active_subtab,
         'drafts_count': drafts_count,
@@ -502,8 +510,8 @@ def project_workspace_view(request, project_id):
             rating = request.POST.get('rating')
             if project.status != 'COMPLETED' or partner_id == request.user.pk:
                 messages.error(request, 'ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.')
-            elif rating not in ('1', '2', '3', '4', '5') or not 1 <= len(feedback) <= 2000:
-                messages.error(request, 'امتیاز ۱ تا ۵ و متن نظر تا ۲۰۰۰ حرف را وارد کنید.')
+            elif rating not in ('1', '2', '3', '4', '5') or len(feedback) > 2000:
+                messages.error(request, 'امتیاز باید بین ۱ تا ۵ و متن نظر حداکثر ۲۰۰۰ حرف باشد.')
             else:
                 _, created = ProjectReview.objects.get_or_create(
                     project=project, author=request.user,
@@ -590,6 +598,12 @@ def project_workspace_view(request, project_id):
             if next_status:
                 project.status = next_status
                 project.save(update_fields=['status', 'updated_at'])
+                if next_status == 'SUBMITTED':
+                    project.messages.create(
+                        sender=request.user, receiver_id=project.employer_id,
+                        message_type='PROJECT_UPDATE', subject='خروجی پروژه تحویل داده شد',
+                        content=f'خروجی پروژه «{project.title}» آمادهٔ بررسی است.',
+                    )
                 messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
             return redirect('project_workspace', project_id=project.pk)
 

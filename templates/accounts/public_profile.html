@@ -59,7 +59,7 @@
                     <article class="public-profile-entry">
                         <strong>{% include 'includes/public_user_link.html' with member=review.author only %}</strong>
                         <p>{{ review.rating|to_fa }} از ۵ · {{ review.created_at|to_jalali }}</p>
-                        <p class="glass-description-text">{{ review.feedback }}</p>
+                        {% if review.feedback %}<p class="glass-description-text">{{ review.feedback }}</p>{% endif %}
                     </article>
                 {% empty %}<p>هنوز نظری ثبت نشده است.</p>{% endfor %}
             </section>
