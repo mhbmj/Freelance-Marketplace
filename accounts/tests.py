@@ -820,9 +820,16 @@ class AuthenticationTests(TestCase):
         notices = self.client.get(reverse('dashboard'), {'section': 'announcements'})
         self.assertContains(notices, 'خروجی پروژه تحویل داده شد', count=2)
         self.assertContains(notices, url)
+        self.assertNotContains(notices, 'تحویل نهایی پروژه تأیید شد')
+        self.client.force_login(worker)
+        notices = self.client.get(reverse('dashboard'), {'section': 'announcements'})
+        self.assertContains(notices, 'برای تحویل پروژه درخواست اصلاح ثبت شد', count=1)
+        self.assertContains(notices, 'تحویل نهایی پروژه تأیید شد', count=1)
+        self.assertContains(notices, url)
         self.client.force_login(outsider)
         notices = self.client.get(reverse('dashboard'), {'section': 'announcements'})
         self.assertNotContains(notices, 'خروجی پروژه تحویل داده شد')
+        self.assertNotContains(notices, 'تحویل نهایی پروژه تأیید شد')
 
     def test_project_accepts_new_proposals_only_while_open(self):
         from accounts.models import Project, Proposal

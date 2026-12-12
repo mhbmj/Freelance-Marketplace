@@ -599,11 +599,18 @@ def project_workspace_view(request, project_id):
                 project.status = next_status
                 project.save(update_fields=['status', 'updated_at'])
                 if next_status == 'SUBMITTED':
-                    project.messages.create(
-                        sender=request.user, receiver_id=project.employer_id,
-                        message_type='PROJECT_UPDATE', subject='خروجی پروژه تحویل داده شد',
-                        content=f'خروجی پروژه «{project.title}» آمادهٔ بررسی است.',
-                    )
+                    subject = 'خروجی پروژه تحویل داده شد'
+                    content = f'خروجی پروژه «{project.title}» آمادهٔ بررسی است.'
+                elif next_status == 'REVISION_REQUESTED':
+                    subject = 'برای تحویل پروژه درخواست اصلاح ثبت شد'
+                    content = f'کارفرما برای پروژه «{project.title}» درخواست اصلاح ثبت کرد. توضیحات در فضای کاری است.'
+                else:
+                    subject = 'تحویل نهایی پروژه تأیید شد'
+                    content = f'کارفرما تحویل نهایی پروژه «{project.title}» را تأیید کرد و پروژه تکمیل شد.'
+                project.messages.create(
+                    sender=request.user, receiver_id=partner_id,
+                    message_type='PROJECT_UPDATE', subject=subject, content=content,
+                )
                 messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
             return redirect('project_workspace', project_id=project.pk)
 
