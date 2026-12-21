@@ -25,9 +25,8 @@ from .models import (
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
 from .project_queries import open_projects
+from .session_auth import REMEMBER_SECONDS, sign_in
 from .rate_limit import (
-    is_login_rate_limited,
-    record_login_failed_attempt,
     reset_login_attempts,
     check_forgot_password_rate_limit,
 )
@@ -48,80 +47,34 @@ def home_view(request):
 
 
 def login_view(request):
-    """صفحه ورود با پشتیبانی از قابلیت 'مرا به خاطر بسپار'، هدایت به صفحه اصلی و محدودیت نرخ درخواست"""
     if request.user.is_authenticated:
         return redirect('home')
-
-    remembered_email = request.COOKIES.get('remembered_email', 'mahtabmj96@gmail.com')
-
+    remembered_email = request.COOKIES.get('remembered_email', '')
+    form = LoginForm(request.POST if request.method == 'POST' else None,
+                     initial={'email': remembered_email})
     if request.method == 'POST':
-        form = LoginForm(request.POST)
-        email = form.account.email.lower() if form.account else ''
-        remember_me = request.POST.get('remember_me')
-
-        # ۱. بررسی اینکه آیا کاربر قبلاً به دلیل ۵ بار اشتباه در رمز عبور قفل شده است
-        if is_login_rate_limited(email):
+        status = sign_in(request, form)
+        if status == 429:
             return render(request, 'accounts/429.html', {
-                'message': 'به دلیل ۵ بار ورود رمز عبور اشتباه، دسترسی شما موقتاً مسدود شده است.',
-                'wait_minutes': 5
+                'message': 'شما ۵ بار متوالی رمز عبور را اشتباه وارد کردید. دسترسی به مدت ۵ دقیقه مسدود گردید.',
+                'wait_minutes': 5,
             }, status=429)
-
-        if form.is_valid():
-            user = form.cleaned_data['user']
-            reset_login_attempts(email)  # ریست شمارنده در ورود موفق
-            login(request, user)  # حفظ وضعیت سشن کاربر
-
-            # قابلیت «مرا به خاطر بسپار»: تنظیم طول عمر نشست
-            if remember_me:
-                request.session.set_expiry(60 * 60 * 24 * 30)  # ذخیره ۳۰ روزه
-            else:
-                request.session.set_expiry(0)  # انقضا با بستن مرورگر
-
-            if not user.username or not user.role:
-                response = redirect('select_role')
-            else:
-                response = redirect('home')  # هدایت مستقیم به صفحه اصلی طبق درخواست کاربر
-
-            # ذخیره یا تمدید کوکی ایمیل برای پیشنهاد خودکار در ورودهای بعدی
-            if remember_me:
-                response.set_cookie('remembered_email', user.email, max_age=60 * 60 * 24 * 30)
-
+        if status == 200:
+            user = request.user
+            response = redirect('home' if user.username and user.role else 'select_role')
+            if request.POST.get('remember_me'):
+                response.set_cookie('remembered_email', user.email, max_age=REMEMBER_SECONDS)
             return response
-        else:
-            # فقط در صورتی که کاربر در سیستم وجود داشته باشد و رمز اشتباه زده شود (کنترل Rate Limit فقط برای پسورد)
-            if email and form.cleaned_data.get('password'):
-                attempts = record_login_failed_attempt(email)
-                if attempts >= 5:
-                    return render(request, 'accounts/429.html', {
-                        'message': 'شما ۵ بار متوالی رمز عبور را اشتباه وارد کردید. دسترسی به مدت ۵ دقیقه مسدود گردید.',
-                        'wait_minutes': 5
-                    }, status=429)
-    else:
-        initial_data = {}
-        if remembered_email:
-            initial_data['email'] = remembered_email
-        form = LoginForm(initial=initial_data)
-
-    return render(request, 'accounts/login.html', {
-        'form': form,
-        'remembered_email': remembered_email,
-    })
+    return render(request, 'accounts/login.html', {'form': form, 'remembered_email': remembered_email})
 
 
 def signup_view(request):
-    """صفحه ثبت‌نام و هدایت به تکمیل نام کاربری و نقش فریلنسر/کارفرما"""
     if request.user.is_authenticated:
         return redirect('dashboard')
-
-    if request.method == 'POST':
-        form = SignupForm(request.POST)
-        if form.is_valid():
-            user = form.save()  # رمز به شکل هش امن PBKDF2 ذخیره می‌شود
-            login(request, user)  # لاگین خودکار بعد از ثبت‌نام
-            return redirect('select_role')  # هدایت مستقیم به صفحه انتخاب نام کاربری و نقش
-    else:
-        form = SignupForm()
-
+    form = SignupForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.save())
+        return redirect('select_role')
     return render(request, 'accounts/signup.html', {'form': form})
 
 

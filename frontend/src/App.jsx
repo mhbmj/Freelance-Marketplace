@@ -1,3 +1,5 @@
+import Auth, { postAuth } from './Auth'
+import useCatalog from './useCatalog'
 import { useEffect, useRef, useState } from 'react'
 import logo from '../../static/images/logo.png'
 import Home from './Home'
@@ -7,7 +9,20 @@ const django = import.meta.env.VITE_DJANGO_ORIGIN || 'http://127.0.0.1:8001'
 const catalog = location.pathname.startsWith('/projects') ||
   ['q', 'category', 'pricing_type', 'page', 'project'].some(key => new URLSearchParams(location.search).has(key))
 
-function Navbar() {
+const authPage = /^\/(login|signup)\/?$/.exec(location.pathname)?.[1]
+
+function Navbar({ session }) {
+  const [logoutError, setLogoutError] = useState(false)
+  const user = session.data?.user
+  async function signOut() {
+    try {
+      await postAuth('logout', session.data.csrfToken)
+      location.replace('/')
+    } catch {
+      setLogoutError(true)
+    }
+  }
+
   const [open, setOpen] = useState(false)
   const trigger = useRef(null)
   const header = useRef(null)
@@ -53,18 +68,24 @@ function Navbar() {
             <path d={open ? 'M5 5L19 19M5 19L19 5' : 'M3 5H21M3 12H21M3 19H21'} />
           </svg>
         </button>
-        <nav id="navigation" aria-label="اصلی" onClick={() => setOpen(false)}
+        <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(false) }}
           className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
-          <a aria-current={!catalog ? 'page' : undefined} href="/">خانه</a>
+          <a aria-current={!catalog && !authPage ? 'page' : undefined} href="/">خانه</a>
           <a aria-current={catalog ? 'page' : undefined} href="/projects/">پروژه‌ها</a>
           <a href={django + '/freelancers/'}>فریلنسرها</a>
           <a href="/#categories">دسته‌بندی‌ها</a>
-          <a className="flex items-center gap-2 lg:ms-auto" href={django + '/dashboard/'}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>
-            </svg>
-            حساب کاربری
-          </a>
+          <div className="flex flex-wrap items-center gap-4 lg:ms-auto">
+            {user ? <>
+              <a className="max-w-36 truncate" href={django + (user.needs_role ? '/select-role/' : '/dashboard/')}>
+                {user.needs_role ? 'تکمیل حساب' : user.name || 'داشبورد'}
+              </a>
+              <button className="py-3 text-brand" onClick={signOut}>خروج</button>
+              {logoutError && <span role="alert">خروج ناموفق بود. صفحه را تازه کن.</span>}
+            </> : session.data ? <>
+              <a href="/login/">ورود</a>
+              <a href="/signup/">ثبت‌نام</a>
+            </> : <a href={django + '/dashboard/'}>حساب کاربری</a>}
+          </div>
         </nav>
       </div>
     </header>
@@ -72,10 +93,14 @@ function Navbar() {
 }
 
 export default function App() {
+  const session = useCatalog('/api/auth/session/')
+  useEffect(() => {
+    document.title = 'فریلنس‌مارکت | ' + (authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : catalog ? 'پروژه‌ها' : 'خانه')
+  }, [])
   return (
     <>
-      <Navbar />
-      {catalog ? <Catalog django={django} /> : <Home django={django} />}
+      <Navbar session={session} />
+      {authPage ? <Auth signup={authPage === 'signup'} session={session} django={django} /> : catalog ? <Catalog django={django} /> : <Home django={django} />}
     </>
   )
 }
