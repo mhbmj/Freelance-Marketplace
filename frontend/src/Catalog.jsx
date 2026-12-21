@@ -1,25 +1,10 @@
-import { useEffect, useState } from 'react'
-import { catalogRoute, fetchCatalog, linkTo } from './catalogApi.js'
+import useCatalog from './useCatalog'
+import { catalogRoute, linkTo } from './catalogApi.js'
 
 const number = new Intl.NumberFormat('fa-IR')
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
 const button = 'rounded-xl bg-brand px-6 py-3 text-center font-bold text-white hover:bg-pink-800'
 const field = 'min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm'
-
-function useCatalog(url) {
-  const [result, setResult] = useState({})
-  useEffect(() => {
-    if (!url) return
-    const controller = new AbortController()
-    fetchCatalog(url, controller.signal).then(data => {
-      if (!controller.signal.aborted) setResult({ data })
-    }).catch(error => {
-      if (!controller.signal.aborted) setResult({ error })
-    })
-    return () => controller.abort()
-  }, [url])
-  return result
-}
 
 function Filters({ filters }) {
   const { data, error } = useCatalog('/api/categories/')
@@ -82,21 +67,21 @@ export default function Catalog({ django }) {
   const missing = !url || (error?.cause === 404 && (detail || filters.has('page')))
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-      {detail ? <a className="mb-6 inline-block font-bold text-brand" href={linkTo(filters)}>→ بازگشت به نتایج</a> : <>
+      {detail ? <a className="mb-6 inline-block font-bold text-brand" href={filters.size ? linkTo(filters) : "/projects/"}>→ بازگشت به نتایج</a> : <>
         <h1 className="mb-6 text-3xl font-extrabold">جست‌وجوی پروژه‌ها</h1>
         <Filters filters={filters} />
       </>}
       {missing || error ? (
         <div role="alert" className="my-10 space-y-4">
           <p>{missing ? 'پروژه یا صفحه پیدا نشد.' : error.cause === 400 ? 'فیلترهای جست‌وجو معتبر نیستند.' : 'دریافت اطلاعات پروژه‌ها ممکن نشد.'}</p>
-          <a href="?" className="text-brand">همه پروژه‌ها</a>
+          <a href="/projects/" className="text-brand">همه پروژه‌ها</a>
           {!missing && <button className="ms-5 underline" onClick={() => window.location.reload()}>تلاش دوباره</button>}
         </div>
       ) : !data ? <p role="status" className="my-8">در حال دریافت اطلاعات…</p>
         : detail ? <Project project={data} detail django={django} /> : <>
           <div className="my-6 flex justify-between text-sm">
             <p role="status">{data.count ? number.format(data.count) + ' پروژه' : 'پروژه‌ای پیدا نشد. عبارت جست‌وجو را تغییر بده.'}</p>
-            {filters.size > 0 && <a className="shrink-0 text-brand" href="?">پاک کردن فیلترها</a>}
+            {filters.size > 0 && <a className="shrink-0 text-brand" href="/projects/">پاک کردن فیلترها</a>}
           </div>
           <div className="grid gap-5 md:grid-cols-2">
             {data.results.map(project => <Project key={project.id} project={project} filters={filters} />)}
