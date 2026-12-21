@@ -24,6 +24,7 @@ from .models import (
     Message, MessageAttachment, ProjectReview, ProjectSubmission, ACTIVE_PROJECT_STATUSES
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
+from .project_queries import open_projects
 from .rate_limit import (
     is_login_rate_limited,
     record_login_failed_attempt,
@@ -1002,26 +1003,11 @@ def welcome_view(request):
 
 def projects_list_view(request):
     """صفحه لیست تمام پروژه‌های باز با نوار افقی فیلتر و قابلیت جستجو"""
-    projects = Project.objects.filter(status='OPEN').select_related('employer').prefetch_related('projectskill_set__skill', 'projectcategory_set__category').order_by('-created_at')
-
     query = request.GET.get('q', '').strip()
-    if query:
-        matching_skills = ProjectSkill.objects.filter(skill__name__icontains=query).values('project_id')
-        projects = projects.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-            | Q(id__in=matching_skills) | Q(employer__username__icontains=query)
-            | Q(employer__first_name__icontains=query) | Q(employer__last_name__icontains=query)
-        )
-
-    # ۲. فیلتر دسته‌بندی
-    category_id = request.GET.get('category', '').strip()
-    if category_id and category_id.isdigit():
-        projects = projects.filter(projectcategory__category_id=int(category_id))
-
-    # ۳. فیلتر نوع قیمت‌گذاری (ثابت یا ساعتی)
+    raw_category = request.GET.get('category', '').strip()
+    category_id = int(raw_category) if raw_category.isdecimal() and len(raw_category) <= 18 else None
     pricing_type = request.GET.get('pricing_type', '').strip()
-    if pricing_type in ['FIXED_PRICE', 'HOURLY']:
-        projects = projects.filter(pricing_type=pricing_type)
+    projects = open_projects(query, category_id, pricing_type)
 
     categories = Category.objects.all().order_by('id')
 
@@ -1033,7 +1019,7 @@ def projects_list_view(request):
         'projects': projects,
         'categories': categories,
         'query': query,
-        'selected_category': int(category_id) if category_id and category_id.isdigit() else None,
+        'selected_category': category_id,
         'selected_pricing_type': pricing_type,
         'search_skills': Skill.objects.filter(projectskill__project__status='OPEN').order_by('name').distinct(),
         'total_count': projects.count(),

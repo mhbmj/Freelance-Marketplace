@@ -8,5 +8,8 @@ urlpatterns = [
     path('', include('accounts.urls')),
 ]
 
+if 'rest_framework' in settings.INSTALLED_APPS:
+    urlpatterns.append(path('api/', include('accounts.api')))
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
