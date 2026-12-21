@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen bg-gradient-to-bl from-pink-50 via-white to-rose-50 text-slate-900;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-brand;
+  }
+}
