@@ -1097,7 +1097,8 @@ def project_detail_view(request, project_id):
     })
 
 
-def categories_view(request):
+@require_http_methods(['GET', 'HEAD'])
+def categories_view(request, *, react=False):
     """صفحه لیست دسته‌بندی‌ها و مهارت‌ها مطابق با تصویر ۲۸ پونیشا (ponisha.ir/categories)"""
     categories_data = [
         {
@@ -1179,6 +1180,9 @@ def categories_view(request):
             ]
         },
     ]
+
+    if react:
+        return JsonResponse({'groups': categories_data})
 
     initials = "MA"
     if request.user.is_authenticated and request.user.first_name and request.user.last_name:

@@ -32,6 +32,7 @@ urlpatterns = [
     path('projects/<int:project_id>/edit/', views.project_edit_view, name='project_edit'),
     path('proposals/<int:proposal_id>/withdraw/', views.withdraw_proposal_view, name='proposal_withdraw'),
     path('proposals/<int:proposal_id>/review/', views.review_proposal_view, name='proposal_review'),
+    path('api/categories/skills/', views.categories_view, {'react': True}, name='api-category-skills'),
     path('categories/', views.categories_view, name='categories'),
     path('api/freelancers/', views.freelancers_list_view, {'react': True}, name='api-freelancers'),
     path('freelancers/', views.freelancers_list_view, name='freelancers_list'),

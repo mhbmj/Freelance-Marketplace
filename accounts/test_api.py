@@ -15,6 +15,14 @@ class CatalogTests(TestCase):
         ProjectCategory.objects.create(project=cls.project, category=cls.category)
         ProjectSkill.objects.create(project=cls.project, skill=Skill.objects.create(name='React'))
 
+    def test_public_skill_directory(self):
+        url = '/api/categories/skills/'
+        groups = self.client.get(url).json()['groups']
+        self.assertEqual(groups, self.client.get('/categories/').context['categories_data'])
+        self.assertEqual(len(groups), 6)
+        self.assertEqual(sum(len(group['skills']) for group in groups), 42)
+        self.assertEqual(self.client.post(url).status_code, 405)
+
     def test_guest_catalog(self):
         params = dict(q='react', category=self.category.pk, pricing_type='HOURLY')
         data = self.client.get('/api/projects/', params).json()

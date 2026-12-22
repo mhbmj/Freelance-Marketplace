@@ -1,7 +1,7 @@
+import { normalize } from './skillSearch'
 import { useId, useState } from 'react'
 
 const fa = value => value.toLocaleString('fa-IR')
-const normalize = text => text.trim().toLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک').replace(/[\s‌]+/g, ' ')
 
 function Mark({ kind }) {
   const paths = { check: 'M4 12l5 5L20 6', plus: 'M5 12h14M12 5v14', close: 'M6 6l12 12M6 18 18 6' }

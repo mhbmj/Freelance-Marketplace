@@ -4,7 +4,7 @@ import illustration from './workspace.svg'
 
 const money = new Intl.NumberFormat('fa-IR')
 
-export default function Home({ django }) {
+export default function Home() {
   const categories = useCatalog('/api/categories/')
   const projects = useCatalog('/api/projects/')
   return (
@@ -28,7 +28,7 @@ export default function Home({ django }) {
               {!categories.data && !categories.error && <ThreeDot label="در حال دریافت دسته‌بندی‌ها"/>}
               {categories.data?.map(item => <a key={item.id} className="rounded-full border border-pink-200 bg-white/80 px-3 py-2 hover:border-brand hover:text-brand"
                 href={'/projects/?category=' + item.id}>{item.name}</a>)}
-              {categories.error && <a className="text-brand" href={django + '/categories/'}>مشاهده در سایت اصلی</a>}
+              <a className="account-link" href="/categories/">همه دسته‌بندی‌ها و مهارت‌ها ←</a>
             </div>
           </div>
           <img src={illustration} width="500" height="376" alt="" className="mx-auto hidden w-full max-w-[500px] md:block" />
