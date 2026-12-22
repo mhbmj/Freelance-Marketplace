@@ -47,11 +47,17 @@ export function Field({ name, label, type = 'text', ...props }) {
       <label className="mb-1.5 block text-sm font-medium" htmlFor={name}>{label}</label>
       <div className="relative">
         <Control separateError id={name} name={name} type={visible ? 'text' : type} required
-          className={'w-full rounded-xl border border-slate-300 px-3 py-3 ' + (type === 'password' ? 'pl-20' : '')}
+          className={'w-full rounded-xl border border-slate-300 py-3 pr-3 ' + (type === 'password' ? 'pl-14' : 'pl-3')}
           {...props} />
-        {type === 'password' && <button type="button" className="absolute inset-y-0 left-1 px-2 text-sm text-brand"
+        {type === 'password' && <button type="button" className="absolute inset-y-0 left-1 grid w-11 place-items-center rounded-xl text-slate-600 hover:text-brand"
           aria-label={(visible ? 'پنهان کردن ' : 'نمایش ') + label} onClick={() => setVisible(!visible)}>
-          {visible ? 'پنهان' : 'نمایش'}
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {visible ? <path d="M3 3l18 18M9.5 5.3A10 10 0 0 1 12 5c6.5 0 10 7 10 7s-1 2-3 3.9M6.1 6.1C3.5 8 2 12 2 12s3.5 7 10 7c2.3 0 4.2-.8 5.9-1.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/> : <>
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </>}
+          </svg>
         </button>}
       </div>
       <FieldError name={name}/>
