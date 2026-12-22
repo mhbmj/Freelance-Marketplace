@@ -65,13 +65,17 @@ record_forms = {
 }
 
 
+def profile_percent(user, profile, skills):
+    return 30 + sum(points for value, points in (
+        (user.username, 15), (profile.bio, 15), (profile.location, 10), (skills, 15), (profile.avatar, 15)
+    ) if value)
+
+
 def profile_data(request):
     user = request.user
     profile = UserProfile.objects.filter(user=user).first() or UserProfile(user=user)
     skills = list(UserSkill.objects.filter(user=user).values_list('skill_id', flat=True))
-    percent = 30 + sum(points for value, points in (
-        (user.username, 15), (profile.bio, 15), (profile.location, 10), (skills, 15), (profile.avatar, 15)
-    ) if value)
+    percent = profile_percent(user, profile, skills)
     return JsonResponse({
         'name': f'{user.first_name} {user.last_name}'.strip(),
         'bio': profile.bio, 'professional_title': profile.professional_title,

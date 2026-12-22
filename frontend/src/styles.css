@@ -82,3 +82,12 @@
     50% { background-color: var(--dot-start); }
   }
 }
+
+@layer components {
+  .dashboard-layout {
+    @apply grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)];
+  }
+  .dashboard-avatar {
+    @apply grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white text-lg font-bold text-brand ring-2 ring-white;
+  }
+}

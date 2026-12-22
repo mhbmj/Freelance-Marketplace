@@ -175,6 +175,36 @@ def switch_role_view(request):
     return JsonResponse({'status': 'error', 'message': 'درخواست نامعتبر است.'}, status=400)
 
 
+def dashboard_conversations(user, selected_key):
+    conversations = {}
+    inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
+        message_type='PROJECT_UPDATE',
+    ).select_related(
+        'sender', 'receiver', 'project', 'attachment'
+    ).defer('attachment__data').order_by('-created_at', '-pk')
+    for message in inbox:
+        partner = message.receiver if message.sender_id == user.pk else message.sender
+        key = f'{message.project_id or 0}-{partner.pk}'
+        if key not in conversations:
+            conversations[key] = {'key': key, 'partner': partner, 'latest': message, 'messages': []}
+        conversations[key]['messages'].append(message)
+    selected_conversation = conversations.get(selected_key)
+    if selected_conversation is None:
+        selected_conversation = next(iter(conversations.values()), None)
+    can_reply_to_conversation = False
+    if selected_conversation:
+        selected_conversation['messages'].reverse()
+        project_id = selected_conversation['latest'].project_id
+        partner_id = selected_conversation['partner'].pk
+        if project_id:
+            can_reply_to_conversation = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
+                Q(project__employer=user, freelancer_id=partner_id)
+                | Q(project__employer_id=partner_id, freelancer=user)
+            ).exists()
+
+    return conversations, selected_conversation, can_reply_to_conversation
+
+
 @login_required
 def dashboard_view(request):
     """داشبورد اصلی پلتفرم فریلنسری: نمایش پروژه‌های من (با وضعیت پیش‌نویس/باز)، پیشنهادات و اتاق کار"""
@@ -234,33 +264,11 @@ def dashboard_view(request):
         project_announcements = Message.objects.filter(
             receiver=user, message_type='PROJECT_UPDATE',
         ).select_related('project').order_by('-created_at', '-pk')
-    conversations = {}
-    selected_conversation = None
-    can_reply_to_conversation = False
+    conversations, selected_conversation, can_reply_to_conversation = {}, None, False
     if active_section == 'messages':
-        inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
-            message_type='PROJECT_UPDATE',
-        ).select_related(
-            'sender', 'receiver', 'project', 'attachment'
-        ).defer('attachment__data').order_by('-created_at', '-pk')
-        for message in inbox:
-            partner = message.receiver if message.sender_id == user.pk else message.sender
-            key = f'{message.project_id or 0}-{partner.pk}'
-            if key not in conversations:
-                conversations[key] = {'key': key, 'partner': partner, 'latest': message, 'messages': []}
-            conversations[key]['messages'].append(message)
-        selected_conversation = conversations.get(request.GET.get('conversation'))
-        if selected_conversation is None:
-            selected_conversation = next(iter(conversations.values()), None)
-        if selected_conversation:
-            selected_conversation['messages'].reverse()
-            project_id = selected_conversation['latest'].project_id
-            partner_id = selected_conversation['partner'].pk
-            if project_id:
-                can_reply_to_conversation = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
-                    Q(project__employer=user, freelancer_id=partner_id)
-                    | Q(project__employer_id=partner_id, freelancer=user)
-                ).exists()
+        conversations, selected_conversation, can_reply_to_conversation = dashboard_conversations(
+            user, request.GET.get('conversation')
+        )
 
     profile, _ = UserProfile.objects.get_or_create(user=user)
     initials = user.initials
@@ -448,6 +456,20 @@ def is_valid_project_attachment(attachment):
     }
 
 
+def send_project_message(request, project, partner_id):
+    content = request.POST.get('content', '').strip()
+    attachment = request.FILES.get('attachment')
+    if len(content) > 4000 or not (content or attachment):
+        return 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.'
+    if attachment and not is_valid_project_attachment(attachment):
+        return 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.'
+    message = project.messages.create(
+        sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
+    )
+    if attachment:
+        MessageAttachment.objects.create(message=message, filename=attachment.name, data=attachment.read())
+
+
 @login_required
 def project_workspace_view(request, project_id):
     with transaction.atomic():
@@ -481,20 +503,9 @@ def project_workspace_view(request, project_id):
             return redirect(reverse('project_workspace', args=[project.pk]) + '#project-review')
 
         if request.method == 'POST' and request.POST.get('action') == 'send_message':
-            content = request.POST.get('content', '').strip()
-            attachment = request.FILES.get('attachment')
-            if len(content) > 4000 or not (content or attachment):
-                messages.error(request, 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.')
-            elif attachment and not is_valid_project_attachment(attachment):
-                messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.')
-            else:
-                message = project.messages.create(
-                    sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
-                )
-                if attachment:
-                    MessageAttachment.objects.create(
-                        message=message, filename=attachment.name, data=attachment.read(),
-                    )
+            error = send_project_message(request, project, partner_id)
+            if error:
+                messages.error(request, error)
             if request.POST.get('source') == 'dashboard':
                 return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
             return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')

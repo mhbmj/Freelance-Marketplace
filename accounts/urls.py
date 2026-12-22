@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import dashboard_api, views
 
 urlpatterns = [
     path('', views.home_view, name='home'),
@@ -9,6 +9,7 @@ urlpatterns = [
     path('switch-role/', views.switch_role_view, name='switch_role'),
     path('onboarding/categories/', views.onboarding_categories_view, name='onboarding_categories'),
     path('onboarding/skills/', views.onboarding_skills_view, name='onboarding_skills'),
+    path('api/dashboard/', dashboard_api.dashboard, name='api-dashboard'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
     path('dashboard/notifications/', views.notifications_redirect_view, name='dashboard_notifications'),
     path('dashboard/messages/', views.messages_redirect_view, name='dashboard_messages'),

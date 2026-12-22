@@ -160,6 +160,6 @@ export default function Profile({ data, user, token, django }) {
       </div>
     </section>
     {Object.keys(sections).map(kind => <Records key={kind} kind={kind} token={token} records={data[kind]}/>)}
-    <a className="account-link" href={django + '/dashboard/'}>مشاهده پروژه‌های من در داشبورد ←</a>
+    <a className="account-link" href="/dashboard/?tab=my_projects">مشاهده پروژه‌های من در داشبورد ←</a>
   </div>
 }

@@ -40,7 +40,7 @@ export function Field({ name, label, errors, type = 'text', ...props }) {
   )
 }
 
-export default function Auth({ signup, session, django }) {
+export default function Auth({ signup, session }) {
   const [strength, setStrength] = useState(null)
   const level = strengthLevels[strength]
   const [errors, setErrors] = useState({})
@@ -67,7 +67,7 @@ export default function Auth({ signup, session, django }) {
         <h1 className="mb-6 text-2xl font-extrabold">{data?.user ? 'حساب کاربری' : signup ? 'ساخت حساب کاربری' : 'ورود به فریلنس‌مارکت'}</h1>
         {error ? <p role="alert">اتصال به سرور برقرار نشد. <a className="text-brand" href="">تلاش دوباره</a></p>
           : !data ? <div><ThreeDot label="در حال بررسی حساب…"/></div>
-          : data.user ? <a className="text-brand" href={data.user.needs_role ? '/select-role/' : django + '/dashboard/'}>{data.user.needs_role ? 'تکمیل حساب کاربری' : 'رفتن به داشبورد'} ←</a>
+          : data.user ? <a className="text-brand" href={data.user.needs_role ? '/select-role/' : '/dashboard/'}>{data.user.needs_role ? 'تکمیل حساب کاربری' : 'رفتن به داشبورد'} ←</a>
           : <>
             <form method="post" className="space-y-4" onSubmit={submit}>
               {signup && <div className="grid gap-4 sm:grid-cols-2">
