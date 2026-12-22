@@ -27,6 +27,7 @@ urlpatterns = [
     path('proposals/<int:proposal_id>/withdraw/', views.withdraw_proposal_view, name='proposal_withdraw'),
     path('proposals/<int:proposal_id>/review/', views.review_proposal_view, name='proposal_review'),
     path('categories/', views.categories_view, name='categories'),
+    path('api/freelancers/', views.freelancers_list_view, {'react': True}, name='api-freelancers'),
     path('freelancers/', views.freelancers_list_view, name='freelancers_list'),
     path('terms/', views.terms_view, name='terms'),
     path('forgot-password/', views.forgot_password_view, name='forgot_password'),

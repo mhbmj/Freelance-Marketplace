@@ -1,6 +1,9 @@
 import datetime
 from pathlib import PurePath
 from django import forms
+from django.core.paginator import Paginator
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
@@ -1168,7 +1171,24 @@ def categories_view(request):
     })
 
 
-def freelancers_list_view(request):
+def freelancer_summary(member, viewer):
+    profile = getattr(member, 'userprofile', None)
+    return {
+        'id': member.pk, 'name': member.full_name or member.username,
+        'username': member.username, 'initials': member.initials, 'avatar': member.avatar_url,
+        'title': profile.professional_title if profile else '',
+        'location': profile.location if profile else '',
+        'bio': (profile.bio or '')[:180] if profile else '',
+        'rating': member.average_rating, 'reviews': member.rating_count,
+        'skills': [link.skill.name for link in member.userskill_set.all()],
+        'images': [{'url': item.file.url, 'title': item.title} for item in member.image_portfolios[:8]],
+        'self': member.pk == viewer.pk,
+    }
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def freelancers_list_view(request, *, react=False):
     """صفحه لیست تمام فریلنسرهای فعال در دیتابیس با امکان جستجو، مشاهده مهارت‌ها و دعوت به همکاری"""
     freelancers = User.objects.filter(role='FREELANCER').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
     freelancers = freelancers.annotate(
@@ -1196,22 +1216,33 @@ def freelancers_list_view(request):
     # مدیریت ارسال دعوت‌نامه همکاری
     if request.method == 'POST':
         if not request.user.is_authenticated:
+            if react:
+                return JsonResponse({'error': 'ابتدا وارد حساب خود شوید.'}, status=401)
             messages.error(request, 'برای ارسال دعوت‌نامه همکاری، ابتدا وارد حساب کاربری خود شوید.')
             return redirect('login')
 
         freelancer_id = request.POST.get('freelancer_id')
-        target_freelancer = get_object_or_404(User, pk=freelancer_id, role='FREELANCER')
+        if not (freelancer_id and freelancer_id.isascii() and freelancer_id.isdecimal()
+                and len(freelancer_id) <= 19 and int(freelancer_id) < 2**63):
+            return JsonResponse({'error': 'شناسه فریلنسر نامعتبر است.'}, status=400)
+        target_freelancer = User.objects.filter(pk=freelancer_id, role='FREELANCER').first()
+        if not target_freelancer:
+            return JsonResponse({'error': 'فریلنسر پیدا نشد.'}, status=404)
 
         if request.user.id == target_freelancer.id:
+            if react:
+                return JsonResponse({'error': 'امکان دعوت از خودتان وجود ندارد.'}, status=400)
             messages.warning(request, 'شما نمی‌توانید برای خودتان دعوت‌نامه همکاری ارسال کنید.')
             return redirect('freelancers_list')
 
         project_id = request.POST.get('project_id')
         project = None
         if project_id:
-            if project_id.isascii() and project_id.isdecimal() and len(project_id) <= 19:
+            if project_id.isascii() and project_id.isdecimal() and len(project_id) <= 19 and int(project_id) < 2**63:
                 project = Project.objects.filter(pk=project_id, employer=request.user, status='OPEN').first()
             if project is None:
+                if react:
+                    return JsonResponse({'error': 'یکی از پروژه‌های باز خودتان را انتخاب کنید.'}, status=400)
                 messages.error(request, 'برای دعوت، یکی از پروژه‌های باز خودتان را انتخاب کنید.')
                 return redirect('freelancers_list')
 
@@ -1223,6 +1254,8 @@ def freelancers_list_view(request):
             content=request.POST.get('message', '').strip() or 'از شما برای همکاری دعوت شده است.',
             message_type='SYSTEM',
         )
+        if react:
+            return JsonResponse({'sent': True})
         messages.success(request, f'دعوت‌نامه همکاری با موفقیت برای {target_freelancer.full_name or target_freelancer.username} ارسال شد!')
 
         return redirect('freelancers_list')
@@ -1231,6 +1264,14 @@ def freelancers_list_view(request):
     employer_projects = []
     if request.user.is_authenticated:
         employer_projects = Project.objects.filter(employer=request.user, status='OPEN')
+
+    if react:
+        page = Paginator(freelancers, 12).get_page(request.GET.get('page'))
+        return JsonResponse({
+            'count': page.paginator.count, 'page': page.number, 'pages': page.paginator.num_pages,
+            'results': [freelancer_summary(member, request.user) for member in page],
+            'projects': list(employer_projects.values('id', 'title')) if request.user.is_authenticated else [],
+        })
 
     initials = "MA"
     if request.user.is_authenticated and request.user.first_name and request.user.last_name:
