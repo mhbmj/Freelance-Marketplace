@@ -60,7 +60,7 @@ function Project({ project, detail, filters }) {
   )
 }
 
-export default function Catalog({ django }) {
+export default function Catalog() {
   const [params, update] = useLiveSearch()
   const { filters, detail, url } = catalogRoute(params, location.pathname)
   const { data, error } = useCatalog(url)
@@ -81,7 +81,7 @@ export default function Catalog({ django }) {
       ) : !data ? <div className="my-8"><ThreeDot label="در حال دریافت اطلاعات…"/></div>
         : detail ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <Project project={data} detail />
-          <ProjectProposals key={data.id} project={data} django={django} />
+          <ProjectProposals key={data.id} project={data} />
         </div> : <>
           <div className="my-6 flex justify-between text-sm">
             <p role="status">{data.count ? number.format(data.count) + ' پروژه' : 'پروژه‌ای پیدا نشد. عبارت جست‌وجو را تغییر بده.'}</p>

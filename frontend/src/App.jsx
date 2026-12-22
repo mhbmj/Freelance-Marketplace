@@ -1,3 +1,4 @@
+import ProjectWorkspace from './ProjectWorkspace'
 import ProjectEditor from './ProjectEditor'
 import Dashboard from './Dashboard'
 import PublicProfile from './PublicProfile'
@@ -14,8 +15,9 @@ const django = import.meta.env.VITE_DJANGO_ORIGIN || 'http://127.0.0.1:8001'
 const publicId = /^\/users\/(\d+)\/?$/.exec(location.pathname)?.[1]
 const dashboard = /^\/dashboard(?:\/(?:messages|notifications))?\/?$/.test(location.pathname)
 const directory = /^\/freelancers\/?$/.test(location.pathname)
+const workspace = /^\/projects\/(\d+)\/workspace\/?$/.exec(location.pathname)
 const editor = /^\/projects\/(?:new|(\d+)\/edit)\/?$/.exec(location.pathname)
-const catalog = !editor && location.pathname.startsWith('/projects') ||
+const catalog = !workspace && !editor && location.pathname.startsWith('/projects') ||
   location.pathname === '/' && ['q', 'category', 'pricing_type', 'page', 'project'].some(key => new URLSearchParams(location.search).has(key))
 
 const accountPage = location.pathname.replace(/^\/|\/$/g, '')
@@ -81,7 +83,7 @@ function Navbar({ session }) {
         </button>
         <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(false) }}
           className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
-          <a aria-current={!editor && !dashboard && !publicId && !directory && !catalog && !authPage && !accountTitle ? 'page' : undefined} href="/">خانه</a>
+          <a aria-current={!workspace && !editor && !dashboard && !publicId && !directory && !catalog && !authPage && !accountTitle ? 'page' : undefined} href="/">خانه</a>
           <a aria-current={catalog ? 'page' : undefined} href="/projects/">پروژه‌ها</a>
           <a aria-current={directory || publicId ? 'page' : undefined} href="/freelancers/">فریلنسرها</a>
           <a href="/#categories">دسته‌بندی‌ها</a>
@@ -107,17 +109,18 @@ function Navbar({ session }) {
 export default function App() {
   const session = useCatalog('/api/auth/session/')
   useEffect(() => {
-    document.title = 'فریلنس‌مارکت | ' + (accountTitle || (authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : editor ? (editor[1] ? 'ویرایش پروژه' : 'ثبت پروژه') : dashboard ? 'داشبورد' : publicId ? 'پروفایل عمومی' : directory ? 'فریلنسرها' : catalog ? 'پروژه‌ها' : 'خانه'))
+    document.title = 'فریلنس‌مارکت | ' + (accountTitle || (workspace ? 'فضای کاری' : authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : editor ? (editor[1] ? 'ویرایش پروژه' : 'ثبت پروژه') : dashboard ? 'داشبورد' : publicId ? 'پروفایل عمومی' : directory ? 'فریلنسرها' : catalog ? 'پروژه‌ها' : 'خانه'))
   }, [])
   return (
     <>
       <Navbar session={session} />
       {accountTitle ? <Account page={accountPage} session={session} django={django} />
+        : workspace ? <ProjectWorkspace id={workspace[1]} django={django} />
         : editor ? <ProjectEditor session={session} id={editor[1]} />
         : dashboard ? <Dashboard session={session} django={django} />
         : publicId ? <PublicProfile id={publicId} django={django} />
         : directory ? <Freelancers django={django} session={session} profileBase="/users/" />
-        : authPage ? <Auth signup={authPage === 'signup'} session={session} /> : catalog ? <Catalog django={django} /> : <Home django={django} />}
+        : authPage ? <Auth signup={authPage === 'signup'} session={session} /> : catalog ? <Catalog /> : <Home django={django} />}
     </>
   )
 }

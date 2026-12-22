@@ -7,7 +7,7 @@ import useCatalog from './useCatalog'
 const button = 'block w-full rounded-xl bg-brand px-4 py-3 text-center font-bold text-white hover:bg-pink-800 disabled:opacity-50'
 const fa = value => Number(value).toLocaleString('fa-IR')
 
-export default function ProjectProposals({ project, django }) {
+export default function ProjectProposals({ project }) {
   const url = '/api/projects/' + project.id + '/proposals/'
   const { data, error } = useCatalog(url)
   const [saved, setSaved] = useState(null)
@@ -74,7 +74,7 @@ export default function ProjectProposals({ project, django }) {
     </div>
     {started ? <div className="space-y-3">
       <p role="status" className="font-bold text-teal-800">پیشنهاد پذیرفته شد و پروژه در حال انجام است.</p>
-      <a className={button} href={django + '/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>
+      <a className={button} href={'/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>
     </div> : <p className="text-teal-800" role="status">
       {saved ? (bids.owner ? 'پیشنهاد رد شد.' : 'پیشنهاد شما ثبت شد.') : 'باز برای پیشنهاد'}
     </p>}

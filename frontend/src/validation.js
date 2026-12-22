@@ -21,6 +21,7 @@ export function fieldError(field, fields) {
   if (type === 'radio') return required && !read(name) ? 'یکی از گزینه‌ها را انتخاب کنید.' : ''
   if (name === 'bid_amount' || name === 'budget') return amountError(value)
   if (validity.badInput) return 'یک عدد معتبر وارد کنید.'
+  if (name === 'result_url' && !value && !fields.namedItem('attachment')?.files.length) return 'لینک خروجی را وارد کنید یا فایل تحویل را پیوست کنید.'
   if (name === 'content' && !value && !fields.namedItem('attachment')?.files.length) return 'متن پیام را بنویسید یا یک فایل پیوست کنید.'
   if (!value) return required ? 'تکمیل این فیلد الزامی است.' : ''
   if (type === 'file' && files.length) {

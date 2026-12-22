@@ -20,6 +20,7 @@ from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
 from .proposal_api import decide_proposal
+from .workspace_api import workspace_data
 from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 
 from .models import (
@@ -417,6 +418,33 @@ def send_project_message(request, project, partner_id):
 
 @login_required
 def project_workspace_view(request, project_id):
+    return _workspace(request, project_id, react=False)
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def workspace_api(request, project_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'ابتدا وارد حساب شوید.'}, status=401)
+    if project_id > 2**63 - 1:
+        return JsonResponse({'error': 'پروژه پیدا نشد.'}, status=404)
+    return _workspace(request, project_id, react=True)
+
+
+def _workspace(request, project_id, *, react):
+    def fail(text, field='__all__', status=400):
+        if react:
+            return JsonResponse({'errors': {field: [text]}}, status=status)
+        messages.error(request, text)
+        return redirect('project_workspace', project_id=project_id)
+
+    def saved(text='', anchor=''):
+        if react:
+            return JsonResponse({'saved': True})
+        if text:
+            messages.success(request, text)
+        return redirect(reverse('project_workspace', args=[project_id]) + anchor)
+
     with transaction.atomic():
         projects = Project.objects.all()
         if request.method == 'POST':
@@ -433,27 +461,27 @@ def project_workspace_view(request, project_id):
             feedback = request.POST.get('feedback', '').strip()
             rating = request.POST.get('rating')
             if project.status != 'COMPLETED' or partner_id == request.user.pk:
-                messages.error(request, 'ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.')
-            elif rating not in ('1', '2', '3', '4', '5') or len(feedback) > 2000:
-                messages.error(request, 'امتیاز باید بین ۱ تا ۵ و متن نظر حداکثر ۲۰۰۰ حرف باشد.')
-            else:
-                _, created = ProjectReview.objects.get_or_create(
-                    project=project, author=request.user,
-                    defaults={'recipient_id': partner_id, 'rating': int(rating), 'feedback': feedback},
-                )
-                if created:
-                    messages.success(request, 'نظر شما ثبت شد.')
-                else:
-                    messages.error(request, 'قبلاً برای این پروژه نظر ثبت کرده‌اید.')
-            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-review')
+                return fail('ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.', status=409)
+            if rating not in ('1', '2', '3', '4', '5'):
+                return fail('امتیاز باید بین ۱ تا ۵ باشد.', 'rating')
+            if len(feedback) > 2000:
+                return fail('متن نظر حداکثر ۲۰۰۰ حرف است.', 'feedback')
+            _, created = ProjectReview.objects.get_or_create(
+                project=project, author=request.user,
+                defaults={'recipient_id': partner_id, 'rating': int(rating), 'feedback': feedback},
+            )
+            if not created:
+                return fail('قبلاً برای این پروژه نظر ثبت کرده‌اید.', status=409)
+            return saved('نظر شما ثبت شد.', '#project-review')
 
         if request.method == 'POST' and request.POST.get('action') == 'send_message':
             error = send_project_message(request, project, partner_id)
             if error:
-                messages.error(request, error)
-            if request.POST.get('source') == 'dashboard':
+                return fail(error, 'attachment' if 'attachment' in request.FILES and
+                            len(request.POST.get('content', '').strip()) <= 4000 else 'content')
+            if not react and request.POST.get('source') == 'dashboard':
                 return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
-            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
+            return saved(anchor='#project-conversation')
 
         submissions = project.submissions.defer('attachment_data')
         latest = submissions.first()
@@ -477,14 +505,14 @@ def project_workspace_view(request, project_id):
                     if result_url and not result_url.lower().startswith(('http://', 'https://')):
                         raise ValidationError('Invalid result URL scheme')
                 except ValidationError:
-                    messages.error(request, 'لینک معتبر خروجی کار را وارد کنید.')
+                    return fail('لینک معتبر خروجی کار را وارد کنید.', 'result_url')
                 else:
                     if not description:
-                        messages.error(request, 'توضیحات کار انجام‌شده را وارد کنید.')
+                        return fail('توضیحات کار انجام‌شده را وارد کنید.', 'description')
                     elif not (result_url or attachment):
-                        messages.error(request, 'لینک خروجی یا فایل تحویل را وارد کنید.')
+                        return fail('لینک خروجی یا فایل تحویل را وارد کنید.', 'result_url')
                     elif attachment and not is_valid_project_attachment(attachment):
-                        messages.error(request, 'فایل تحویل باید از نوع مجاز و حداکثر ۲۰ مگابایت باشد.')
+                        return fail('فایل تحویل باید از نوع مجاز و حداکثر ۲۰ مگابایت باشد.', 'attachment')
                     else:
                         project.submissions.create(
                             description=description, result_url=result_url,
@@ -501,12 +529,12 @@ def project_workspace_view(request, project_id):
                     latest.revision_note = description
                     next_status = 'REVISION_REQUESTED'
                 else:
-                    messages.error(request, 'برای درخواست اصلاح، توضیحات را وارد کنید.')
+                    return fail('برای درخواست اصلاح، توضیحات را وارد کنید.', 'description')
                 if next_status:
                     latest.reviewed_at = timezone.now()
                     latest.save(update_fields=['status', 'revision_note', 'reviewed_at'])
             else:
-                messages.error(request, 'این عملیات برای نقش شما یا وضعیت فعلی پروژه مجاز نیست.')
+                return fail('این عملیات برای نقش شما یا وضعیت فعلی پروژه مجاز نیست.', status=409)
 
             if next_status:
                 project.status = next_status
@@ -524,8 +552,7 @@ def project_workspace_view(request, project_id):
                     sender=request.user, receiver_id=partner_id,
                     message_type='PROJECT_UPDATE', subject=subject, content=content,
                 )
-                messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
-            return redirect('project_workspace', project_id=project.pk)
+                return saved('وضعیت پروژه به‌روزرسانی شد.')
 
     conversation = project.messages.filter(message_type='DIRECT').filter(
         Q(sender=request.user, receiver_id=partner_id) | Q(sender_id=partner_id, receiver=request.user)
@@ -536,6 +563,10 @@ def project_workspace_view(request, project_id):
                   if message.receiver_id == request.user.pk and not message.is_read]
     if unread_ids:
         conversation.filter(pk__in=unread_ids, receiver=request.user).update(is_read=True)
+
+    if react:
+        return JsonResponse(workspace_data(request, project, proposal, submissions, can_submit,
+                                           can_review, conversation_messages, len(unread_ids)))
 
     return render(request, 'accounts/project_workspace.html', {
         'project': project,

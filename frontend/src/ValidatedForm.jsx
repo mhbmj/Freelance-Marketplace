@@ -38,7 +38,8 @@ export default function ValidatedForm({ onSubmit, onChange, children, errorState
       else delete next[input.name]
     }
     validate(field)
-    const other = related[field.name] && fields.namedItem(related[field.name])
+    const other = field.name === 'attachment' && fields.namedItem('result_url') ||
+      (related[field.name] && fields.namedItem(related[field.name]))
     if (other && (other.value || errors[other.name])) validate(other)
     setErrors(next)
   }

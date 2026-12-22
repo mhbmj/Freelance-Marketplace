@@ -4,13 +4,14 @@ import ThreeDot from './ThreeDot'
 
 const time = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
 
-function Message({ item, submit, pending, django }) {
+export function Message({ item, submit, pending, django }) {
   return <article className={'w-fit max-w-[95%] space-y-2 rounded-2xl p-4 text-sm sm:max-w-[85%] ' + (item.mine ? 'bg-pink-50' : 'ms-auto bg-slate-50')}>
     {item.subject && <h3 className="font-bold">{item.subject}</h3>}
     <p className="whitespace-pre-line leading-7">{item.content}</p>
     {item.file && <a className="account-link" href={django + '/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
     <div className="flex flex-wrap items-center gap-3">
       <time className="text-xs text-slate-600" dateTime={item.date}>{time.format(new Date(item.date))}</time>
+      {item.mine && item.read != null && <span className="text-xs text-slate-600">{item.read ? 'خوانده‌شده' : 'خوانده‌نشده'}</span>}
       {item.unread && <button className="account-link" disabled={!!pending} onClick={() => submit('read', item.id)}>
         {pending === 'read' + item.id ? <ThreeDot/> : 'علامت‌گذاری به‌عنوان خوانده‌شده'}
       </button>}
@@ -24,7 +25,7 @@ export function Notices(props) {
     {!props.data.notices.length && <p>هنوز اطلاعیه‌ای نداری.</p>}
     <div className="space-y-5">{props.data.notices.map(item => <div key={item.id}>
       <Message {...props} item={item}/>
-      {item.projectId && <a className="account-link" href={props.django + '/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
+      {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
     </div>)}</div>
   </section>
 }
@@ -59,7 +60,7 @@ export function Inbox(props) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
             <a href={'/users/' + active.partnerId + '/'} className="font-bold hover:text-brand">{active.partner}</a>
-            {projectId && <a className="account-link" href={django + '/projects/' + projectId + (data.canReply ? '/workspace/' : '/')}>{active.project}</a>}
+            {projectId && <a className="account-link" href={(data.canReply ? '' : django) + '/projects/' + projectId + (data.canReply ? '/workspace/' : '/')}>{active.project}</a>}
           </div>
           <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
             {data.messages.map(item => <Message key={item.id} item={item} {...props}/>)}

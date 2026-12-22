@@ -12,7 +12,8 @@ const button = 'rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white hover
 function Entry({ item, kind, django, submit, pending }) {
   const bid = kind === 'proposals'
   const own = kind === 'my_projects'
-  const legacyUrl = django + '/projects/' + (bid ? item.projectId : item.id) + '/'
+  const path = '/projects/' + (bid ? item.projectId : item.id) + '/'
+  const legacyUrl = django + path
   const url = !bid && item.status === 'OPEN' ? '/projects/?project=' + item.id : legacyUrl
   const action = bid ? 'withdraw' : 'publish'
   const label = bid ? 'پس گرفتن پیشنهاد' : 'انتشار پروژه'
@@ -36,7 +37,7 @@ function Entry({ item, kind, django, submit, pending }) {
       {bid && item.duration != null && <span>مدت تخمینی · {fa(item.duration)} روز</span>}
     </div>
     <div className="flex flex-wrap items-center gap-4">
-      {(item.workspace || (bid && item.status === 'ACCEPTED')) && <a className={button} href={legacyUrl + 'workspace/'}>ورود به فضای کاری</a>}
+      {(item.workspace || (bid && item.status === 'ACCEPTED')) && <a className={button} href={path + 'workspace/'}>ورود به فضای کاری</a>}
       {((own && item.status === 'DRAFT') || (bid && item.status === 'PENDING')) &&
         <button disabled={!!pending} className={button} onClick={confirmAction}>
           {pending === action + item.id ? <ThreeDot inverse/> : label}
