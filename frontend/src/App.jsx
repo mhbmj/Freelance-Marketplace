@@ -58,7 +58,7 @@ function ProposalAlerts() {
   }, [])
 
   const label = count ? count.toLocaleString('fa-IR') + ' پیشنهاد در انتظار بررسی' : 'اطلاعیه‌ها'
-  return <a className="relative order-1 ms-auto grid size-10 shrink-0 place-items-center rounded-xl bg-pink-50 text-brand hover:bg-pink-100 lg:ms-0"
+  return <a className="relative grid size-10 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-slate-50 hover:text-brand"
     href="/dashboard/?section=announcements" aria-label={label} title={label}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8ZM10 21a3 3 0 0 0 4 0"/>
@@ -70,74 +70,130 @@ function ProposalAlerts() {
   </a>
 }
 
+function AccountMenu({ user, token, expanded, toggle, trigger }) {
+  const name = user.name?.trim() || user.username || 'حساب کاربری'
+  const role = user.needs_role ? 'تکمیل حساب' : user.role === 'EMPLOYER' ? 'کارفرما' : 'فریلنسر'
+  const item = 'flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-brand'
+  return <div className="relative shrink-0">
+    <button ref={trigger} type="button" aria-expanded={expanded} aria-controls="account-menu"
+      aria-label={`حساب کاربری ${name}، ${role}`} onClick={toggle}
+      className="group flex items-center gap-2 rounded-full text-start lg:rounded-xl lg:p-1 lg:hover:bg-slate-50">
+      <span className="grid size-10 place-items-center rounded-full bg-pink-50 text-lg font-bold text-brand group-hover:bg-pink-100" aria-hidden="true">
+        {Array.from(name)[0]}
+      </span>
+      <span className="hidden lg:grid lg:gap-0.5">
+        <bdi className="max-w-28 truncate text-sm font-bold xl:max-w-36">{name}</bdi>
+        <span className="text-xs text-slate-500">{role}</span>
+      </span>
+      <svg className={'hidden text-slate-500 lg:block' + (expanded ? ' rotate-180' : '')} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </button>
+    <div id="account-menu" hidden={!expanded}
+      className="absolute -left-12 top-full mt-2 max-h-[calc(100dvh-84px)] w-60 max-w-[calc(100vw-4rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-2 text-sm font-medium shadow-xl shadow-slate-900/10 lg:left-0">
+      <div className="mx-3 mb-1 border-b border-slate-100 py-3">
+        <bdi className="block font-bold [overflow-wrap:anywhere]">{name}</bdi>
+        <div className="mt-1 text-xs text-slate-500">{role}</div>
+      </div>
+      {user.needs_role ? <a className={item} href="/select-role/">تکمیل حساب</a> : <>
+        <a className={item} aria-current={dashboard ? 'page' : undefined} href="/dashboard/">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+          </svg>
+          داشبورد
+        </a>
+        <a className={item} href="/profile/">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/>
+          </svg>
+          پروفایل من
+        </a>
+      </>}
+      <div className="mt-1 border-t border-slate-100 pt-1 [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:gap-3 [&_button]:rounded-xl [&_button]:px-3 [&_button:hover]:bg-pink-50">
+        <LogoutButton token={token}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/>
+          </svg>
+          خروج از حساب
+        </LogoutButton>
+      </div>
+    </div>
+  </div>
+}
+
 function Navbar({ session }) {
   const user = session.data?.user
-
-  const [open, setOpen] = useState(false)
-  const trigger = useRef(null)
-  const header = useRef(null)
+  const [open, setOpen] = useState(null)
+  const navigation = useRef(null)
+  const account = useRef(null)
+  const navOpen = open === 'navigation'
+  const toggle = menu => setOpen(current => current === menu ? null : menu)
 
   useEffect(() => {
     if (!open) return
     const wide = matchMedia('(min-width: 1024px)')
-    const close = () => setOpen(false)
+    const close = () => setOpen(null)
     function outside(event) {
-      if (!header.current?.contains(event.target)) close()
+      if (!event.target.closest(`#${open}, [aria-controls="${open}"]`)) close()
     }
     wide.addEventListener('change', close)
     document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
     return () => {
       wide.removeEventListener('change', close)
       document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
     }
   }, [open])
 
   return (
-    <header ref={header} className="sticky top-0 z-20 border-b border-slate-100 bg-white"
+    <header className="sticky top-0 z-20 border-b border-slate-100 bg-white"
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
-          setOpen(false)
-          trigger.current.focus()
+          setOpen(null)
+          const trigger = navOpen ? navigation : account
+          trigger.current?.focus()
         }
-      }}
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}>
       <div className="site-width flex h-[68px] items-center gap-2 lg:h-20 lg:gap-4 xl:gap-8">
-        <a href="/" className="flex items-center gap-2 font-extrabold sm:text-xl">
+        <a href="/" className="flex shrink-0 items-center gap-2 font-extrabold sm:text-xl">
           <img src={logo} alt="" className="size-7 object-contain sm:size-9" />
-          <span className="whitespace-nowrap max-[380px]:sr-only">فریلنس‌مارکت</span>
+          <span className="whitespace-nowrap max-[420px]:sr-only">فریلنس‌مارکت</span>
         </a>
-        {user && <ProposalAlerts/>}
-        <a href="/projects/new/" className={'order-2 shrink-0 rounded-xl bg-brand px-3 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-5 lg:ms-0' + (user ? '' : ' ms-auto')}>
-          ثبت پروژه
-        </a>
-        <button ref={trigger} type="button" aria-expanded={open} aria-controls="navigation"
-          className="order-3 grid size-11 place-items-center rounded-xl bg-slate-50 lg:hidden"
-          aria-label={open ? 'بستن منو' : 'باز کردن منو'} onClick={() => setOpen(!open)}>
+        <button ref={navigation} type="button" aria-expanded={navOpen} aria-controls="navigation"
+          className="order-last grid size-10 shrink-0 place-items-center rounded-full hover:bg-slate-50 lg:hidden"
+          aria-label={navOpen ? 'بستن منو' : 'باز کردن منو'} onClick={() => toggle('navigation')}>
           <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d={open ? 'M5 5L19 19M5 19L19 5' : 'M3 5H21M3 12H21M3 19H21'} />
+            <path d={navOpen ? 'M5 5L19 19M5 19L19 5' : 'M3 5H21M3 12H21M3 19H21'} />
           </svg>
         </button>
-        <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(false) }}
-          className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-4 xl:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
+        <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(null) }}
+          className={(navOpen ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-4 xl:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
           <a aria-current={home ? 'page' : undefined} href="/">خانه</a>
           <a aria-current={catalog ? 'page' : undefined} href="/projects/">پروژه‌ها</a>
           <a aria-current={directory || publicId ? 'page' : undefined} href="/freelancers/">فریلنسرها</a>
           <a aria-current={categories ? 'page' : undefined} href="/categories/">دسته‌بندی‌ها</a>
-          <div className="flex flex-wrap items-center gap-4 lg:ms-auto">
-            {user ? <>
-              <a className="max-w-36 truncate" href={user.needs_role ? '/select-role/' : '/profile/'}>
-                {user.needs_role ? 'تکمیل حساب' : user.name || 'داشبورد'}
-              </a>
-              {!user.needs_role && <a aria-current={dashboard ? 'page' : undefined} href="/dashboard/">داشبورد</a>}
-              <LogoutButton token={session.data.csrfToken}/>
-            </> : session.data ? <>
+          {!user && <div className="flex items-center gap-4 lg:ms-auto">
+            {session.data ? <>
               <a href="/login/">ورود</a>
               <a href="/signup/">ثبت‌نام</a>
             </> : <a href="/dashboard/">حساب کاربری</a>}
-          </div>
+          </div>}
         </nav>
+        <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <a href="/projects/new/" className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2.5 text-sm font-bold text-white hover:bg-pink-800 sm:px-4">
+            <svg className="hidden sm:block" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            ثبت پروژه
+          </a>
+          {user && <>
+            <ProposalAlerts/>
+            <span className="hidden h-7 w-px bg-slate-200 lg:block" aria-hidden="true"/>
+            <AccountMenu user={user} token={session.data.csrfToken} expanded={open === 'account-menu'}
+              toggle={() => toggle('account-menu')} trigger={account}/>
+          </>}
+        </div>
       </div>
     </header>
   )
