@@ -1,5 +1,5 @@
 from django.urls import path
-from . import dashboard_api, views
+from . import dashboard_api, project_editor, views
 
 urlpatterns = [
     path('', views.home_view, name='home'),
@@ -20,6 +20,8 @@ urlpatterns = [
     path('users/<int:user_id>/', views.public_profile_view, name='public_profile'),
     path('profile/portfolio/new/', views.portfolio_create_view, name='portfolio_create'),
     path('projects/', views.projects_list_view, name='projects_list'),
+    path('api/projects/new/', project_editor.editor, name='api-project-create'),
+    path('api/projects/<int:project_id>/edit/', project_editor.editor, name='api-project-edit'),
     path('projects/new/', views.project_create_view, name='project_create'),
     path('projects/<int:project_id>/', views.project_detail_view, name='project_detail'),
     path('projects/<int:project_id>/workspace/', views.project_workspace_view, name='project_workspace'),

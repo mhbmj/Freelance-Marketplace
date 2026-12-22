@@ -40,14 +40,14 @@ function Entry({ item, kind, django, submit, pending }) {
         <button disabled={!!pending} className={button} onClick={confirmAction}>
           {pending === action + item.id ? <ThreeDot inverse/> : label}
         </button>}
-      {own && ['OPEN', 'DRAFT'].includes(item.status) && <a className="text-sm font-bold" href={url + 'edit/'}>ویرایش</a>}
+      {own && ['OPEN', 'DRAFT'].includes(item.status) && <a className="text-sm font-bold" href={'/projects/' + item.id + '/edit/'}>ویرایش</a>}
       <a className="account-link" href={url}>{kind === 'explore' ? 'مشاهده و ثبت پیشنهاد' : own && item.status === 'OPEN' ? 'بررسی پیشنهادها' : 'جزئیات پروژه'}</a>
     </div>
   </article>
 }
 
 export default function Workspace(props) {
-  const { data, django } = props
+  const { data } = props
   const [params, update] = useLiveSearch()
   const tab = Object.hasOwn(tabs, params.get('tab')) ? params.get('tab') : 'my_projects'
   const filters = tab === 'proposals' ? proposalFilters : tab === 'my_projects' ? projectFilters : {}
@@ -87,7 +87,7 @@ export default function Workspace(props) {
           {!entries.length && <div className="space-y-4 py-7 text-center text-sm text-slate-600">
             <p role="status">{query ? 'پروژه‌ای با این عنوان پیدا نشد.' : tab === 'proposals' ? 'در این بخش پیشنهادی نداری.' : 'در این بخش پروژه‌ای نداری.'}</p>
             {query ? <button className="account-link" onClick={() => update('q', '')}>حذف جستجو</button>
-              : tab === 'my_projects' ? <a className={'inline-block ' + button} href={django + '/projects/new/'}>ثبت پروژه جدید</a>
+              : tab === 'my_projects' ? <a className={'inline-block ' + button} href="/projects/new/">ثبت پروژه جدید</a>
                 : <a className="account-link" href="/projects/">مشاهده پروژه‌های باز</a>}
           </div>}
         </div>}
