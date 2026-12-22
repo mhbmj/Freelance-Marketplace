@@ -35,7 +35,7 @@ class CatalogTests(TestCase):
     def test_submit_and_view_proposals(self):
         url = f'/api/projects/{self.project.pk}/proposals/'
         member = User.objects.create(username='worker', email='worker@example.org', role='FREELANCER')
-        payload = {'bid_amount': '550.50', 'estimated_duration': '2', 'cover_letter': 'Private'}
+        payload = {'bid_amount': '1550.50', 'estimated_duration': '2', 'cover_letter': 'Private'}
         client = Client(enforce_csrf_checks=True)
         client.force_login(member)
         self.assertEqual(client.post(url, payload).status_code, 403)
@@ -59,12 +59,16 @@ class CatalogTests(TestCase):
 
     def test_invalid_proposals(self):
         url = f'/api/projects/{self.project.pk}/proposals/'
-        payload = {'bid_amount': '100'}
+        payload = {'bid_amount': '1100'}
         self.assertEqual(self.client.post(url, payload).status_code, 403)
         self.client.force_login(self.project.employer)
         self.assertEqual(self.client.post(url, payload).status_code, 403)
         member = User.objects.create(username='worker', email='worker@example.org', role='FREELANCER')
         self.client.force_login(member)
+        response = self.client.post(url, {'bid_amount': '1000', 'estimated_duration': '-1'})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(set(response.json()['errors']), {'bid_amount', 'estimated_duration'})
+        self.assertIn('۱٬۰۰۰', response.json()['errors']['bid_amount'][0])
         for invalid in ({'bid_amount': 'NaN'}, {'bid_amount': '0'}, {'estimated_duration': '-1'}):
             self.assertEqual(self.client.post(url, {**payload, **invalid}).status_code, 400)
         draft = f'/api/projects/{self.draft.pk}/proposals/'

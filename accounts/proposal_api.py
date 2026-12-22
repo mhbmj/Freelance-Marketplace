@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from django import forms
 from django.db import transaction
 from django.http import JsonResponse
@@ -8,12 +6,17 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .amounts import ProjectAmountField
 from .models import Project
 
 
 class ProposalForm(forms.Form):
-    bid_amount = forms.DecimalField(min_value=Decimal('0.01'), max_digits=12, decimal_places=2)
-    estimated_duration = forms.IntegerField(required=False, min_value=1, max_value=2147483647)
+    bid_amount = ProjectAmountField()
+    estimated_duration = forms.IntegerField(required=False, min_value=1, max_value=2147483647, error_messages={
+        'invalid': 'مدت انجام را به تعداد روز کامل وارد کنید.',
+        'min_value': 'مدت انجام باید حداقل ۱ روز باشد.',
+        'max_value': 'مدت انجام نباید بیشتر از ۲٬۱۴۷٬۴۸۳٬۶۴۷ روز باشد.',
+    })
     cover_letter = forms.CharField(required=False)
 
 
@@ -49,7 +52,7 @@ def project_proposals(request, pk):
         return JsonResponse({'error': 'برای ثبت پیشنهاد با حساب فریلنسری وارد شوید.'}, status=403)
     form = ProposalForm(request.POST)
     if not form.is_valid():
-        return JsonResponse({'error': 'مبلغ و مدت پیشنهادی را بررسی کنید.'}, status=400)
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
     with transaction.atomic():
         project = get_object_or_404(projects.select_for_update(), pk=pk)
         if project.employer_id == user.pk:

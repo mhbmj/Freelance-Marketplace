@@ -1,3 +1,4 @@
+import ValidatedForm, { Control } from './ValidatedForm'
 import ThreeDot from './ThreeDot'
 import { useRef, useState } from 'react'
 import { linkTo } from './catalogApi'
@@ -43,23 +44,23 @@ function Invitation({ member, projects, session }) {
     <button className={primary} onClick={() => dialog.current.showModal()}>دعوت به همکاری</button>
     <dialog ref={dialog} aria-label="دعوت به همکاری" onCancel={e => pending && e.preventDefault()}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl p-6 text-right text-slate-900 backdrop:bg-slate-950/40">
-      <form className="space-y-5 text-sm" onSubmit={send}>
+      <ValidatedForm className="space-y-5 text-sm" onSubmit={send}>
         <h3 className="text-lg font-bold">دعوت از {member.name}</h3>
         {projects.length > 0 && <label className="block">پروژه
-          <select className="account-input" name="project_id">
+          <Control as="select" className="account-input" name="project_id">
             <option value="">بدون انتخاب پروژه</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
-          </select>
+          </Control>
         </label>}
         <label className="block">متن دعوت
-          <textarea className="account-input" name="message" rows={4} defaultValue="سلام، از شما برای همکاری دعوت می‌کنم." required/>
+          <Control as="textarea" className="account-input" name="message" rows={4} defaultValue="سلام، از شما برای همکاری دعوت می‌کنم." required/>
         </label>
         {error && <p role="alert" className="text-brand">{error}</p>}
         <div className="flex items-center gap-6">
           <button disabled={pending} className={primary}>{pending ? <ThreeDot inverse label="در حال ارسال"/> : 'ارسال دعوت'}</button>
           <button type="button" disabled={pending} onClick={() => dialog.current.close()}>انصراف</button>
         </div>
-      </form>
+      </ValidatedForm>
     </dialog>
   </>
 }

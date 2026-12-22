@@ -1,3 +1,4 @@
+import ValidatedForm, { Control } from './ValidatedForm'
 import { useEffect, useRef } from 'react'
 import ThreeDot from './ThreeDot'
 
@@ -63,15 +64,15 @@ export function Inbox(props) {
           <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
             {data.messages.map(item => <Message key={item.id} item={item} {...props}/>)}
           </div>
-          {data.canReply && <form className="space-y-3 border-t p-4" onSubmit={send}>
-            <textarea name="content" rows={2} maxLength={4000} className="account-input" placeholder="پیامت رو بنویس…" aria-label="متن پیام"/>
+          {data.canReply && <ValidatedForm className="space-y-3 border-t p-4" onSubmit={send}>
+            <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input" placeholder="پیامت رو بنویس…" aria-label="متن پیام"/>
             <label className="block text-xs text-slate-600">پیوست اختیاری تا ۲۰ مگابایت
-              <input type="file" name="attachment" className="mt-2 block w-full" accept=".pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp"/>
+              <Control type="file" name="attachment" className="mt-2 block w-full" accept=".pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp"/>
             </label>
             <button disabled={!!pending} className="rounded-xl bg-brand px-6 py-2 font-bold text-white hover:bg-pink-800">
               {pending === 'reply' + projectId ? <ThreeDot inverse/> : 'ارسال پیام'}
             </button>
-          </form>}
+          </ValidatedForm>}
         </div>
       </div>}
   </section>

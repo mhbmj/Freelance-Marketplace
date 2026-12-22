@@ -1,6 +1,7 @@
 import ChoicePicker from './ChoicePicker'
 import ThreeDot from './ThreeDot'
 import { useState } from 'react'
+import { Control, FieldError } from './ValidatedForm'
 import { Field } from './Auth'
 import AccountForm from './AccountForm'
 import useCatalog from './useCatalog'
@@ -30,16 +31,16 @@ function Recovery({ page, token }) {
       if (reset) history.replaceState(null, '', location.pathname)
       setDone(true)
     }}>
-    {errors => reset ? <>
+    {() => reset ? <>
       <input type="hidden" name="uid" value={uid}/>
       <input type="hidden" name="token" value={key}/>
       <p className="text-sm text-slate-600">رمز جدید باید حداقل ۸ کاراکتر و ترکیبی از حروف و عدد باشه.</p>
-      <Field name="new_password" label="رمز جدید" type="password" dir="ltr" autoComplete="new-password" errors={errors}/>
-      <Field name="new_password_confirm" label="تکرار رمز جدید" type="password" dir="ltr" autoComplete="new-password" errors={errors}/>
+      <Field name="new_password" label="رمز جدید" type="password" dir="ltr" autoComplete="new-password"/>
+      <Field name="new_password_confirm" label="تکرار رمز جدید" type="password" dir="ltr" autoComplete="new-password"/>
       <a className="account-link" href="/forgot-password/">درخواست لینک جدید</a>
     </> : <>
       <p className="leading-7 text-slate-600">ایمیلی رو وارد کن که باهاش ثبت‌نام کردی.</p>
-      <Field name="email" label="ایمیل حساب" type="email" dir="ltr" autoComplete="email" errors={errors}/>
+      <Field name="email" label="ایمیل حساب" type="email" dir="ltr" autoComplete="email"/>
       <a className="account-link" href="/login/">بازگشت به ورود</a>
     </>}
   </AccountForm>
@@ -48,17 +49,18 @@ function Recovery({ page, token }) {
 function Role({ user, token }) {
   return <AccountForm token={token} action="role" submit="ذخیره و ادامه"
     onSaved={body => location.assign(body.get('role') === 'FREELANCER' ? '/onboarding/categories/' : '/profile/')}>
-    {errors => <>
-      <Field label="نام کاربری" name="username" dir="ltr" autoComplete="username" defaultValue={user.username || ''} maxLength={50} errors={errors}/>
+    {() => <>
+      <Field label="نام کاربری" name="username" dir="ltr" autoComplete="username" defaultValue={user.username || ''} maxLength={50}/>
       <p className="text-sm text-slate-600">از حروف انگلیسی، عدد و زیرخط استفاده کن.</p>
       <fieldset className="grid gap-3">
         <legend className="mb-3 font-bold">چطور می‌خوای همکاری کنی؟</legend>
         {[['FREELANCER', 'فریلنسر هستم', 'پروژه پیدا می‌کنم و پیشنهاد می‌دم.'],
           ['EMPLOYER', 'کارفرما هستم', 'پروژه ثبت می‌کنم و متخصص پیدا می‌کنم.']].map(([value, name, hint]) =>
           <label key={value} className="choice">
-            <input type="radio" name="role" value={value} required defaultChecked={value === user.role}/>
+            <Control separateError type="radio" name="role" value={value} required defaultChecked={value === user.role}/>
             <span><strong>{name}</strong><span className="mt-1 block text-sm text-slate-600">{hint}</span></span>
           </label>)}
+        <FieldError name="role"/>
       </fieldset>
     </>}
   </AccountForm>

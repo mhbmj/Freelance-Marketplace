@@ -111,3 +111,24 @@
     @apply grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white text-lg font-bold text-brand ring-2 ring-white;
   }
 }
+
+form :is(input, textarea, select)[aria-invalid="true"],
+form .choice:has(input[aria-invalid="true"]),
+form label:has(> input.sr-only[aria-invalid="true"]) {
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 1px #b91c1c;
+}
+form [aria-invalid="true"]:focus {
+  outline: 2px solid #b91c1c;
+  outline-offset: 2px;
+}
+.field-error {
+  display: block;
+  margin-top: .375rem;
+  color: #b91c1c;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.65;
+  text-align: right;
+  direction: rtl;
+}

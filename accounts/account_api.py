@@ -154,8 +154,13 @@ def profile(request):
         if action != 'portfolio' and record.is_current:
             record.end_date = 'امروز'
         if action == 'portfolio':
+            for field in ('min_price', 'max_price'):
+                if (getattr(record, field) or 0) < 0:
+                    form.add_error(field, 'مبلغ باید صفر یا بیشتر باشد.')
+            if form.errors:
+                return errors(form)
             if record.min_price is not None and record.max_price is not None and record.min_price > record.max_price:
-                form.add_error('max_price', 'حداکثر مبلغ باید از حداقل کمتر نباشد.')
+                form.add_error('max_price', 'حداکثر مبلغ باید برابر یا بیشتر از حداقل مبلغ باشد.')
                 return errors(form)
             if record.file and (record.file.size > 5 * 1024 * 1024 or
                                 Path(record.file.name).suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.pdf')):

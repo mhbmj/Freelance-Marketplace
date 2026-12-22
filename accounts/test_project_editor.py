@@ -75,7 +75,7 @@ class ProjectEditorTests(TestCase):
         self.assertEqual(self.post(self.url).status_code, 403)
 
     def test_invalid_input_never_creates_a_project(self):
-        for changes in [{'title': '  '}, {'description': ''}, {'budget': '0'}, {'budget': '10000000000'},
+        for changes in [{'title': '  '}, {'description': ''}, {'budget': '0'}, {'budget': '1000'}, {'budget': '10000000000'},
                         {'skills': list('abcdef')}, {'skills': ['React', 'react']}, {'category': '99999'},
                         {'pricing_type': 'other'}, {'action': 'unexpected'}]:
             with self.subTest(changes=changes):

@@ -1,3 +1,5 @@
+import { cleanAmount, digits } from './validation'
+import ValidatedForm, { Control } from './ValidatedForm'
 import { useState } from 'react'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
@@ -14,10 +16,12 @@ export default function ProjectProposals({ project, django }) {
   const bids = saved || data
   const hourly = project.pricing_type === 'HOURLY'
 
-  async function submit(event) {
+  async function submit(event, setErrors) {
     event.preventDefault()
     if (pending) return
     const body = new FormData(event.currentTarget)
+    body.set('bid_amount', cleanAmount(body.get('bid_amount')))
+    body.set('estimated_duration', digits(body.get('estimated_duration')))
     setPending(true)
     setWarning('')
     try {
@@ -27,6 +31,7 @@ export default function ProjectProposals({ project, django }) {
       if (response.status === 404) return setWarning('این پروژه دیگر باز نیست.')
       const result = await response.json()
       if (response.ok) setSaved(result)
+      else if (result.errors) setErrors(result.errors)
       else setWarning(result.error || 'ثبت پیشنهاد ممکن نشد.')
     } catch {
       setWarning('ثبت پیشنهاد تأیید نشد. صفحه را تازه کنید و وضعیت پیشنهاد را ببینید.')
@@ -58,18 +63,18 @@ export default function ProjectProposals({ project, django }) {
       <p className="font-bold">{fa(bid.amount)} تومان{hourly && ' در ساعت'}{bid.duration && ' · ' + fa(bid.duration) + ' روز'}</p>
       <p className="whitespace-pre-line">{bid.letter}</p>
     </article>)}
-    {bids.canSubmit && <form className="space-y-4" onSubmit={submit}>
+    {bids.canSubmit && <ValidatedForm className="space-y-4" onSubmit={submit}>
       <label className="block">مبلغ پیشنهادی (تومان{hourly && ' در ساعت'})
-        <input className="account-input" name="bid_amount" type="number" min="0.01" max="9999999999.99" step="0.01" required/>
+        <Control className="account-input" name="bid_amount" inputMode="decimal" dir="ltr" required/>
       </label>
       <label className="block">مدت انجام (روز، اختیاری)
-        <input className="account-input" name="estimated_duration" type="number" min="1" max="2147483647"/>
+        <Control className="account-input" name="estimated_duration" inputMode="numeric" dir="ltr"/>
       </label>
       <label className="block">توضیحات (اختیاری)
-        <textarea className="account-input" name="cover_letter" rows={4} placeholder="چطور این پروژه را انجام می‌دهید؟"/>
+        <Control as="textarea" className="account-input" name="cover_letter" rows={4} placeholder="چطور این پروژه را انجام می‌دهید؟"/>
       </label>
       {warning && <p role="alert" className="text-brand">{warning}</p>}
       <button className={button} disabled={pending}>{pending ? 'در حال ارسال…' : 'ارسال پیشنهاد'}</button>
-    </form>}
+    </ValidatedForm>}
   </section>
 }

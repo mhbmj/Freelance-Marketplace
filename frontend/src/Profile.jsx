@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Control, FieldError } from './ValidatedForm'
 import AccountForm from './AccountForm'
 
 const sections = {
@@ -9,7 +10,7 @@ const sections = {
 
 function Input({ label, ...props }) {
   return <label className="block min-w-0 text-sm">{label}
-    <input className="account-input" {...props}/>
+    <Control className="account-input" {...props}/>
   </label>
 }
 
@@ -36,9 +37,9 @@ function Records({ kind, records, token }) {
               <Input label="مدت اجرا" name="duration" maxLength={50}/>
               <Input label="مهارت‌ها" name="skills" maxLength={255}/>
               <Input label="برچسب‌ها" name="tags" maxLength={255}/>
-              <Input label="حداقل مبلغ (تومان)" type="number" min="0" name="min_price"/>
-              <Input label="حداکثر مبلغ (تومان)" type="number" min="0" name="max_price"/>
-              <Input label="لینک نمونه‌کار" type="url" name="project_url" dir="ltr"/>
+              <Input label="حداقل مبلغ (تومان)" type="number" min="0" max="999999999999" name="min_price"/>
+              <Input label="حداکثر مبلغ (تومان)" type="number" min="0" max="999999999999" name="max_price"/>
+              <Input label="لینک نمونه‌کار" type="url" maxLength={255} name="project_url" dir="ltr"/>
               <Input label="تصویر یا PDF تا ۵ مگابایت" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"/>
             </> : <>
               <Input label="از تاریخ" name="start_date" maxLength={50} placeholder="مثلاً مهر ۱۴۰۲"/>
@@ -46,7 +47,7 @@ function Records({ kind, records, token }) {
               <label className="flex items-center gap-2"><input className="accent-brand" name="is_current" type="checkbox" checked={current} onChange={event => setCurrent(event.target.checked)}/>تا امروز</label>
             </>}
           </div>
-          <label className="block text-sm">توضیحات<textarea className="account-input" name="description" rows={3}/></label>
+          <label className="block text-sm">توضیحات<Control as="textarea" className="account-input" name="description" rows={3}/></label>
         </>}
       </AccountForm>
     </details>
@@ -71,29 +72,26 @@ function Icon({ name }) {
 function Avatar({ data, django }) {
   const input = useRef(null)
   const [preview, setPreview] = useState('')
-  const [error, setError] = useState('')
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
   const src = preview || (data.avatar && new URL(data.avatar, django).href)
   function change(event) {
     const file = event.target.files[0]
-    if (!file) return
-    const invalid = file.size > 5 * 1024 * 1024 || !/\.(png|jpe?g|webp)$/i.test(file.name)
-    if (invalid) input.current.value = ''
-    setError(invalid ? 'تصویر JPG، PNG یا WebP تا ۵ مگابایت انتخاب کن.' : '')
+    if (!file) return setPreview('')
+    const invalid = !file.size || file.size > 5 * 1024 * 1024 || !/\.(png|jpe?g|webp)$/i.test(file.name)
     setPreview(invalid ? '' : URL.createObjectURL(file))
   }
   return <div className="flex shrink-0 flex-col items-center gap-2">
     <label className="relative grid size-20 cursor-pointer place-items-center rounded-full bg-pink-100 text-3xl font-extrabold text-brand shadow-md shadow-pink-900/10 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand sm:size-24">
       {src ? <img src={src} className="size-full rounded-full object-cover" alt=""/> : data.name[0]}
       <span className="absolute -bottom-1 -left-1 grid size-9 place-items-center rounded-full border-[3px] border-white bg-brand text-white hover:bg-pink-800"><Icon name="camera"/></span>
-      <input ref={input} className="sr-only" type="file" name="avatar" aria-label="انتخاب عکس پروفایل"
+      <Control separateError ref={input} className="sr-only" type="file" name="avatar" aria-label="انتخاب عکس پروفایل"
         accept=".jpg,.jpeg,.png,.webp" onChange={change}/>
     </label>
+    <FieldError name="avatar"/>
     {preview && <button type="button" className="mt-1 text-xs font-bold text-brand" onClick={() => {
       input.current.value = ''
-      setPreview('')
+      input.current.dispatchEvent(new Event('change', { bubbles: true }))
     }}>لغو تغییر عکس</button>}
-    {error && <span role="alert" className="max-w-24 text-xs text-red-800">{error}</span>}
   </div>
 }
 
@@ -132,11 +130,11 @@ function ProfileEditor({ data, user, token, django }) {
             {label}
             <span className="relative mt-2 block">
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-500"><Icon name={icon}/></span>
-              <input className="account-input" name={name} maxLength={100} defaultValue={data[name] || ''} placeholder={placeholder}/>
+              <Control className="account-input" name={name} maxLength={100} defaultValue={data[name] || ''} placeholder={placeholder}/>
             </span>
           </label>)}
           <label className="sm:col-span-2">درباره من
-            <textarea name="bio" rows={4} className="account-input" defaultValue={data.bio || ''}
+            <Control as="textarea" name="bio" rows={4} className="account-input" defaultValue={data.bio || ''}
               placeholder="از تخصص، تجربه و پروژه‌هایی که دوست داری انجام بدی بنویس…"/>
           </label>
         </div>

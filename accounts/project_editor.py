@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal
 
 from django import forms
 from django.db import transaction
@@ -8,12 +7,13 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .amounts import ProjectAmountField
 from .models import Category, Project, ProjectCategory, ProjectSkill, Skill
 
 
 class ProjectForm(forms.ModelForm):
     category = forms.ModelChoiceField(queryset=Category.objects.all(), required=False)
-    budget = forms.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal('0.01'))
+    budget = ProjectAmountField()
 
     class Meta:
         model = Project

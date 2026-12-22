@@ -1,3 +1,5 @@
+import ValidatedForm, { Control, FieldError } from './ValidatedForm'
+import { cleanAmount, amountError } from './validation'
 import ChoicePicker from './ChoicePicker'
 import { useState } from 'react'
 import ThreeDot from './ThreeDot'
@@ -6,8 +8,6 @@ import useCatalog from './useCatalog'
 const fa = n => Number(n).toLocaleString('fa-IR')
 const primary = 'w-full rounded-xl bg-brand px-4 py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-60'
 const secondary = 'w-full rounded-xl border border-pink-200 bg-white px-4 py-3 font-bold text-brand hover:bg-pink-50'
-const cleanAmount = value => value.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15))
-  .replace(/[,٬]/g, '').replace('٫', '.').trim()
 const pricing = { FIXED_PRICE: 'قیمت ثابت', HOURLY: 'ساعتی' }
 
 function Editor({ data, endpoint, token }) {
@@ -19,7 +19,7 @@ function Editor({ data, endpoint, token }) {
   const [pending, setPending] = useState('')
   const [errors, setErrors] = useState({})
   const amount = cleanAmount(form.budget)
-  const validAmount = /^\d{1,10}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0
+  const validAmount = !amountError(form.budget)
   const hourly = form.pricing_type === 'HOURLY'
   const category = data.categories.find(item => String(item.id) === String(form.category))
   function update(field, value) {
@@ -30,16 +30,8 @@ function Editor({ data, endpoint, token }) {
     setReview(next)
     window.scrollTo(0, 0)
   }
-  function validate() {
-    const issues = {}
-    if (!form.title.trim()) issues.title = ['عنوان پروژه رو وارد کن.']
-    if (!form.description.trim()) issues.description = ['توضیح پروژه رو وارد کن.']
-    if (!validAmount) issues.budget = ['مبلغ مثبت با حداکثر ۱۰ رقم و دو رقم اعشار وارد کن.']
-    setErrors(issues)
-    return !Object.keys(issues).length
-  }
   async function save(action) {
-    if (pending || !validate()) return
+    if (pending) return
     const body = new FormData()
     for (const field of ['title', 'description', 'pricing_type', 'category']) body.set(field, form[field] ?? '')
     body.set('budget', amount)
@@ -65,17 +57,14 @@ function Editor({ data, endpoint, token }) {
     setPending('')
     changeStep(false)
   }
-  function error(field) {
-    return errors[field] && <span role="alert" className="mt-1 block text-sm font-normal text-brand">{errors[field][0]}</span>
-  }
   return <>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-2xl font-extrabold sm:text-3xl">{review ? 'بازبینی پروژه' : editing ? 'ویرایش پروژه' : 'ثبت پروژه جدید'}</h1>
       <a className="account-link" href="/dashboard/?tab=my_projects">پروژه‌های من ←</a>
     </div>
-    <form className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]" onSubmit={event => {
-      event.preventDefault()
-      if (!review && validate()) changeStep(true)
+    <ValidatedForm errorState={[errors, setErrors]} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]" onSubmit={event => {
+      if (event.nativeEvent.submitter?.value === 'draft') save('draft')
+      else if (!review) changeStep(true)
     }}>
       <fieldset disabled={!!pending} className="account-panel min-w-0 space-y-6">
         {review ? <div className="space-y-5 [overflow-wrap:anywhere]">
@@ -88,21 +77,18 @@ function Editor({ data, endpoint, token }) {
           <div className="flex flex-wrap gap-2">{form.skills.map(name => <bdi key={name} className="rounded-lg bg-pink-50 px-3 py-1 text-sm text-brand">{name}</bdi>)}</div>
         </div> : <>
           <label className="block font-bold">عنوان پروژه
-            <input className="account-input font-normal" value={form.title} maxLength={200} required
+            <Control name="title" className="account-input font-normal" value={form.title} maxLength={200} required
               placeholder="مثلاً طراحی سایت فروشگاه کتاب" onChange={e => update('title', e.target.value)}/>
-            {error('title')}
           </label>
           <label className="block font-bold">دسته‌بندی
-            <select className="account-input bg-white font-normal" value={form.category ?? ''} onChange={e => update('category', e.target.value)}>
+            <Control as="select" name="category" className="account-input bg-white font-normal" value={form.category ?? ''} onChange={e => update('category', e.target.value)}>
               <option value="">انتخاب دسته‌بندی</option>
               {data.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            {error('category')}
+            </Control>
           </label>
           <label className="block font-bold">توضیحات پروژه
-            <textarea className="account-input font-normal leading-7" rows={6} required value={form.description}
+            <Control as="textarea" name="description" className="account-input font-normal leading-7" rows={6} required value={form.description}
               placeholder="چه کاری باید انجام بشه؟ خروجی مورد انتظار و جزئیات مهم رو بنویس." onChange={e => update('description', e.target.value)}/>
-            {error('description')}
           </label>
           <ChoicePicker options={data.skills.map(name => ({ id: name, name }))} selected={form.skills}
             allowNew limit={5} onChange={skills => update('skills', skills)}/>
@@ -117,30 +103,29 @@ function Editor({ data, endpoint, token }) {
           {!review && <>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(pricing).map(([key, title]) => <label key={key} className="choice justify-center !gap-2 !p-3">
-                <input type="radio" name="pricing" checked={form.pricing_type === key} onChange={() => update('pricing_type', key)} className="accent-brand"/>{title}
+                <Control separateError type="radio" name="pricing_type" checked={form.pricing_type === key} onChange={() => update('pricing_type', key)} className="accent-brand"/>{title}
               </label>)}
             </div>
-            {error('pricing_type')}
+            <FieldError name="pricing_type"/>
             <label className="block font-bold">{hourly ? 'مبلغ هر ساعت' : 'بودجه کل'} (تومان)
-              <input className="account-input text-left font-normal" dir="ltr" inputMode="decimal" required value={form.budget}
+              <Control name="budget" className="account-input text-left font-normal" dir="ltr" inputMode="decimal" required value={form.budget}
                 placeholder={hourly ? '300,000' : '25,000,000'} onChange={e => update('budget', e.target.value)}/>
-              {error('budget')}
             </label>
             {!hourly && <div className="flex flex-wrap gap-2">{[25, 65, 215].map(n => <button key={n} type="button"
               className="rounded-lg bg-slate-100 px-2 py-1.5 hover:text-brand" onClick={() => update('budget', String(n * 1000000))}>{fa(n)} میلیون</button>)}</div>}
           </>}
           <p className="leading-6 text-slate-600">{editing ? (form.status === 'OPEN' ? 'تغییرات بعد از ذخیره برای همه نمایش داده می‌شن.' : 'پروژه بعد از ذخیره پیش‌نویس می‌مونه.') : 'مهلت پروژه از زمان ثبت ۱۴ روزه.'}</p>
-          {error('__all__')}
+          <FieldError name="__all__"/>
           {review ? <button type="button" className={primary} onClick={() => save(editing ? 'save' : 'publish')}>
             {pending && pending !== 'draft' ? <ThreeDot inverse/> : editing ? 'ذخیره تغییرات' : 'انتشار پروژه'}
           </button> : <button type="submit" className={primary}>بازبینی پروژه ←</button>}
-          {!editing && <button type="button" className={secondary} onClick={() => save('draft')}>
+          {!editing && <button type="submit" value="draft" className={secondary}>
             {pending === 'draft' ? <ThreeDot/> : 'ذخیره پیش‌نویس'}
           </button>}
           {review && <button className="account-link" type="button" onClick={() => changeStep(false)}>بازگشت به فرم</button>}
         </div>
       </fieldset>
-    </form>
+    </ValidatedForm>
   </>
 }
 
