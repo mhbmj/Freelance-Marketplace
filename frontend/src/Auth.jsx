@@ -94,6 +94,9 @@ export default function Auth({ signup, session }) {
                 <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" name="remember_me"/>مرا به خاطر بسپار</label>
                 <a className="text-brand" href="/forgot-password/">فراموشی رمز عبور</a>
               </div>}
+              {signup && <a className="account-link text-sm" href="/terms/" target="_blank" rel="noopener noreferrer">
+                مطالعه قوانین و مقررات ↗
+              </a>}
               <FieldError name="__all__"/>
               <button disabled={busy} className="w-full rounded-xl bg-brand py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-60">
                 {busy ? <ThreeDot inverse label="در حال ارسال"/> : signup ? 'ثبت‌نام' : 'ورود'}
