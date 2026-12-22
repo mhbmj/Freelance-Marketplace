@@ -1,3 +1,4 @@
+import Footer from './Footer'
 import ProjectWorkspace from './ProjectWorkspace'
 import ProjectEditor from './ProjectEditor'
 import Dashboard from './Dashboard'
@@ -221,10 +222,7 @@ export default function App() {
           <h1 className="mb-4 text-xl font-bold">صفحه پیدا نشد.</h1>
           <a className="account-link" href="/">بازگشت به خانه</a>
         </main>}
-      <footer className="site-width flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-5 text-sm text-slate-600">
-        <a href="/" className="font-bold hover:text-brand">فریلنس‌مارکت</a>
-        <a href="/terms/" aria-current={terms ? 'page' : undefined} className="py-2 hover:text-brand">قوانین و مقررات</a>
-      </footer>
+      <Footer logo={logo} isTerms={terms}/>
     </>
   )
 }
