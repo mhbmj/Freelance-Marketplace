@@ -71,3 +71,14 @@
 .profile-editor input.account-input {
   @apply mt-0 pr-11;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-dot {
+    animation: dot-pulse 1.05s ease-in-out infinite;
+  }
+  @keyframes dot-pulse {
+    0%, 65%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-4px); background-color: var(--dot-end); }
+    50% { background-color: var(--dot-start); }
+  }
+}

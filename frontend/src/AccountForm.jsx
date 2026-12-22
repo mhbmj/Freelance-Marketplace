@@ -1,3 +1,4 @@
+import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { postAuth } from './Auth'
 
@@ -36,7 +37,7 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
     </div>}
     {saved && <p role="status" className="text-teal-800">ذخیره شد.</p>}
     <button disabled={pending || disabled} className="w-full rounded-xl bg-brand px-5 py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-50">
-      {pending ? 'در حال ارسال…' : submit}
+      {pending ? <ThreeDot inverse label="در حال ارسال"/> : submit}
     </button>
   </form>
 }

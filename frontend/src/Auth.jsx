@@ -1,3 +1,4 @@
+import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { passwordStrength } from './passwordStrength'
 
@@ -65,7 +66,7 @@ export default function Auth({ signup, session, django }) {
       <section className="rounded-3xl border border-pink-100 bg-white p-6 shadow-xl shadow-pink-900/5 sm:p-9">
         <h1 className="mb-6 text-2xl font-extrabold">{data?.user ? 'حساب کاربری' : signup ? 'ساخت حساب کاربری' : 'ورود به فریلنس‌مارکت'}</h1>
         {error ? <p role="alert">اتصال به سرور برقرار نشد. <a className="text-brand" href="">تلاش دوباره</a></p>
-          : !data ? <p role="status">در حال بررسی حساب…</p>
+          : !data ? <div><ThreeDot label="در حال بررسی حساب…"/></div>
           : data.user ? <a className="text-brand" href={data.user.needs_role ? '/select-role/' : django + '/dashboard/'}>{data.user.needs_role ? 'تکمیل حساب کاربری' : 'رفتن به داشبورد'} ←</a>
           : <>
             <form method="post" className="space-y-4" onSubmit={submit}>
@@ -97,7 +98,7 @@ export default function Auth({ signup, session, django }) {
               </div>}
               {errors.__all__ && <p role="alert" className="text-brand">{errors.__all__[0]}</p>}
               <button disabled={busy} className="w-full rounded-xl bg-brand py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-60">
-                {busy ? 'در حال ارسال…' : signup ? 'ثبت‌نام' : 'ورود'}
+                {busy ? <ThreeDot inverse label="در حال ارسال"/> : signup ? 'ثبت‌نام' : 'ورود'}
               </button>
             </form>
             <p className="mt-6 text-center text-sm">{signup ? 'قبلاً ثبت‌نام کردی؟' : 'حساب نداری؟'}{' '}

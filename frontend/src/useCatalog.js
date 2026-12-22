@@ -7,11 +7,11 @@ export default function useCatalog(url) {
     if (!url) return
     const controller = new AbortController()
     fetchCatalog(url, controller.signal).then(data => {
-      if (!controller.signal.aborted) setResult({ data })
+      if (!controller.signal.aborted) setResult({ url, data })
     }).catch(error => {
-      if (!controller.signal.aborted) setResult({ error })
+      if (!controller.signal.aborted) setResult({ url, error })
     })
     return () => controller.abort()
   }, [url])
-  return result
+  return result.url === url ? result : {}
 }

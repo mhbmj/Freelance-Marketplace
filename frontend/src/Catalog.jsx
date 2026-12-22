@@ -1,3 +1,5 @@
+import useLiveSearch from './useLiveSearch'
+import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 import { catalogRoute, linkTo } from './catalogApi.js'
 
@@ -6,13 +8,13 @@ const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: '
 const button = 'rounded-xl bg-brand px-6 py-3 text-center font-bold text-white hover:bg-pink-800'
 const field = 'min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm'
 
-function Filters({ filters }) {
+function Filters({ filters, update }) {
   const { data, error } = useCatalog('/api/categories/')
   const selected = filters.get('category') || ''
   return (
-    <form role="search" method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_11rem_auto]">
+    <form role="search" onSubmit={event => event.preventDefault()} onChange={event => update(event.target.name, event.target.value)} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_11rem]">
       <input type="search" name="q" maxLength={200} defaultValue={filters.get('q') || ''}
-        className={field} aria-label="جست‌وجوی پروژه" placeholder="عنوان، مهارت یا نام کارفرما" />
+        className={field + " sm:col-span-2 lg:col-span-1"} aria-label="جست‌وجوی پروژه" placeholder="عنوان، مهارت یا نام کارفرما" />
       <select id="category" name="category" aria-label="دسته‌بندی" className={field}
         key={data ? 'ready' : 'loading'} defaultValue={selected}>
         <option value="">همه دسته‌بندی‌ها</option>
@@ -25,7 +27,7 @@ function Filters({ filters }) {
         <option value="FIXED_PRICE">قیمت ثابت</option>
         <option value="HOURLY">ساعتی</option>
       </select>
-      <button className={button}>جست‌وجو</button>
+      {!data && !error && <ThreeDot label="در حال دریافت دسته‌بندی‌ها"/>}
       {error && <p className="col-span-full text-brand" role="alert">دریافت دسته‌بندی‌ها ممکن نشد. <a className="underline" href="">تلاش دوباره</a></p>}
     </form>
   )
@@ -61,7 +63,8 @@ function Project({ project, detail, filters, django }) {
 }
 
 export default function Catalog({ django }) {
-  const { filters, detail, url } = catalogRoute(window.location.search)
+  const [params, update] = useLiveSearch()
+  const { filters, detail, url } = catalogRoute(params)
   const { data, error } = useCatalog(url)
   const page = Number(filters.get('page') || 1)
   const missing = !url || (error?.cause === 404 && (detail || filters.has('page')))
@@ -69,7 +72,7 @@ export default function Catalog({ django }) {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
       {detail ? <a className="mb-6 inline-block font-bold text-brand" href={filters.size ? linkTo(filters) : "/projects/"}>→ بازگشت به نتایج</a> : <>
         <h1 className="mb-6 text-3xl font-extrabold">جست‌وجوی پروژه‌ها</h1>
-        <Filters filters={filters} />
+        <Filters filters={filters} update={update} />
       </>}
       {missing || error ? (
         <div role="alert" className="my-10 space-y-4">
@@ -77,7 +80,7 @@ export default function Catalog({ django }) {
           <a href="/projects/" className="text-brand">همه پروژه‌ها</a>
           {!missing && <button className="ms-5 underline" onClick={() => window.location.reload()}>تلاش دوباره</button>}
         </div>
-      ) : !data ? <p role="status" className="my-8">در حال دریافت اطلاعات…</p>
+      ) : !data ? <div className="my-8"><ThreeDot label="در حال دریافت اطلاعات…"/></div>
         : detail ? <Project project={data} detail django={django} /> : <>
           <div className="my-6 flex justify-between text-sm">
             <p role="status">{data.count ? number.format(data.count) + ' پروژه' : 'پروژه‌ای پیدا نشد. عبارت جست‌وجو را تغییر بده.'}</p>

@@ -1,3 +1,4 @@
+import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 import illustration from './workspace.svg'
 
@@ -24,6 +25,7 @@ export default function Home({ django }) {
             </form>
             <div id="categories" className="mt-5 flex scroll-mt-24 flex-wrap items-center gap-2 text-sm">
               <span className="me-1 text-slate-600">دسته‌بندی‌ها</span>
+              {!categories.data && !categories.error && <ThreeDot label="در حال دریافت دسته‌بندی‌ها"/>}
               {categories.data?.map(item => <a key={item.id} className="rounded-full border border-pink-200 bg-white/80 px-3 py-2 hover:border-brand hover:text-brand"
                 href={'/projects/?category=' + item.id}>{item.name}</a>)}
               {categories.error && <a className="text-brand" href={django + '/categories/'}>مشاهده در سایت اصلی</a>}
@@ -38,7 +40,7 @@ export default function Home({ django }) {
           <a href="/projects/" className="py-2 text-sm font-bold text-brand hover:underline">مشاهده همه ←</a>
         </div>
         {projects.error ? <p role="alert">پروژه‌ها بارگذاری نشدن. <a className="text-brand underline" href="/">تلاش دوباره</a></p>
-          : !projects.data ? <p role="status">در حال دریافت پروژه‌ها…</p>
+          : !projects.data ? <div><ThreeDot label="در حال دریافت پروژه‌ها…"/></div>
           : !projects.data.count ? <p>هنوز پروژه‌ای ثبت نشده.</p>
           : <ul className="grid gap-4 md:grid-cols-3">
             {projects.data.results.slice(0, 3).map(project => (

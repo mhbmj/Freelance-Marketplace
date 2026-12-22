@@ -1,3 +1,4 @@
+import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { Field } from './Auth'
 import AccountForm from './AccountForm'
@@ -93,7 +94,7 @@ function Selection({ page, data, token }) {
 function PrivatePage({ page, user, token, django }) {
   const { data, error } = useCatalog('/api/auth/profile/')
   if (error) return <Retry />
-  if (!data) return <p role="status">در حال دریافت پروفایل…</p>
+  if (!data) return <div><ThreeDot label="در حال دریافت پروفایل…"/></div>
   return page === 'profile'
     ? <Profile data={data} user={user} token={token} django={django} />
     : <Selection page={page} data={data} token={token}/>
@@ -109,7 +110,7 @@ export default function Account({ page, session, django }) {
   const recovery = page === 'password-reset' || page === 'forgot-password'
   function content() {
     if (session.error) return <Retry/>
-    if (!session.data) return <p role="status">در حال بررسی حساب…</p>
+    if (!session.data) return <div><ThreeDot label="در حال بررسی حساب…"/></div>
     if (recovery) return <Recovery page={page} token={csrfToken}/>
     if (!user) return <a className="account-link" href="/login/">برای ادامه وارد حساب شو ←</a>
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>

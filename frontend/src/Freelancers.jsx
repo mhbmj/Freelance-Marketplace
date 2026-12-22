@@ -1,9 +1,9 @@
+import ThreeDot from './ThreeDot'
 import { useRef, useState } from 'react'
 import { linkTo } from './catalogApi'
 import useCatalog from './useCatalog'
+import useLiveSearch from './useLiveSearch'
 
-const filters = new URLSearchParams(location.search)
-const query = filters.get('q')?.trim() || ''
 const primary = 'rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-50'
 const fa = n => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 })
 
@@ -56,7 +56,7 @@ function Invitation({ member, projects, session }) {
         </label>
         {error && <p role="alert" className="text-brand">{error}</p>}
         <div className="flex items-center gap-6">
-          <button disabled={pending} className={primary}>{pending ? 'در حال ارسال…' : 'ارسال دعوت'}</button>
+          <button disabled={pending} className={primary}>{pending ? <ThreeDot inverse label="در حال ارسال"/> : 'ارسال دعوت'}</button>
           <button type="button" disabled={pending} onClick={() => dialog.current.close()}>انصراف</button>
         </div>
       </form>
@@ -64,8 +64,8 @@ function Invitation({ member, projects, session }) {
   </>
 }
 
-function Member({ member, django, projects, session }) {
-  const url = django + '/users/' + member.id + '/'
+function Member({ member, django, projects, session, profileBase }) {
+  const url = profileBase + member.id + '/'
   return <article className="flex flex-col gap-5 p-5 [overflow-wrap:anywhere] sm:flex-row sm:p-7">
     <div className="min-w-0 flex-1 space-y-4">
       <div className="flex items-center gap-4">
@@ -101,24 +101,28 @@ function Member({ member, django, projects, session }) {
   </article>
 }
 
-export default function Freelancers({ session, django }) {
+export default function Freelancers({ session, django, profileBase = django + '/users/' }) {
+  const [filters, update] = useLiveSearch()
+  const query = filters.get('q') || ''
   const { data, error } = useCatalog('/api/freelancers/?' + filters)
   return <main className="site-width py-8 sm:py-12">
-    <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-      <h1 className="text-3xl font-extrabold">فریلنسرها</h1>
-      <form role="search" action="/freelancers/" className="flex w-full max-w-xl gap-2 rounded-2xl border border-pink-100 bg-white p-2 shadow-sm focus-within:border-brand">
-        <input type="search" name="q" defaultValue={query} aria-label="جستجوی فریلنسر" placeholder="نام، عنوان شغلی یا مهارت" className="min-w-0 flex-1 px-2 text-sm focus-visible:outline-none"/>
-        <button className={primary}>جستجو</button>
-      </form>
+    <h1 className="text-center text-3xl font-extrabold">فریلنسرها</h1>
+    <div role="search" className="mx-auto mt-5 flex max-w-2xl items-center gap-3 rounded-2xl border border-pink-200 bg-white px-4 shadow-sm focus-within:border-brand focus-within:ring-4 focus-within:ring-pink-100">
+      <svg width="22" height="22" className="shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </svg>
+      <input type="search" name="q" value={query} onChange={event => update('q', event.target.value)}
+        aria-label="جستجوی فریلنسر" placeholder="نام، عنوان شغلی یا مهارت" className="min-w-0 flex-1 py-4 focus-visible:outline-none"/>
+      {!data && !error && <ThreeDot label="در حال جستجوی فریلنسرها"/>}
     </div>
     {error ? <p role="alert" className="py-8">دریافت فهرست ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
-      : !data ? <p role="status" className="py-8">در حال دریافت فهرست…</p> : <>
+      : data && <>
         <div className="mb-4 mt-8 flex items-center justify-between gap-3 text-sm text-slate-600">
-          <span>{fa(data.count)} فریلنسر</span>
-          {query ? <a href="/freelancers/" className="account-link">حذف جستجو</a> : <span>جدیدترین‌ها</span>}
+          <span role="status">{fa(data.count)} فریلنسر</span>
+          {query ? <button onClick={() => update('q', '')} className="account-link">حذف جستجو</button> : <span>جدیدترین‌ها</span>}
         </div>
         <div className="divide-y divide-slate-100 rounded-3xl border border-slate-100 bg-white shadow-sm">
-          {data.results.map(member => <Member key={member.id} member={member} projects={data.projects} session={session} django={django}/>)}
+          {data.results.map(member => <Member key={member.id} profileBase={profileBase} member={member} projects={data.projects} session={session} django={django}/>)}
           {!data.count && <p className="p-10 text-center">فریلنسری پیدا نشد. نام یا مهارت دیگری رو جستجو کن.</p>}
         </div>
         {data.pages > 1 && <nav aria-label="صفحات فریلنسرها" className="mt-6 flex items-center justify-center gap-6 text-sm">
