@@ -24,6 +24,47 @@ const accountPage = location.pathname.replace(/^\/|\/$/g, '')
 const accountTitle = Object.hasOwn(accountTitles, accountPage) && accountTitles[accountPage]
 const authPage = /^\/(login|signup)\/?$/.exec(location.pathname)?.[1]
 
+function ProposalAlerts() {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    let request
+    async function refresh() {
+      if (document.hidden) return
+      request?.abort()
+      request = new AbortController()
+      try {
+        const response = await fetch('/api/dashboard/proposal-alerts/', { signal: request.signal })
+        if (response.ok) setCount((await response.json()).count)
+        else if (response.status === 401) setCount(0)
+      } catch {
+        // Keep the last known count until the next refresh.
+      }
+    }
+    refresh()
+    const timer = setInterval(refresh, 30000)
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('proposal-reviewed', refresh)
+    return () => {
+      request?.abort()
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('proposal-reviewed', refresh)
+    }
+  }, [])
+
+  const label = count ? count.toLocaleString('fa-IR') + ' پیشنهاد در انتظار بررسی' : 'اطلاعیه‌ها'
+  return <a className="relative order-1 ms-auto grid size-10 shrink-0 place-items-center rounded-xl bg-pink-50 text-brand hover:bg-pink-100 lg:ms-0"
+    href="/dashboard/?section=announcements" aria-label={label} title={label}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8ZM10 21a3 3 0 0 0 4 0"/>
+    </svg>
+    <span className="sr-only" aria-live="polite">{label}</span>
+    {count > 0 && <span className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-brand px-1 text-center text-xs font-bold leading-5 text-white ring-2 ring-white">
+      {count > 99 ? '۹۹+' : count.toLocaleString('fa-IR')}
+    </span>}
+  </a>
+}
+
 function Navbar({ session }) {
   const [logoutError, setLogoutError] = useState(false)
   const user = session.data?.user
@@ -66,12 +107,13 @@ function Navbar({ session }) {
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}>
-      <div className="site-width flex h-[68px] items-center gap-2 lg:h-20 lg:gap-10">
+      <div className="site-width flex h-[68px] items-center gap-2 lg:h-20 lg:gap-4 xl:gap-8">
         <a href="/" className="flex items-center gap-2 font-extrabold sm:text-xl">
           <img src={logo} alt="" className="size-7 object-contain sm:size-9" />
-          فریلنس‌مارکت
+          <span className="whitespace-nowrap max-[380px]:sr-only">فریلنس‌مارکت</span>
         </a>
-        <a href="/projects/new/" className="order-2 ms-auto rounded-xl bg-brand px-3 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-5 lg:ms-0">
+        {user && <ProposalAlerts/>}
+        <a href="/projects/new/" className={'order-2 shrink-0 rounded-xl bg-brand px-3 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-5 lg:ms-0' + (user ? '' : ' ms-auto')}>
           ثبت پروژه
         </a>
         <button ref={trigger} type="button" aria-expanded={open} aria-controls="navigation"
@@ -82,7 +124,7 @@ function Navbar({ session }) {
           </svg>
         </button>
         <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(false) }}
-          className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
+          className={(open ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-4 xl:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
           <a aria-current={!workspace && !editor && !dashboard && !publicId && !directory && !catalog && !authPage && !accountTitle ? 'page' : undefined} href="/">خانه</a>
           <a aria-current={catalog ? 'page' : undefined} href="/projects/">پروژه‌ها</a>
           <a aria-current={directory || publicId ? 'page' : undefined} href="/freelancers/">فریلنسرها</a>

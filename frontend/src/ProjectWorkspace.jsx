@@ -1,3 +1,4 @@
+import Attachment from './Attachment'
 import { useEffect, useRef, useState } from 'react'
 import { Message } from './DashboardMessages'
 import ThreeDot from './ThreeDot'
@@ -14,13 +15,6 @@ const notices = {
   approve: 'تحویل تأیید و پروژه تکمیل شد.',
   review_project: 'نظر شما ثبت شد.',
   send_message: 'پیام ارسال شد.',
-}
-
-function Attachment() {
-  return <label className="block text-sm">پیوست تا ۲۰ مگابایت
-    <Control type="file" name="attachment" className="mt-2 block w-full rounded-lg text-sm"
-      accept=".pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp"/>
-  </label>
 }
 
 function ActionForm({ action, send, pending, label, children }) {
@@ -183,7 +177,7 @@ export default function ProjectWorkspace({ id, django }) {
     </div>
     {notice && <p role="status" className="text-teal-800">{notice}</p>}
     {warning && <p role="alert" className="field-error">{warning}</p>}
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0 space-y-5">
         <section className="account-panel space-y-4">
           <h2 className="text-lg font-extrabold">جزئیات همکاری</h2>

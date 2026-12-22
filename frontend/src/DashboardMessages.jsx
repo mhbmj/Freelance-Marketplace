@@ -1,3 +1,4 @@
+import Attachment from './Attachment'
 import ValidatedForm, { Control } from './ValidatedForm'
 import { useEffect, useRef } from 'react'
 import ThreeDot from './ThreeDot'
@@ -22,7 +23,20 @@ export function Message({ item, submit, pending, django }) {
 export function Notices(props) {
   return <section className="account-panel">
     <h1 className="mb-5 text-xl font-extrabold">اطلاعیه‌ها</h1>
-    {!props.data.notices.length && <p>هنوز اطلاعیه‌ای نداری.</p>}
+    {props.data.pendingProposals.length > 0 && <section className="mb-6 space-y-3">
+      <h2 className="font-bold">پیشنهادهای در انتظار بررسی ({props.data.pendingCount.toLocaleString('fa-IR')})</h2>
+      {props.data.pendingProposals.map(bid => <a key={bid.id}
+        href={'/projects/?project=' + bid.projectId + '#proposal-' + bid.id}
+        className="block rounded-2xl border border-pink-100 bg-pink-50/50 p-4 hover:border-pink-300">
+        <strong>{bid.title}</strong>
+        <p className="mt-1 text-sm text-slate-700">پیشنهاد {bid.name}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <time className="text-xs text-slate-600" dateTime={bid.date}>{time.format(new Date(bid.date))}</time>
+          <span className="text-sm font-bold text-brand">بررسی پیشنهاد ←</span>
+        </div>
+      </a>)}
+    </section>}
+    {!props.data.pendingCount && !props.data.notices.length && <p>هنوز اطلاعیه‌ای نداری.</p>}
     <div className="space-y-5">{props.data.notices.map(item => <div key={item.id}>
       <Message {...props} item={item}/>
       {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
@@ -47,7 +61,7 @@ export function Inbox(props) {
   return <section>
     <h1 className="mb-5 text-2xl font-extrabold">پیام‌ها</h1>
     {!active ? <p className="account-panel">هنوز گفت‌وگویی نداری.</p> :
-      <div className="grid overflow-hidden rounded-3xl border bg-white shadow-sm md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-3xl border bg-white shadow-sm md:grid-cols-[13rem_minmax(0,1fr)]">
         <nav className="max-h-48 divide-y overflow-auto border-b md:max-h-[70vh] md:border-b-0 md:border-e" aria-label="گفت‌وگوها">
           {data.threads.map(t => <a key={t.key} href={'/dashboard/?section=messages&conversation=' + t.key}
             aria-current={t.key === active.key ? 'page' : undefined}
@@ -67,9 +81,7 @@ export function Inbox(props) {
           </div>
           {data.canReply && <ValidatedForm className="space-y-3 border-t p-4" onSubmit={send}>
             <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input" placeholder="پیامت رو بنویس…" aria-label="متن پیام"/>
-            <label className="block text-xs text-slate-600">پیوست اختیاری تا ۲۰ مگابایت
-              <Control type="file" name="attachment" className="mt-2 block w-full" accept=".pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp"/>
-            </label>
+            <Attachment/>
             <button disabled={!!pending} className="rounded-xl bg-brand px-6 py-2 font-bold text-white hover:bg-pink-800">
               {pending === 'reply' + projectId ? <ThreeDot inverse/> : 'ارسال پیام'}
             </button>

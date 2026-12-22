@@ -9,6 +9,18 @@ from .models import ACTIVE_PROJECT_STATUSES, Message, Project, Proposal, UserPro
 from .views import dashboard_conversations, send_project_message
 
 
+def pending_proposals(user):
+    return Proposal.objects.filter(project__employer=user, project__status='OPEN', status='PENDING')
+
+
+@never_cache
+@require_http_methods(['GET'])
+def proposal_alerts(request):
+    if not request.user.is_authenticated:
+        return failure('ابتدا وارد حساب شوید.', 401)
+    return JsonResponse({'count': pending_proposals(request.user).count()})
+
+
 def project_data(project):
     return {
         'id': project.pk, 'title': project.title, 'description': project.description[:240],
@@ -117,6 +129,7 @@ def dashboard(request):
 
     profile = UserProfile.objects.filter(user=user).first() or UserProfile(user=user)
     skills = list(UserSkill.objects.filter(user=user).values_list('skill__name', flat=True))
+    pending = pending_proposals(user)
     unread = Message.objects.filter(receiver=user, is_read=False)
     data = {
         'name': user.full_name or user.username, 'initials': user.initials,
@@ -125,11 +138,17 @@ def dashboard(request):
         'location': bool(profile.location), 'username': bool(user.username),
         'unread': unread.exclude(message_type='PROJECT_UPDATE').count(),
         'updates': unread.filter(message_type='PROJECT_UPDATE').count(),
+        'pendingCount': pending.count(),
     }
     section = request.GET.get('section', 'workspace')
     if section == 'messages':
         data.update(inbox(user, request.GET.get('conversation')))
     elif section == 'announcements':
+        data['pendingProposals'] = [{
+            'id': bid.pk, 'projectId': bid.project_id, 'title': bid.project.title,
+            'name': bid.freelancer.full_name or bid.freelancer.username or 'فریلنسر',
+            'date': bid.created_at,
+        } for bid in pending.select_related('project', 'freelancer').order_by('-created_at', '-pk')]
         notices = Message.objects.filter(receiver=user, message_type='PROJECT_UPDATE').select_related(
             'attachment'
         ).defer('attachment__data').order_by('-created_at', '-pk')

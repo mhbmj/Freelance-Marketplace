@@ -1,6 +1,6 @@
 import { cleanAmount, digits } from './validation'
 import ValidatedForm, { Control } from './ValidatedForm'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 
@@ -18,6 +18,12 @@ export default function ProjectProposals({ project }) {
   const started = bids?.projectStatus === 'IN_PROGRESS'
   const hourly = project.pricing_type === 'HOURLY'
 
+  useEffect(() => {
+    if (data?.owner && /^#proposal-\d+$/.test(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' })
+    }
+  }, [data])
+
   async function review() {
     if (pending || !decision) return
     setPending(true)
@@ -33,6 +39,7 @@ export default function ProjectProposals({ project }) {
       const result = await response.json()
       if (!response.ok) return setWarning(result.error || 'ثبت تصمیم ممکن نشد.')
       setSaved(result)
+      window.dispatchEvent(new Event('proposal-reviewed'))
       setDecision(null)
     } catch {
       setWarning('نتیجه مشخص نیست. پیش از تلاش دوباره وضعیت پروژه را بررسی کنید.')
@@ -84,7 +91,7 @@ export default function ProjectProposals({ project }) {
     </div>}
     {bids.owner && !bids.count && <p>هنوز پیشنهادی دریافت نکرده‌اید.</p>}
     {!bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}
-    {bids.results.map(bid => <article key={bid.id} className="space-y-2 border-t pt-4">
+    {bids.results.map(bid => <article key={bid.id} id={'proposal-' + bid.id} className="scroll-mt-24 space-y-2 border-t pt-4 target:rounded-xl target:bg-pink-50/60 target:p-3">
       <div className="flex flex-wrap justify-between gap-2">
         {bids.owner && <a className="account-link" href={'/users/' + bid.freelancerId + '/'}>{bid.name}</a>}
         <span className="text-slate-600">{bid.label}</span>
@@ -97,11 +104,11 @@ export default function ProjectProposals({ project }) {
             ? 'پیشنهاد ' + bid.name + ' را می‌پذیرید؟ پروژه شروع و سایر پیشنهادهای در انتظار رد می‌شوند.'
             : 'پیشنهاد ' + bid.name + ' را رد می‌کنید؟ این تصمیم قابل بازگشت نیست.'}</p>
           {warning && <p role="alert" className="field-error">{warning}</p>}
-          <div className="flex items-center gap-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
             <button type="button" className={button} disabled={pending} onClick={review}>
               {pending ? 'در حال ثبت…' : decision.action === 'accept' ? 'تأیید پذیرش' : 'تأیید رد'}
             </button>
-            <button type="button" disabled={pending} className="px-2 py-3" onClick={() => setDecision(null)}>لغو</button>
+            <button type="button" disabled={pending} className="min-w-16 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 py-3 font-bold hover:bg-slate-100 disabled:opacity-50" onClick={() => setDecision(null)}>لغو</button>
           </div>
         </div>
         : <div className="grid grid-cols-2 gap-3 pt-2">

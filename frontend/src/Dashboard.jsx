@@ -17,7 +17,7 @@ const section = navigation.find(([key]) => key === requested)?.[0] || 'workspace
 const api = '/api/dashboard/?' + new URLSearchParams({ section, conversation: params.get('conversation') || '' })
 
 function Sidebar({ data, user, django }) {
-  const badges = { messages: data.unread, announcements: data.updates }
+  const badges = { messages: data.unread, announcements: data.updates + data.pendingCount }
   return <aside className="min-w-0 overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-sm">
     <div className="profile-identity p-5">
       <div className="flex items-center gap-3">

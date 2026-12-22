@@ -18,6 +18,25 @@ class DashboardTests(TestCase):
                                            status='ACCEPTED', cover_letter='private bid')
         self.client.force_login(self.worker)
 
+    def test_pending_alerts_are_private_and_actionable(self):
+        alerts = self.url + 'proposal-alerts/'
+        self.assertEqual(Client().get(alerts).status_code, 401)
+        project = Project.objects.create(employer=self.owner, title='New', pricing_type='HOURLY',
+                                         budget=5000, status='OPEN')
+        bid = project.proposals.create(freelancer=self.worker, bid_amount=3000)
+        project.proposals.create(freelancer=self.other, status='WITHDRAWN', bid_amount=3000)
+        self.assertEqual(self.client.get(alerts).json()['count'], 0)
+        self.assertEqual(self.client.get(self.url, {'section': 'announcements'}).json()['pendingProposals'], [])
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(alerts).json()['count'], 1)
+        data = self.client.get(self.url, {'section': 'announcements'}).json()
+        self.assertEqual(data['pendingCount'], 1)
+        self.assertEqual([item['id'] for item in data['pendingProposals']], [bid.pk])
+        self.assertEqual(data['pendingProposals'][0]['projectId'], project.pk)
+        bid.status = 'REJECTED'
+        bid.save()
+        self.assertEqual(self.client.get(alerts).json()['count'], 0)
+
     def test_workspace_scope(self):
         data = self.client.get(self.url).json()
         self.assertEqual(data['my_projects'], [])
