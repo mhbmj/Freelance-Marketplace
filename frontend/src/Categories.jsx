@@ -5,14 +5,25 @@ import { filterGroups } from './skillSearch'
 
 const fa = n => n.toLocaleString('fa-IR')
 
+const icons = {
+  '✒️': 'M14 5l5 5M3 21l3-10 10-9 6 6-9 10-10 3Zm0 0 6-6M12 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z',
+  '💻': 'M4 17V5h16v12M2 17h20l-2 3H4l-2-3Zm8-9-3 3 3 3m4-6 3 3-3 3',
+  '🎯': 'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6m0 0V3l3-2v3h2l-2 2h-3Z',
+  '📄': 'M5 2h9l5 5v15H5V2Zm9 0v6h5M9 12h6m-6 4h6',
+  '💼': 'M3 7h18v13H3V7Zm6 0V4h6v3M3 11l9 3 9-3m-9 2v3',
+  '🏛️': 'M2 9l10-6 10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+}
+
 function SkillGroup({ group }) {
-  return <section className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <header className="flex items-center gap-3 border-b border-pink-100 bg-pink-50/60 p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-sm" aria-hidden="true">{group.icon}</span>
+  return <section className="min-w-0">
+    <header className="flex items-center gap-3 border-b border-slate-200 py-4">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="1.7"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+        <path d={icons[group.icon] || icons['📄']}/>
+      </svg>
       <h2 className="font-extrabold leading-7">{group.name}</h2>
-      <span className="ms-auto shrink-0 text-xs text-slate-600">{fa(group.skills.length)} مهارت</span>
     </header>
-    <ul className="divide-y divide-slate-100 px-5 py-2">
+    <ul className="divide-y divide-slate-100 py-1">
       {group.skills.map(skill => <li key={skill}>
         <a className="group flex items-center justify-between gap-3 rounded-lg py-3 text-sm leading-6 text-slate-700 hover:text-brand"
           href={'/projects/?q=' + encodeURIComponent(skill)}>
@@ -53,7 +64,7 @@ export default function Categories() {
           <p role="status">{count ? fa(count) + ' مهارت در ' + fa(groups.length) + ' دسته' : 'دسته‌بندی یا مهارتی با این عبارت پیدا نشد.'}</p>
           {query && <button className="account-link" onClick={() => update('q', '')}>پاک کردن جست‌وجو</button>}
         </div>
-        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-y-6 md:grid-cols-2 md:gap-x-10 lg:grid-cols-3">
           {groups.map(group => <SkillGroup key={group.name} group={group}/>)}
         </div>
       </>}
