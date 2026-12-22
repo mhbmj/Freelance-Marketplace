@@ -672,6 +672,8 @@ def public_profile_view(request, user_id, *, react=False):
             'id': item.pk, 'title': item.title, 'role': item.user_role,
             'description': item.description, 'skills': item.skills,
             'url': item.project_url if (item.project_url or '').startswith(('https://', 'http://')) else None,
+            'document': item.file.url if item.file and PurePath(item.file.name).suffix.lower()
+                        in ('.pdf', '.mp3', '.mp4') else None,
             'image': item.file.url if item.file and PurePath(item.file.name).suffix.lower()
                      in ('.jpg', '.jpeg', '.webp', '.png', '.gif') else None,
         } for item in member.portfolios.all()],

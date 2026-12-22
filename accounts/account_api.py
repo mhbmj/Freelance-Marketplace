@@ -9,7 +9,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import RoleSelectionForm
-from .models import Category, Education, Portfolio, Skill, UserProfile, UserSkill, WorkExperience
+from .models import Category, Education, Portfolio, Project, Skill, UserProfile, UserSkill, WorkExperience
 from .views import forgot_password_view, reset_password_confirm_view
 
 
@@ -172,7 +172,71 @@ def profile(request):
     return JsonResponse({'saved': True})
 
 
+PORTFOLIO_SERVICES = (
+    'طراحی رابط کاربری UI/UX', 'برنامه‌نویسی و توسعه وب', 'طراحی اپلیکیشن موبایل',
+    'طراحی گرافیک و هویت بصری', 'تولید محتوا و سئو', 'مدل‌سازی و انیمیشن',
+    'ترجمه و نگارش', 'مهندسی و معماری',
+)
+DURATION_UNITS = ('روز', 'هفته', 'ماه', 'ساعت')
+
+
+class PortfolioForm(record_forms['portfolio']):
+    title = forms.CharField(max_length=80)
+    service_type = forms.ChoiceField(choices=[(s, s) for s in PORTFOLIO_SERVICES])
+    user_role = forms.CharField(max_length=30)
+    skills = forms.CharField(max_length=255)
+    description = forms.CharField()
+    duration_number = forms.IntegerField(required=False, min_value=1, max_value=2147483647)
+    duration_unit = forms.ChoiceField(required=False, choices=[(u, u) for u in DURATION_UNITS])
+    min_price = forms.IntegerField(required=False, min_value=0, max_value=999999999999)
+    max_price = forms.IntegerField(required=False, min_value=0, max_value=999999999999)
+
+    def clean_file(self):
+        file = self.cleaned_data.get('file')
+        if file and (file.size > 20 * 1024 * 1024 or
+                     Path(file.name).suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.pdf', '.mp4', '.mp3')):
+            raise forms.ValidationError('تصویر، PDF، MP4 یا MP3 تا ۲۰ مگابایت انتخاب کنید.')
+        return file
+
+    def clean(self):
+        data = super().clean()
+        low, high = data.get('min_price'), data.get('max_price')
+        if low is not None and high is not None and high < low:
+            self.add_error('max_price', 'حداکثر مبلغ باید برابر یا بیشتر از حداقل مبلغ باشد.')
+        number = data.get('duration_number')
+        unit = data.get('duration_unit') or 'روز'
+        data['duration'] = f'{number} {unit}' if number else ''
+        return data
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def portfolio(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'errors': {'__all__': ['ابتدا وارد حساب شوید.']}}, status=401)
+    if request.method == 'GET':
+        projects = Project.objects.filter(
+            status='COMPLETED', proposals__freelancer=request.user, proposals__status='ACCEPTED',
+        ).prefetch_related('projectskill_set__skill').order_by('-updated_at')
+        return JsonResponse({
+            'services': PORTFOLIO_SERVICES, 'units': DURATION_UNITS,
+            'projects': [{'id': p.pk, 'title': p.title,
+                          'skills': [link.skill.name for link in p.projectskill_set.all()]} for p in projects],
+        })
+    form = PortfolioForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return errors(form)
+    item = form.save(commit=False)
+    item.user = request.user
+    try:
+        item.save()
+    except OSError:
+        return JsonResponse({'errors': {'file': ['ذخیره فایل ممکن نشد. دوباره تلاش کنید.']}}, status=503)
+    return JsonResponse({'saved': True, 'id': item.pk}, status=201)
+
+
 urlpatterns = [
+    path('portfolio/', portfolio),
     path('forgot-password/', forgot),
     path('password-reset/', reset),
     path('profile/', profile),

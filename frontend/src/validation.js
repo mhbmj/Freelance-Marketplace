@@ -26,7 +26,7 @@ export function fieldError(field, fields) {
   if (!value) return required ? 'تکمیل این فیلد الزامی است.' : ''
   if (type === 'file' && files.length) {
     const file = files[0]
-    const limit = name === 'attachment' ? 20 : 5
+    const limit = Number(field.dataset?.maxMb) || (name === 'attachment' ? 20 : 5)
     if (!file.size || file.size > limit * 1024 * 1024) return 'فایل نباید خالی یا بزرگ‌تر از ' + fa(limit) + ' مگابایت باشد.'
     if (accept && !accept.split(',').some(ext => file.name.toLowerCase().endsWith(ext))) return 'فرمت‌های مجاز عبارت‌اند از ' + accept.replaceAll('.', '').replaceAll(',', '، ')
   }

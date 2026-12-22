@@ -5,6 +5,7 @@ import { Control, FieldError } from './ValidatedForm'
 import { Field } from './Auth'
 import AccountForm from './AccountForm'
 import useCatalog from './useCatalog'
+import PortfolioCreate from './PortfolioCreate'
 import Profile from './Profile'
 
 export const accountTitles = {
@@ -14,6 +15,7 @@ export const accountTitles = {
   'onboarding/categories': 'حوزه‌های فعالیت',
   'onboarding/skills': 'مهارت‌ها',
   profile: 'پروفایل من',
+  'profile/portfolio/new': 'ثبت نمونه‌کار',
 }
 
 function Recovery({ page, token }) {
@@ -98,6 +100,7 @@ function Retry() {
 
 export default function Account({ page, session, django }) {
   const { user, csrfToken } = session.data || {}
+  const portfolio = page === 'profile/portfolio/new'
   const profile = page === 'profile'
   const recovery = page === 'password-reset' || page === 'forgot-password'
   function content() {
@@ -106,10 +109,11 @@ export default function Account({ page, session, django }) {
     if (recovery) return <Recovery page={page} token={csrfToken}/>
     if (!user) return <a className="account-link" href="/login/">برای ادامه وارد حساب شو ←</a>
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>
+    if (portfolio) return <PortfolioCreate token={csrfToken}/>
     return <PrivatePage page={page} token={csrfToken} user={user} django={django}/>
   }
-  return <main className={'mx-auto px-4 ' + (profile ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
-    <section className={profile ? '' : 'account-panel'}>
+  return <main className={'mx-auto px-4 ' + (profile || portfolio ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
+    <section className={profile || portfolio ? '' : 'account-panel'}>
       <h1 className={'text-2xl font-extrabold ' + (profile ? 'mb-4' : 'mb-6')}>{user?.needs_role && !recovery ? accountTitles['select-role'] : accountTitles[page]}</h1>
       {content()}
     </section>

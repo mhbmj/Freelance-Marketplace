@@ -7,7 +7,7 @@ function sizeLabel(bytes) {
   return size.toLocaleString('fa-IR', { maximumFractionDigits: 2 }) + (mb ? ' مگابایت' : ' کیلوبایت')
 }
 
-export default function Attachment() {
+export default function Attachment({ name = 'attachment', accept = '.pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp' }) {
   const input = useRef(null)
   const [file, setFile] = useState(null)
 
@@ -27,9 +27,9 @@ export default function Attachment() {
   return <div className="min-w-0 [contain:inline-size]">
     <div className="flex items-center gap-2 rounded-2xl border border-dashed border-pink-300 bg-pink-50/40 p-3 hover:bg-pink-50 focus-within:ring-2 focus-within:ring-brand has-[[aria-invalid=true]]:border-red-700">
       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-        <Control separateError ref={input} type="file" name="attachment" className="sr-only"
+        <Control separateError ref={input} type="file" name={name} data-max-mb="20" className="sr-only"
           aria-label={file ? 'تغییر فایل پیوست' : 'انتخاب فایل پیوست'}
-          accept=".pdf,.docx,.xlsx,.pptx,.txt,.zip,.png,.jpg,.jpeg,.webp"
+          accept={accept}
           onChange={event => setFile(event.target.files[0] || null)}/>
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -44,6 +44,6 @@ export default function Attachment() {
       {file && <button type="button" aria-label="حذف پیوست" title="حذف پیوست" onClick={remove}
         className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xl text-slate-600 hover:text-red-700">×</button>}
     </div>
-    <FieldError name="attachment"/>
+    <FieldError name={name}/>
   </div>
 }

@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 
-from .models import Category, Skill, User, UserSkill, UserProfile
+from .models import Category, Project, Skill, User, UserSkill, UserProfile
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
@@ -60,6 +60,37 @@ class AccountTests(TestCase):
         self.assertEqual(data['portfolio'][0]['title'], 'App')
         self.client.force_login(other)
         self.assertEqual(self.client.get('/api/auth/profile/').json()['experience'], [])
+
+    def test_standalone_portfolio(self):
+        url = '/api/auth/portfolio/'
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.force_login(self.user)
+        owner = User.objects.create_user(email='studio@example.org', role='EMPLOYER')
+        project = Project.objects.create(employer=owner, title='Store', budget=5000,
+                                         pricing_type='FIXED_PRICE', status='COMPLETED')
+        project.proposals.create(freelancer=self.user, bid_amount=4500, status='ACCEPTED')
+        project.projectskill_set.create(skill=Skill.objects.create(name='React'))
+        data = self.client.get(url).json()
+        self.assertEqual(data['projects'], [{'id': project.pk, 'title': 'Store', 'skills': ['React']}])
+        self.assertEqual(self.client.post(url, {}).status_code, 403)
+
+        def save(**fields):
+            return self.client.post(url, fields, HTTP_X_CSRFTOKEN=self.token)
+
+        self.assertEqual(set(save().json()['errors']), {'title', 'user_role', 'description', 'skills', 'service_type'})
+        values = dict(title='Store', user_role='Designer', description='Design', skills='React',
+                      service_type=data['services'][0], duration_number='2', duration_unit='هفته')
+        invalid = save(**values, min_price=20, max_price=10, file=SimpleUploadedFile('wrong.exe', b'x'))
+        self.assertEqual(set(invalid.json()['errors']), {'max_price', 'file'})
+        self.assertFalse(self.user.portfolios.exists())
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            response = save(**values, user=owner.pk, file=SimpleUploadedFile('sample.pdf', b'%PDF-1.4'))
+            self.assertEqual(response.status_code, 201)
+            item = self.user.portfolios.get()
+            self.assertEqual(item.duration, '2 هفته')
+            self.assertTrue(item.file.name.endswith('.pdf'))
+        self.client.force_login(owner)
+        self.assertEqual(self.client.get(url).json()['projects'], [])
 
     def test_avatar(self):
         with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):

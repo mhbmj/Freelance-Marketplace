@@ -18,7 +18,14 @@ function Records({ kind, records, token }) {
   const [heading, item, first, label, second, other] = sections[kind]
   const [current, setCurrent] = useState(false)
   const portfolio = kind === 'portfolio'
-  return <details id={kind} className="group scroll-mt-24 px-4 sm:px-5">
+  const panel = useRef(null)
+  useEffect(() => {
+    if (location.hash === '#' + kind) {
+      panel.current.open = true
+      panel.current.scrollIntoView()
+    }
+  }, [kind])
+  return <details ref={panel} id={kind} className="group scroll-mt-24 px-4 sm:px-5">
     <summary className="flex cursor-pointer list-none items-center gap-2 py-4 font-bold hover:text-brand [&::-webkit-details-marker]:hidden">
       {heading}
       <span className="text-sm font-normal text-slate-500">({records.length.toLocaleString('fa-IR')})</span>
@@ -29,32 +36,21 @@ function Records({ kind, records, token }) {
       {!portfolio && <p className="text-sm text-slate-600">{[record.start_date, record.end_date].filter(Boolean).join(' تا ')}</p>}
       <p className="whitespace-pre-line text-sm leading-7 text-slate-700">{record.description}</p>
     </article>)}
-    <details className="pb-4">
+    {portfolio ? <a href="/profile/portfolio/new/" className="account-link mb-3">＋ افزودن نمونه‌کار</a> : <details className="pb-4">
       <summary className="cursor-pointer py-2 text-sm font-bold text-brand">افزودن {item}</summary>
       <AccountForm token={token} action={kind} submit={'ثبت ' + item} onSaved={() => location.reload()}>
         {() => <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input required label={label} name={first} maxLength={150}/>
-            <Input required={!portfolio} label={other} name={second} maxLength={portfolio ? 100 : 150}/>
-            {portfolio ? <>
-              <Input label="نقش من" name="user_role" maxLength={100}/>
-              <Input label="مدت اجرا" name="duration" maxLength={50}/>
-              <Input label="مهارت‌ها" name="skills" maxLength={255}/>
-              <Input label="برچسب‌ها" name="tags" maxLength={255}/>
-              <Input label="حداقل مبلغ (تومان)" type="number" min="0" max="999999999999" name="min_price"/>
-              <Input label="حداکثر مبلغ (تومان)" type="number" min="0" max="999999999999" name="max_price"/>
-              <Input label="لینک نمونه‌کار" type="url" maxLength={255} name="project_url" dir="ltr"/>
-              <Input label="تصویر یا PDF تا ۵ مگابایت" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf"/>
-            </> : <>
-              <Input label="از تاریخ" name="start_date" maxLength={50} placeholder="مثلاً مهر ۱۴۰۲"/>
-              <Input label="تا تاریخ" name="end_date" maxLength={50} disabled={current}/>
-              <label className="flex items-center gap-2"><input className="accent-brand" name="is_current" type="checkbox" checked={current} onChange={event => setCurrent(event.target.checked)}/>تا امروز</label>
-            </>}
+            <Input required label={other} name={second} maxLength={150}/>
+            <Input label="از تاریخ" name="start_date" maxLength={50} placeholder="مثلاً مهر ۱۴۰۲"/>
+            <Input label="تا تاریخ" name="end_date" maxLength={50} disabled={current}/>
+            <label className="flex items-center gap-2"><input className="accent-brand" name="is_current" type="checkbox" checked={current} onChange={event => setCurrent(event.target.checked)}/>تا امروز</label>
           </div>
           <label className="block text-sm">توضیحات<Control as="textarea" className="account-input" name="description" rows={3}/></label>
         </>}
       </AccountForm>
-    </details>
+    </details>}
   </details>
 }
 

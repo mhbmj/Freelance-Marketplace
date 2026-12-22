@@ -3,7 +3,7 @@ import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { postAuth } from './Auth'
 
-export default function AccountForm({ token, endpoint = 'profile', action, children, submit, onSaved, disabled }) {
+export default function AccountForm({ token, endpoint = 'profile', action, children, submit, onSaved, disabled, errorState }) {
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
   async function send(event, setErrors) {
@@ -26,7 +26,7 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
       setPending(false)
     }
   }
-  return <ValidatedForm method="post" className="space-y-4" onSubmit={send} onChange={() => setSaved(false)}>
+  return <ValidatedForm errorState={errorState} method="post" className="space-y-4" onSubmit={send} onChange={() => setSaved(false)}>
     {children()}
     <FieldError name="__all__"/>
     {['categories', 'skills'].includes(action) && <FieldError name={action}/>}

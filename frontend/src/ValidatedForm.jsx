@@ -30,18 +30,19 @@ export default function ValidatedForm({ onSubmit, onChange, children, errorState
     if (!field.name || !field.willValidate) return
     if (event.type === 'blur' && errors[field.name]) return
     const fields = event.currentTarget.elements
-    const next = { ...errors }
-    if (event.type === 'change') delete next.__all__
-    function validate(input) {
-      const message = fieldError(input, fields)
-      if (message) next[input.name] = [message]
-      else delete next[input.name]
-    }
-    validate(field)
     const other = field.name === 'attachment' && fields.namedItem('result_url') ||
       (related[field.name] && fields.namedItem(related[field.name]))
-    if (other && (other.value || errors[other.name])) validate(other)
-    setErrors(next)
+    const checks = [[field.name, fieldError(field, fields)]]
+    if (other && (other.value || errors[other.name])) checks.push([other.name, fieldError(other, fields)])
+    setErrors(current => {
+      const next = { ...current }
+      if (event.type === 'change') delete next.__all__
+      for (const [name, message] of checks) {
+        if (message) next[name] = [message]
+        else delete next[name]
+      }
+      return next
+    })
   }
 
   function submit(event) {

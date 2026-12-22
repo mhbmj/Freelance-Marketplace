@@ -79,6 +79,7 @@ export default function PublicProfile({ id, django }) {
                 {item.role && <p>{item.role}</p>}
                 {item.description && <p className="whitespace-pre-line">{item.description}</p>}
                 {item.skills && <p className="text-slate-500">{item.skills}</p>}
+                {item.document && <a className="account-link me-4" href={new URL(item.document, django).href} target="_blank" rel="noopener noreferrer">مشاهده فایل ↗</a>}
                 {item.url && <a className="account-link" href={item.url} target="_blank" rel="noopener noreferrer">مشاهده نمونه‌کار ↗</a>}
               </div>
             </article>)}
