@@ -1,3 +1,4 @@
+import ChoicePicker from './ChoicePicker'
 import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { Field } from './Auth'
@@ -67,25 +68,14 @@ function Selection({ page, data, token }) {
   const categories = page === 'onboarding/categories'
   const name = categories ? 'categories' : 'skills'
   const options = categories ? data.categoryOptions : data.skillOptions
-  const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(data[name])
-  const matches = options.filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase()))
   return <AccountForm token={token} action={name} disabled={!selected.length}
     submit={categories ? 'ادامه به مهارت‌ها' : 'ذخیره مهارت‌ها'}
     onSaved={() => location.assign(categories ? '/onboarding/skills/' : '/profile/')}>
     {() => <>
-      <p>حداقل یک {categories ? 'حوزه' : 'مهارت'} انتخاب کن.</p>
-      {!categories && <input className="account-input" type="search" aria-label="جست‌وجوی مهارت" placeholder="جست‌وجوی مهارت" value={query} onChange={event => setQuery(event.target.value)}/>}
+      <p className="text-sm text-slate-600">حداقل یک {categories ? 'حوزه فعالیت' : 'مهارت'} انتخاب کن.</p>
       {selected.map(id => <input key={id} type="hidden" name={name} value={id}/>)}
-      <div className="grid max-h-80 gap-2 overflow-auto p-1 sm:grid-cols-2">
-        {matches.map(item => <label key={item.id} className="choice">
-          <input type="checkbox" checked={selected.includes(item.id)} onChange={event => setSelected(event.target.checked
-            ? [...selected, item.id] : selected.filter(id => id !== item.id))}/>
-          <bdi>{item.name}</bdi>
-        </label>)}
-      </div>
-      {!matches.length && <p role="status">گزینه‌ای پیدا نشد.</p>}
-      <p className="text-sm text-slate-600">{selected.length.toLocaleString('fa-IR')} انتخاب شده</p>
+      <ChoicePicker categories={categories} options={options} selected={selected} onChange={setSelected}/>
       {!categories && <a className="account-link" href="/onboarding/categories/">بازگشت به حوزه‌ها</a>}
     </>}
   </AccountForm>
@@ -116,7 +106,7 @@ export default function Account({ page, session, django }) {
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>
     return <PrivatePage page={page} token={csrfToken} user={user} django={django}/>
   }
-  return <main className={'mx-auto px-4 py-8 sm:py-12 ' + (profile ? 'max-w-4xl' : 'max-w-xl')}>
+  return <main className={'mx-auto px-4 py-8 sm:py-12 ' + (profile ? 'max-w-4xl' : page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl')}>
     <section className={profile ? '' : 'account-panel'}>
       <h1 className="mb-6 text-2xl font-extrabold">{user?.needs_role && !recovery ? accountTitles['select-role'] : accountTitles[page]}</h1>
       {content()}

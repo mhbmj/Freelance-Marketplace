@@ -1,3 +1,4 @@
+import ChoicePicker from './ChoicePicker'
 import { useState } from 'react'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
@@ -8,40 +9,6 @@ const secondary = 'w-full rounded-xl border border-pink-200 bg-white px-4 py-3 f
 const cleanAmount = value => value.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) & 15))
   .replace(/[,٬]/g, '').replace('٫', '.').trim()
 const pricing = { FIXED_PRICE: 'قیمت ثابت', HOURLY: 'ساعتی' }
-
-function SkillPicker({ choices, selected, change }) {
-  const [query, setQuery] = useState('')
-  const key = query.trim().toLowerCase()
-  const available = choices.filter(name => !selected.some(s => s.toLowerCase() === name.toLowerCase()))
-  const matches = available.filter(name => name.toLowerCase().includes(key)).slice(0, 8)
-  const add = name => {
-    if (!name || selected.length >= 5 || selected.some(s => s.toLowerCase() === name.toLowerCase())) return
-    change([...selected, name])
-    setQuery('')
-  }
-  return <fieldset className="min-w-0 space-y-3">
-    <legend className="font-bold">مهارت‌های مورد نیاز <span className="ms-2 text-sm font-normal text-slate-500">{fa(selected.length)} از ۵</span></legend>
-    {selected.length > 0 && <div className="flex flex-wrap gap-2">
-      {selected.map(name => <button key={name} type="button" className="max-w-full rounded-lg bg-pink-50 px-3 py-2 text-sm text-brand [overflow-wrap:anywhere]"
-        aria-label={'حذف ' + name} onClick={() => change(selected.filter(s => s !== name))}><bdi>{name}</bdi> ×</button>)}
-    </div>}
-    {selected.length < 5 && <>
-      <input type="search" className="account-input" value={query} maxLength={50} aria-label="جستجوی مهارت"
-        placeholder="جستجو یا افزودن مهارت…" onChange={event => setQuery(event.target.value)}
-        onKeyDown={event => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            add(matches.find(name => name.toLowerCase() === key) || query.trim())
-          }
-        }}/>
-      <div className="flex flex-wrap gap-2">
-        {matches.map(name => <button type="button" key={name} className="max-w-full rounded-lg bg-slate-100 px-3 py-2 text-sm hover:bg-pink-50 hover:text-brand [overflow-wrap:anywhere]" onClick={() => add(name)}>+ <bdi>{name}</bdi></button>)}
-        {key && ![...selected, ...matches].some(name => name.toLowerCase() === key) &&
-          <button type="button" className="account-link max-w-full [overflow-wrap:anywhere]" onClick={() => add(query.trim())}>افزودن «{query.trim()}»</button>}
-      </div>
-    </>}
-  </fieldset>
-}
 
 function Editor({ data, endpoint, token }) {
   const editing = !!data.project
@@ -137,7 +104,8 @@ function Editor({ data, endpoint, token }) {
               placeholder="چه کاری باید انجام بشه؟ خروجی مورد انتظار و جزئیات مهم رو بنویس." onChange={e => update('description', e.target.value)}/>
             {error('description')}
           </label>
-          <SkillPicker choices={data.skills} selected={form.skills} change={skills => update('skills', skills)}/>
+          <ChoicePicker options={data.skills.map(name => ({ id: name, name }))} selected={form.skills}
+            allowNew limit={5} onChange={skills => update('skills', skills)}/>
         </>}
       </fieldset>
       <fieldset disabled={!!pending} className="min-w-0 overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-sm lg:sticky lg:top-24">
@@ -147,8 +115,8 @@ function Editor({ data, endpoint, token }) {
         </div>
         <div className="space-y-5 p-5 text-sm">
           {!review && <>
-            <div className="flex flex-wrap gap-3">
-              {Object.entries(pricing).map(([key, title]) => <label key={key} className="flex cursor-pointer items-center gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(pricing).map(([key, title]) => <label key={key} className="choice justify-center !gap-2 !p-3">
                 <input type="radio" name="pricing" checked={form.pricing_type === key} onChange={() => update('pricing_type', key)} className="accent-brand"/>{title}
               </label>)}
             </div>

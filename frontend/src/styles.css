@@ -38,10 +38,30 @@
     @apply mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-3 py-3;
   }
   .choice {
-    @apply flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 hover:border-pink-300;
+    @apply flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 p-4 transition-colors hover:border-pink-300 hover:bg-pink-50/40;
   }
   .choice:has(:checked) {
-    @apply border-brand bg-pink-50;
+    @apply border-pink-400 bg-pink-50 text-pink-900 ring-1 ring-pink-100;
+  }
+  .choice-picker {
+    @apply rounded-2xl border border-slate-200 bg-white transition-shadow focus-within:border-pink-400 focus-within:ring-4 focus-within:ring-pink-50;
+  }
+  .choice-grid {
+    @apply grid max-h-64 grid-cols-1 gap-2 overflow-y-auto overscroll-contain p-3;
+    scrollbar-width: thin;
+    scrollbar-color: #f9a8d4 transparent;
+  }
+  .choice-item {
+    @apply flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border border-transparent bg-slate-50 px-3 py-2 text-start text-sm font-medium text-slate-700 transition-colors hover:border-pink-200 hover:bg-pink-50/60 hover:text-brand focus-visible:outline-offset-0;
+  }
+  .choice-item span {
+    @apply grid size-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-500;
+  }
+  .choice-item[aria-pressed=true] {
+    @apply border-pink-200 bg-pink-50 font-bold text-pink-900;
+  }
+  .choice-item[aria-pressed=true] span {
+    @apply border-brand bg-brand text-white;
   }
   .choice input {
     @apply size-4 shrink-0 accent-brand;
