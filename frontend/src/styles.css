@@ -73,14 +73,8 @@
               linear-gradient(110deg, #fff8fc, #fce7f1);
   border-bottom: 1px solid #fce7f3;
 }
-.profile-editor form {
-  @apply pb-4 sm:pb-5;
-}
-.profile-editor form > button {
-  @apply ms-auto me-4 block w-[calc(100%-2rem)] sm:me-5 sm:w-auto sm:px-7;
-}
-.profile-editor form > [role] {
-  @apply px-4 sm:px-5;
+.profile-editor > button {
+  @apply ms-auto block sm:w-auto sm:px-7;
 }
 .profile-editor label:not(.relative) {
   @apply min-w-0 text-sm font-bold text-slate-800;

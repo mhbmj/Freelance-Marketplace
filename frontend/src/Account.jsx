@@ -185,7 +185,8 @@ export default function Account({ page, session, django }) {
     if (portfolio) return <PortfolioCreate token={csrfToken}/>
     return <PrivatePage page={page} token={csrfToken} user={user} django={django}/>
   }
-  return <main className={'mx-auto px-4 ' + (profile || portfolio ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
+  const width = profile && user && !user.needs_role ? 'site-width' : 'mx-auto px-4 max-w-3xl'
+  return <main className={profile || portfolio ? width + ' py-5 sm:py-7' : 'mx-auto px-4 py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl')}>
     <section className={profile || portfolio ? '' : 'account-panel'}>
       <div className={'flex flex-wrap items-center justify-between gap-2 ' + (profile ? 'mb-4' : 'mb-6')}>
         <h1 className="text-2xl font-extrabold">{user?.needs_role && !recovery && !overview && page !== 'logout' ? accountTitles['select-role'] : accountTitles[page]}</h1>

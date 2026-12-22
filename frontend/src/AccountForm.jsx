@@ -3,7 +3,7 @@ import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { postAuth } from './Auth'
 
-export default function AccountForm({ token, endpoint = 'profile', action, children, submit, onSaved, disabled, errorState }) {
+export default function AccountForm({ token, endpoint = 'profile', action, children, submit, onSaved, disabled, errorState, sidebar }) {
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
   async function send(event, setErrors) {
@@ -26,7 +26,7 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
       setPending(false)
     }
   }
-  return <ValidatedForm errorState={errorState} method="post" className="space-y-4" onSubmit={send} onChange={() => setSaved(false)}>
+  const fields = <>
     {children()}
     <FieldError name="__all__"/>
     {['categories', 'skills'].includes(action) && <FieldError name={action}/>}
@@ -34,5 +34,9 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
     <button disabled={pending || disabled} className="w-full rounded-xl bg-brand px-5 py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-50">
       {pending ? <ThreeDot inverse label="در حال ارسال"/> : submit}
     </button>
+  </>
+  return <ValidatedForm errorState={errorState} method="post" className={sidebar ? 'contents' : 'space-y-4'} onSubmit={send} onChange={() => setSaved(false)}>
+    {sidebar}
+    {sidebar ? <section className="profile-editor min-w-0 space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">{fields}</section> : fields}
   </ValidatedForm>
 }
