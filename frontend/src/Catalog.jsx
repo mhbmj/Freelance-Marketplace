@@ -1,11 +1,11 @@
 import useLiveSearch from './useLiveSearch'
+import ProjectProposals from './ProjectProposals'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 import { catalogRoute, linkTo } from './catalogApi.js'
 
 const number = new Intl.NumberFormat('fa-IR')
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
-const button = 'rounded-xl bg-brand px-6 py-3 text-center font-bold text-white hover:bg-pink-800'
 const field = 'min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm'
 
 function Filters({ filters, update }) {
@@ -33,7 +33,7 @@ function Filters({ filters, update }) {
   )
 }
 
-function Project({ project, detail, filters, django }) {
+function Project({ project, detail, filters }) {
   const Heading = detail ? 'h1' : 'h2'
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 [overflow-wrap:anywhere] sm:p-7">
@@ -54,7 +54,7 @@ function Project({ project, detail, filters, django }) {
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <strong>{number.format(project.budget)} تومان {project.pricing_type === 'HOURLY' ? 'در ساعت' : 'ثابت'}</strong>
         {detail
-          ? <a href={django + '/projects/' + project.id + '/'} className={button}>مشاهده پیشنهادها در سایت اصلی</a>
+          ? <span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-bold text-teal-800">باز برای پیشنهاد</span>
           : <a className="py-2 font-bold text-brand hover:underline" href={linkTo(filters, { project: project.id })}
               aria-label={'جزئیات ' + project.title}>جزئیات پروژه ←</a>}
       </div>
@@ -64,13 +64,13 @@ function Project({ project, detail, filters, django }) {
 
 export default function Catalog({ django }) {
   const [params, update] = useLiveSearch()
-  const { filters, detail, url } = catalogRoute(params)
+  const { filters, detail, url } = catalogRoute(params, location.pathname)
   const { data, error } = useCatalog(url)
   const page = Number(filters.get('page') || 1)
   const missing = !url || (error?.cause === 404 && (detail || filters.has('page')))
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-      {detail ? <a className="mb-6 inline-block font-bold text-brand" href={filters.size ? linkTo(filters) : "/projects/"}>→ بازگشت به نتایج</a> : <>
+      {detail ? <a className="mb-6 inline-block font-bold text-brand" href={'/projects/' + (filters.size ? linkTo(filters) : '')}>→ بازگشت به نتایج</a> : <>
         <h1 className="mb-6 text-3xl font-extrabold">جست‌وجوی پروژه‌ها</h1>
         <Filters filters={filters} update={update} />
       </>}
@@ -81,7 +81,10 @@ export default function Catalog({ django }) {
           {!missing && <button className="ms-5 underline" onClick={() => window.location.reload()}>تلاش دوباره</button>}
         </div>
       ) : !data ? <div className="my-8"><ThreeDot label="در حال دریافت اطلاعات…"/></div>
-        : detail ? <Project project={data} detail django={django} /> : <>
+        : detail ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <Project project={data} detail />
+          <ProjectProposals key={data.id} project={data} django={django} />
+        </div> : <>
           <div className="my-6 flex justify-between text-sm">
             <p role="status">{data.count ? number.format(data.count) + ' پروژه' : 'پروژه‌ای پیدا نشد. عبارت جست‌وجو را تغییر بده.'}</p>
             {filters.size > 0 && <a className="shrink-0 text-brand" href="/projects/">پاک کردن فیلترها</a>}

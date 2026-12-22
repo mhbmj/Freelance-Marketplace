@@ -6,6 +6,7 @@ from rest_framework.renderers import JSONRenderer
 
 from .models import Category, Project
 from .project_queries import open_projects
+from .proposal_api import project_proposals
 
 
 class ProjectFilters(serializers.Serializer):
@@ -75,5 +76,6 @@ class CategoryList(PublicCatalog, generics.ListAPIView):
 urlpatterns = [
     path('projects/', ProjectList.as_view(), name='api-projects'),
     path('projects/<int:pk>/', ProjectDetail.as_view(), name='api-project'),
+    path('projects/<int:pk>/proposals/', project_proposals, name='api-project-proposals'),
     path('categories/', CategoryList.as_view(), name='api-categories'),
 ]

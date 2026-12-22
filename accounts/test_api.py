@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 
 from .models import Category, Project, ProjectCategory, ProjectSkill, Skill, User
 
@@ -31,6 +31,46 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.get(f'/api/projects/{self.draft.pk}/').status_code, 404)
         self.assertEqual(self.client.post('/api/projects/').status_code, 405)
         self.assertEqual(self.client.delete(f'/api/projects/{self.project.pk}/').status_code, 405)
+
+    def test_submit_and_view_proposals(self):
+        url = f'/api/projects/{self.project.pk}/proposals/'
+        member = User.objects.create(username='worker', email='worker@example.org', role='FREELANCER')
+        payload = {'bid_amount': '550.50', 'estimated_duration': '2', 'cover_letter': 'Private'}
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(member)
+        self.assertEqual(client.post(url, payload).status_code, 403)
+        info = client.get(url).json()
+        self.assertTrue(info['canSubmit'])
+        headers = {'HTTP_X_CSRFTOKEN': info['csrfToken']}
+        response = client.post(url, payload, **headers)
+        self.assertEqual(response.status_code, 201)
+        self.assertFalse(response.json()['canSubmit'])
+        self.assertEqual(response.json()['results'][0]['duration'], 2)
+        self.assertEqual(client.post(url, payload, **headers).status_code, 409)
+        self.assertEqual(self.client.get(url).json()['results'], [])
+        other = User.objects.create(username='second', email='other@example.org', role='FREELANCER')
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).json()['results'], [])
+        self.client.force_login(self.project.employer)
+        data = self.client.get(url).json()
+        self.assertTrue(data['owner'])
+        self.assertEqual(data['results'][0]['letter'], 'Private')
+        self.assertEqual(data['count'], 1)
+
+    def test_invalid_proposals(self):
+        url = f'/api/projects/{self.project.pk}/proposals/'
+        payload = {'bid_amount': '100'}
+        self.assertEqual(self.client.post(url, payload).status_code, 403)
+        self.client.force_login(self.project.employer)
+        self.assertEqual(self.client.post(url, payload).status_code, 403)
+        member = User.objects.create(username='worker', email='worker@example.org', role='FREELANCER')
+        self.client.force_login(member)
+        for invalid in ({'bid_amount': 'NaN'}, {'bid_amount': '0'}, {'estimated_duration': '-1'}):
+            self.assertEqual(self.client.post(url, {**payload, **invalid}).status_code, 400)
+        draft = f'/api/projects/{self.draft.pk}/proposals/'
+        self.assertEqual(self.client.post(draft, payload).status_code, 404)
+        self.assertEqual(self.client.get(draft).status_code, 404)
+        self.assertFalse(self.project.proposals.exists())
 
     def test_filters(self):
         for params in ({'category': 999}, {'pricing_type': 'FIXED_PRICE'}, {'q': 'missing'}):

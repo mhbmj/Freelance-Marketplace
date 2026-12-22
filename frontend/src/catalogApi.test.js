@@ -19,6 +19,12 @@ test('pagination only changes the page and removes empty filters', () => {
   assert.equal(linkTo(filters), '?q=Python&page=2')
 })
 
+test('direct project links preserve search filters and take precedence over query ids', () => {
+  const route = catalogRoute('?project=2&q=React', '/projects/17/')
+  assert.equal(route.url, '/api/projects/17/')
+  assert.equal(route.filters.get('q'), 'React')
+})
+
 test('invalid project identifiers never form a request path', () => {
   for (const id of ['0', '-1', 'abc', '../categories', '']) {
     assert.equal(catalogRoute('?project=' + id).url, null)

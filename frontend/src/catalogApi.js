@@ -1,11 +1,11 @@
-export function catalogRoute(search) {
+export function catalogRoute(search, pathname = '') {
   const params = new URLSearchParams(search)
   const filters = new URLSearchParams()
   for (const key of ['q', 'category', 'pricing_type', 'page']) {
     const value = params.get(key)?.trim()
     if (value) filters.set(key, value)
   }
-  const id = params.get('project')
+  const id = /^\/projects\/(\d+)\/?$/.exec(pathname)?.[1] ?? params.get('project')
   const detail = id !== null
   const valid = !detail || /^[1-9][0-9]{0,17}$/.test(id)
   const url = detail ? '/api/projects/' + id + '/' : '/api/projects/?' + filters
