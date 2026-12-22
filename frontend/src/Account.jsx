@@ -108,9 +108,9 @@ export default function Account({ page, session, django }) {
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>
     return <PrivatePage page={page} token={csrfToken} user={user} django={django}/>
   }
-  return <main className={'mx-auto px-4 py-8 sm:py-12 ' + (profile ? 'max-w-4xl' : page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl')}>
+  return <main className={'mx-auto px-4 ' + (profile ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
     <section className={profile ? '' : 'account-panel'}>
-      <h1 className="mb-6 text-2xl font-extrabold">{user?.needs_role && !recovery ? accountTitles['select-role'] : accountTitles[page]}</h1>
+      <h1 className={'text-2xl font-extrabold ' + (profile ? 'mb-4' : 'mb-6')}>{user?.needs_role && !recovery ? accountTitles['select-role'] : accountTitles[page]}</h1>
       {content()}
     </section>
   </main>

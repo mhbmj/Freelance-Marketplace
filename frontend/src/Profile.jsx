@@ -18,15 +18,19 @@ function Records({ kind, records, token }) {
   const [heading, item, first, label, second, other] = sections[kind]
   const [current, setCurrent] = useState(false)
   const portfolio = kind === 'portfolio'
-  return <section className="account-panel space-y-4">
-    <h2 className="text-xl font-bold">{heading}</h2>
-    {records.map(record => <article key={record.id} className="border-b pb-3 [overflow-wrap:anywhere]">
+  return <details id={kind} className="group scroll-mt-24 px-4 sm:px-5">
+    <summary className="flex cursor-pointer list-none items-center gap-2 py-4 font-bold hover:text-brand [&::-webkit-details-marker]:hidden">
+      {heading}
+      <span className="text-sm font-normal text-slate-500">({records.length.toLocaleString('fa-IR')})</span>
+      <svg className="ms-auto group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    {records.map(record => <article key={record.id} className="mb-3 border-b pb-3 [overflow-wrap:anywhere]">
       <strong>{record[first]}</strong> {record[second]}
       {!portfolio && <p className="text-sm text-slate-600">{[record.start_date, record.end_date].filter(Boolean).join(' تا ')}</p>}
       <p className="whitespace-pre-line text-sm leading-7 text-slate-700">{record.description}</p>
     </article>)}
-    <details>
-      <summary className="mb-4 cursor-pointer font-bold text-brand">افزودن {item}</summary>
+    <details className="pb-4">
+      <summary className="cursor-pointer py-2 text-sm font-bold text-brand">افزودن {item}</summary>
       <AccountForm token={token} action={kind} submit={'ثبت ' + item} onSaved={() => location.reload()}>
         {() => <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -51,7 +55,7 @@ function Records({ kind, records, token }) {
         </>}
       </AccountForm>
     </details>
-  </section>
+  </details>
 }
 
 const icons = {
@@ -80,8 +84,8 @@ function Avatar({ data, django }) {
     const invalid = !file.size || file.size > 5 * 1024 * 1024 || !/\.(png|jpe?g|webp)$/i.test(file.name)
     setPreview(invalid ? '' : URL.createObjectURL(file))
   }
-  return <div className="flex shrink-0 flex-col items-center gap-2">
-    <label className="relative grid size-20 cursor-pointer place-items-center rounded-full bg-pink-100 text-3xl font-extrabold text-brand shadow-md shadow-pink-900/10 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand sm:size-24">
+  return <div className="flex max-w-24 shrink-0 flex-col items-center gap-2">
+    <label className="relative grid size-16 cursor-pointer place-items-center rounded-full bg-pink-100 text-3xl font-extrabold text-brand shadow-md shadow-pink-900/10 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand sm:size-20">
       {src ? <img src={src} className="size-full rounded-full object-cover" alt=""/> : data.name[0]}
       <span className="absolute -bottom-1 -left-1 grid size-9 place-items-center rounded-full border-[3px] border-white bg-brand text-white hover:bg-pink-800"><Icon name="camera"/></span>
       <Control separateError ref={input} className="sr-only" type="file" name="avatar" aria-label="انتخاب عکس پروفایل"
@@ -99,11 +103,11 @@ function ProfileEditor({ data, user, token, django }) {
   return <section className="profile-editor overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-lg shadow-pink-900/5">
     <AccountForm token={token} action="profile" submit={<span className="flex items-center justify-center gap-2"><Icon name="check"/>ذخیره تغییرات</span>} onSaved={() => location.reload()}>
       {() => <>
-        <div className="profile-identity flex flex-wrap items-center gap-5 p-5 sm:gap-6 sm:p-8">
+        <div className="profile-identity flex flex-wrap items-center gap-3 p-4 sm:gap-5 sm:p-5">
           <Avatar data={data} django={django}/>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-extrabold [overflow-wrap:anywhere] sm:text-2xl">{data.name}</h2>
+              <h2 className="text-lg font-extrabold [overflow-wrap:anywhere] sm:text-xl">{data.name}</h2>
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-brand ring-1 ring-pink-200">
                 {user.role === 'EMPLOYER' ? 'کارفرما' : 'فریلنسر'}
               </span>
@@ -122,7 +126,7 @@ function ProfileEditor({ data, user, token, django }) {
             </div>
           </div>
         </div>
-        <div className="grid gap-5 px-5 pt-2 sm:grid-cols-2 sm:px-8 sm:pt-3">
+        <div className="grid gap-3 px-4 sm:grid-cols-2 sm:gap-x-5 sm:px-5">
           {[
             ['professional_title', 'عنوان حرفه‌ای', 'work', 'مثلاً طراح رابط کاربری'],
             ['location', 'محل زندگی', 'pin', 'مثلاً اهواز'],
@@ -134,7 +138,7 @@ function ProfileEditor({ data, user, token, django }) {
             </span>
           </label>)}
           <label className="sm:col-span-2">درباره من
-            <Control as="textarea" name="bio" rows={4} className="account-input" defaultValue={data.bio || ''}
+            <Control as="textarea" name="bio" rows={3} className="account-input" defaultValue={data.bio || ''}
               placeholder="از تخصص، تجربه و پروژه‌هایی که دوست داری انجام بدی بنویس…"/>
           </label>
         </div>
@@ -145,19 +149,23 @@ function ProfileEditor({ data, user, token, django }) {
 
 export default function Profile({ data, user, token, django }) {
   const skills = data.skillOptions.filter(skill => data.skills.includes(skill.id))
-  return <div className="space-y-5">
+  return <div className="space-y-4">
     <ProfileEditor data={data} user={user} token={token} django={django}/>
-    <section className="account-panel">
-      <h2 className="text-xl font-bold">مهارت‌ها</h2>
-      <ul className="my-4 flex flex-wrap gap-2">
+    <section className="rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 className="font-bold">مهارت‌ها</h2>
+        <div className="flex flex-wrap gap-x-4">
+          <a className="account-link" href="/onboarding/skills/">انتخاب مهارت‌ها</a>
+          <a className="account-link" href="/onboarding/categories/">ویرایش حوزه‌های فعالیت</a>
+        </div>
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-2 empty:hidden">
         {skills.map(skill => <li key={skill.id} className="rounded-full bg-slate-100 px-3 py-1 text-sm">{skill.name}</li>)}
       </ul>
-      <div className="flex flex-wrap gap-5">
-        <a className="account-link" href="/onboarding/skills/">انتخاب مهارت‌ها</a>
-        <a className="account-link" href="/onboarding/categories/">ویرایش حوزه‌های فعالیت</a>
-      </div>
     </section>
-    {Object.keys(sections).map(kind => <Records key={kind} kind={kind} token={token} records={data[kind]}/>)}
+    <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+      {Object.keys(sections).map(kind => <Records key={kind} kind={kind} token={token} records={data[kind]}/>)}
+    </div>
     <a className="account-link" href="/dashboard/?tab=my_projects">مشاهده پروژه‌های من در داشبورد ←</a>
   </div>
 }
