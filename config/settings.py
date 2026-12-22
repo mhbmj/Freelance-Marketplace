@@ -26,12 +26,14 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-8$zj1tgs7s@hdg26(94q@
 DEBUG = True
 ALLOWED_HOSTS = ['*']
 
-REACT_ORIGIN = os.environ.get('REACT_ORIGIN', 'http://127.0.0.1:5174').rstrip('/')
+REACT_ORIGIN = os.environ.get('REACT_ORIGIN', 'http://127.0.0.1:8001').rstrip('/')
+VITE_DEV_ORIGIN = os.environ.get('VITE_DEV_ORIGIN', 'http://127.0.0.1:5174').rstrip('/')
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost:8000',
     'http://127.0.0.1:3000',
     REACT_ORIGIN,
+    VITE_DEV_ORIGIN,
     'http://localhost:3000',
 ]
 
@@ -124,6 +126,7 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
+FRONTEND_DIST = BASE_DIR / 'frontend' / 'dist'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 

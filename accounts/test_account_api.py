@@ -131,9 +131,12 @@ class AccountTests(TestCase):
         uid, token = re.search(r'/password-reset/#([^/]+)/([^\s]+)', mail.outbox[0].body).groups()
         payload = dict(uid=uid, token=token, new_password='NewPass814', new_password_confirm='NewPass814')
         url = '/api/auth/password-reset/'
+        check = {'uid': uid, 'token': token, 'check_only': '1'}
+        self.assertEqual(self.client.post(url, check, **headers).json(), {'valid': True})
         self.assertEqual(self.client.post(url, payload).status_code, 403)
         self.assertEqual(self.client.post(url, {**payload, 'new_password_confirm': 'bad'}, **headers).status_code, 400)
         self.assertEqual(self.client.post(url, payload, **headers).status_code, 200)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('NewPass814'))
+        self.assertEqual(self.client.post(url, check, **headers).status_code, 400)
         self.assertEqual(self.client.post(url, payload, **headers).status_code, 400)

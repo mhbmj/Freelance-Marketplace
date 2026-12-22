@@ -27,7 +27,7 @@ function ActionForm({ action, send, pending, label, children }) {
   </ValidatedForm>
 }
 
-function Deliveries({ data, django, actions }) {
+function Deliveries({ data, actions }) {
   const latest = data.submissions[0]
   return <section className="account-panel space-y-5">
     <h2 className="text-xl font-extrabold">تحویل کار</h2>
@@ -40,7 +40,7 @@ function Deliveries({ data, django, actions }) {
       <p className="whitespace-pre-line leading-7">{item.description}</p>
       <div className="flex flex-wrap gap-4">
         {item.url && <a className="account-link" href={item.url} target="_blank" rel="noopener noreferrer">مشاهده خروجی ↗</a>}
-        {item.file && <a className="account-link" href={django + '/submissions/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
+        {item.file && <a className="account-link" href={'/api/submissions/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
       </div>
       {item.revision && <div className="rounded-xl bg-amber-50 p-3 leading-7 text-amber-950">
         <strong>درخواست اصلاح</strong><p className="whitespace-pre-line">{item.revision}</p>
@@ -92,7 +92,7 @@ function Feedback({ review, actions }) {
   </section>
 }
 
-function Conversation({ data, django, actions, refresh }) {
+function Conversation({ data, actions, refresh }) {
   const history = useRef(null)
   useEffect(() => {
     history.current.scrollTop = history.current.scrollHeight
@@ -107,7 +107,7 @@ function Conversation({ data, django, actions, refresh }) {
     {data.unread > 0 && <p className="text-sm text-teal-800">{fa(data.unread)} پیام جدید</p>}
     <div role="log" aria-label="پیام‌های پروژه" className="max-h-96 space-y-3 overflow-y-auto" ref={history}>
       {!data.messages.length && <p className="text-sm text-slate-600">هنوز پیامی رد و بدل نشده است.</p>}
-      {data.messages.map(item => <Message key={item.id} item={item} django={django}/>)}
+      {data.messages.map(item => <Message key={item.id} item={item}/>)}
     </div>
     <ActionForm {...actions} action="send_message" label="ارسال پیام">
       <Control as="textarea" name="content" className="account-input" rows={3} maxLength={4000}
@@ -117,7 +117,7 @@ function Conversation({ data, django, actions, refresh }) {
   </section>
 }
 
-export default function ProjectWorkspace({ id, django }) {
+export default function ProjectWorkspace({ id }) {
   const url = '/api/projects/' + id + '/workspace/'
   const { data: initial, error } = useCatalog(url)
   const [updated, setUpdated] = useState(null)
@@ -191,10 +191,10 @@ export default function ProjectWorkspace({ id, django }) {
           </dl>
           <p className="whitespace-pre-line text-sm leading-7 text-slate-700">{data.description}</p>
         </section>
-        <Deliveries data={data} django={django} actions={actions}/>
+        <Deliveries data={data} actions={actions}/>
         {data.status === 'COMPLETED' && <Feedback review={data.review} actions={actions}/>}
       </div>
-      <Conversation data={data} django={django} actions={actions} refresh={refresh}/>
+      <Conversation data={data} actions={actions} refresh={refresh}/>
     </div>
   </main>
 }

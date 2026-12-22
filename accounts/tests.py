@@ -1,4 +1,4 @@
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
@@ -9,6 +9,7 @@ from django.core.cache import cache
 User = get_user_model()
 
 
+@override_settings(ROOT_URLCONF='accounts.legacy_urls')
 class AuthenticationTests(TestCase):
     """مجموعه آزمون‌های جامع احراز هویت، ثبت‌نام و بازیابی رمز عبور"""
 

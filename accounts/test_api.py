@@ -18,7 +18,8 @@ class CatalogTests(TestCase):
     def test_public_skill_directory(self):
         url = '/api/categories/skills/'
         groups = self.client.get(url).json()['groups']
-        self.assertEqual(groups, self.client.get('/categories/').context['categories_data'])
+        with self.settings(ROOT_URLCONF='accounts.legacy_urls'):
+            self.assertEqual(groups, self.client.get('/categories/').context['categories_data'])
         self.assertEqual(len(groups), 6)
         self.assertEqual(sum(len(group['skills']) for group in groups), 42)
         self.assertEqual(self.client.post(url).status_code, 405)
@@ -39,6 +40,33 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.get(f'/api/projects/{self.draft.pk}/').status_code, 404)
         self.assertEqual(self.client.post('/api/projects/').status_code, 405)
         self.assertEqual(self.client.delete(f'/api/projects/{self.project.pk}/').status_code, 405)
+
+    def test_project_history_visibility(self):
+        owner = self.project.employer
+        worker = User.objects.create_user(email='selected@example.org')
+        other = User.objects.create_user(email='other@example.org')
+        base = f'/api/projects/{self.project.pk}/'
+        draft = f'/api/projects/{self.draft.pk}/'
+        self.project.proposals.create(freelancer=worker, bid_amount=2000, status='ACCEPTED')
+        self.project.status = 'COMPLETED'
+        self.project.save()
+        self.assertEqual(self.client.get(base).status_code, 404)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(base).status_code, 404)
+        self.assertEqual(self.client.get(base + 'proposals/').status_code, 404)
+        self.client.force_login(worker)
+        self.assertEqual(self.client.get(draft).status_code, 404)
+        self.assertEqual(self.client.get(base).json()['status'], 'COMPLETED')
+        data = self.client.get(base + 'proposals/').json()
+        self.assertTrue(data['workspace'])
+        self.assertFalse(data['canSubmit'])
+        self.assertEqual(self.client.post(base + 'proposals/', {'bid_amount': 2500}).status_code, 404)
+        self.client.force_login(owner)
+        response = self.client.get(draft)
+        self.assertEqual(response.json()['status'], 'DRAFT')
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        self.assertFalse(self.client.get(draft + 'proposals/').json()['canSubmit'])
+        self.assertEqual(self.client.get('/api/projects/').json()['count'], 0)
 
     def test_submit_and_view_proposals(self):
         url = f'/api/projects/{self.project.pk}/proposals/'

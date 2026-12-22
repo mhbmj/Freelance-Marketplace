@@ -15,7 +15,7 @@ export default function ProjectProposals({ project }) {
   const [warning, setWarning] = useState('')
   const [decision, setDecision] = useState(null)
   const bids = saved || data
-  const started = bids?.projectStatus === 'IN_PROGRESS'
+  const open = bids?.projectStatus === 'OPEN'
   const hourly = project.pricing_type === 'HOURLY'
 
   useEffect(() => {
@@ -79,18 +79,17 @@ export default function ProjectProposals({ project }) {
       <h2 className="text-lg font-extrabold">{bids.canSubmit ? 'ثبت پیشنهاد' : bids.owner || !bids.results.length ? 'پیشنهادها' : 'پیشنهاد شما'}</h2>
       <span className="rounded-lg bg-slate-100 px-3 text-slate-700">{fa(bids.count)} پیشنهاد</span>
     </div>
-    {started ? <div className="space-y-3">
-      <p role="status" className="font-bold text-teal-800">پیشنهاد پذیرفته شد و پروژه در حال انجام است.</p>
-      <a className={button} href={'/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>
-    </div> : <p className="text-teal-800" role="status">
-      {saved ? (bids.owner ? 'پیشنهاد رد شد.' : 'پیشنهاد شما ثبت شد.') : 'باز برای پیشنهاد'}
-    </p>}
+    <p className="text-teal-800" role="status">
+      {!open ? 'وضعیت پروژه · ' + bids.projectLabel
+        : saved ? (bids.owner ? 'پیشنهاد رد شد.' : 'پیشنهاد شما ثبت شد.') : 'باز برای پیشنهاد'}
+    </p>
+    {bids.workspace && <a className={button} href={'/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>}
     {bids.guest && <a className={button} href="/login/">ورود برای ثبت پیشنهاد</a>}
-    {bids.owner && !started && <div>
+    {bids.owner && (open || bids.projectStatus === 'DRAFT') && <div>
       <a className="account-link" href={'/projects/' + project.id + '/edit/'}>ویرایش پروژه</a>
     </div>}
     {bids.owner && !bids.count && <p>هنوز پیشنهادی دریافت نکرده‌اید.</p>}
-    {!bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}
+    {open && !bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}
     {bids.results.map(bid => <article key={bid.id} id={'proposal-' + bid.id} className="scroll-mt-24 space-y-2 border-t pt-4 target:rounded-xl target:bg-pink-50/60 target:p-3">
       <div className="flex flex-wrap justify-between gap-2">
         {bids.owner && <a className="account-link" href={'/users/' + bid.freelancerId + '/'}>{bid.name}</a>}
@@ -98,7 +97,7 @@ export default function ProjectProposals({ project }) {
       </div>
       <p className="font-bold">{fa(bid.amount)} تومان{hourly && ' در ساعت'}{bid.duration && ' · ' + fa(bid.duration) + ' روز'}</p>
       <p className="whitespace-pre-line">{bid.letter}</p>
-      {bids.owner && !started && bid.status === 'PENDING' && (decision?.id === bid.id
+      {bids.owner && open && bid.status === 'PENDING' && (decision?.id === bid.id
         ? <div className="space-y-3 rounded-xl bg-slate-50 p-3">
           <p>{decision.action === 'accept'
             ? 'پیشنهاد ' + bid.name + ' را می‌پذیرید؟ پروژه شروع و سایر پیشنهادهای در انتظار رد می‌شوند.'

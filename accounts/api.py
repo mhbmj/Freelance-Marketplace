@@ -1,11 +1,13 @@
 from django.urls import path
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework import generics, serializers
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 
 from .models import Category, Project
-from .project_queries import open_projects
+from .project_queries import open_projects, visible_projects
 from .proposal_api import project_proposals, review_proposal
 
 
@@ -63,9 +65,15 @@ class ProjectList(PublicCatalog, generics.ListAPIView):
         return open_projects(**filters.validated_data)
 
 
+@method_decorator(never_cache, name='dispatch')
 class ProjectDetail(PublicCatalog, generics.RetrieveAPIView):
     serializer_class = ProjectSerializer
-    queryset = open_projects()
+
+    def get_queryset(self):
+        if int(self.kwargs['pk']) > 2**63 - 1:
+            return Project.objects.none()
+        return (visible_projects(self.request.user).select_related('employer')
+                .prefetch_related('projectskill_set__skill', 'projectcategory_set__category'))
 
 
 class CategoryList(PublicCatalog, generics.ListAPIView):

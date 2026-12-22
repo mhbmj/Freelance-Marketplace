@@ -1,6 +1,6 @@
 import ChoicePicker from './ChoicePicker'
 import ThreeDot from './ThreeDot'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Control, FieldError } from './ValidatedForm'
 import { Field, LogoutButton } from './Auth'
 import AccountForm from './AccountForm'
@@ -13,6 +13,8 @@ export const accountTitles = {
   'coming-soon': 'به‌زودی',
   'forgot-password': 'بازیابی رمز عبور',
   'password-reset': 'تعیین رمز جدید',
+  'password-reset/done': 'درخواست ارسال شد',
+  logout: 'خروج از حساب',
   'select-role': 'انتخاب نقش',
   'onboarding/categories': 'حوزه‌های فعالیت',
   'onboarding/skills': 'مهارت‌ها',
@@ -59,15 +61,43 @@ function Recovery({ page, token }) {
   const reset = page === 'password-reset'
   const [done, setDone] = useState(false)
   const [uid, key] = location.hash.slice(1).split('/')
-  if (done) return <div role="status" className="space-y-5 leading-8">
+  const [link, setLink] = useState('checking')
+  useEffect(() => {
+    if (!reset || !uid || !key || done) return
+    const controller = new AbortController()
+    async function check() {
+      try {
+        const response = await fetch('/api/auth/password-reset/', {
+          method: 'POST', signal: controller.signal, headers: { 'X-CSRFToken': token },
+          body: new URLSearchParams({ uid, token: key, check_only: '1' }),
+        })
+        const result = await response.json()
+        if (!controller.signal.aborted) setLink(result.valid ? 'valid' : response.status === 400 ? 'invalid' : 'error')
+      } catch {
+        if (!controller.signal.aborted) setLink('error')
+      }
+    }
+    check()
+    return () => controller.abort()
+  }, [reset, uid, key, token, done])
+  if (done || page === 'password-reset/done') return <div role="status" className="space-y-5 leading-8">
     <p>{reset ? 'رمز عبورت تغییر کرد. حالا با رمز جدید وارد شو.' : 'اگر حسابی با این ایمیل وجود داشته باشه، لینک بازیابی برات ارسال می‌شه. لینک تا ۳۰ دقیقه معتبره.'}</p>
-    <a className="account-link" href="/login/">بازگشت به ورود ←</a>
+    <div className="flex flex-wrap gap-5">
+      <a className="account-link" href="/login/">بازگشت به ورود ←</a>
+      {!reset && <a className="account-link" href="/forgot-password/">درخواست دوباره</a>}
+    </div>
   </div>
-  if (reset && (!uid || !key)) return <a className="account-link" href="/forgot-password/">لینک ناقصه. درخواست لینک جدید ←</a>
+  if (reset && (!uid || !key || link === 'invalid')) return <div role="alert">
+    <p>لینک بازیابی نامعتبر یا منقضی شده است.</p>
+    <a className="account-link mt-3" href="/forgot-password/">درخواست لینک جدید ←</a>
+  </div>
+  if (reset && link === 'checking') return <ThreeDot label="در حال بررسی لینک بازیابی"/>
+  if (reset && link === 'error') return <p role="alert">بررسی لینک ممکن نشد. <button className="account-link" onClick={() => location.reload()}>تلاش دوباره</button></p>
 
   return <AccountForm token={token} endpoint={page} submit={reset ? 'ذخیره رمز جدید' : 'ارسال لینک بازیابی'}
     onSaved={() => {
-      if (reset) history.replaceState(null, '', location.pathname)
+      if (!reset) return location.replace('/password-reset/done/')
+      history.replaceState(null, '', location.pathname)
       setDone(true)
     }}>
     {() => reset ? <>
@@ -140,12 +170,16 @@ export default function Account({ page, session, django }) {
   const portfolio = page === 'profile/portfolio/new'
   const profile = page === 'profile'
   const overview = page === 'welcome' || page === 'coming-soon'
-  const recovery = page === 'password-reset' || page === 'forgot-password'
+  const recovery = ['password-reset', 'password-reset/done', 'forgot-password'].includes(page)
   function content() {
     if (session.error) return <Retry/>
     if (!session.data) return <div><ThreeDot label="در حال بررسی حساب…"/></div>
     if (recovery) return <Recovery page={page} token={csrfToken}/>
     if (!user) return <a className="account-link" href="/login/">برای ادامه وارد حساب شو ←</a>
+    if (page === 'logout') return <div className="flex items-center justify-between">
+      <LogoutButton token={csrfToken}>تأیید خروج از حساب</LogoutButton>
+      <a className="account-link" href="/dashboard/">لغو</a>
+    </div>
     if (overview) return <AccountOverview comingSoon={page === 'coming-soon'} token={csrfToken} needsRole={user.needs_role}/>
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>
     if (portfolio) return <PortfolioCreate token={csrfToken}/>
@@ -154,7 +188,7 @@ export default function Account({ page, session, django }) {
   return <main className={'mx-auto px-4 ' + (profile || portfolio ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
     <section className={profile || portfolio ? '' : 'account-panel'}>
       <div className={'flex flex-wrap items-center justify-between gap-2 ' + (profile ? 'mb-4' : 'mb-6')}>
-        <h1 className="text-2xl font-extrabold">{user?.needs_role && !recovery && !overview ? accountTitles['select-role'] : accountTitles[page]}</h1>
+        <h1 className="text-2xl font-extrabold">{user?.needs_role && !recovery && !overview && page !== 'logout' ? accountTitles['select-role'] : accountTitles[page]}</h1>
         {profile && user && <a className="account-link" href="/welcome/">مشخصات حساب ←</a>}
       </div>
       {content()}

@@ -5,11 +5,11 @@ import ThreeDot from './ThreeDot'
 
 const time = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
 
-export function Message({ item, submit, pending, django }) {
+export function Message({ item, submit, pending }) {
   return <article className={'w-fit max-w-[95%] space-y-2 rounded-2xl p-4 text-sm sm:max-w-[85%] ' + (item.mine ? 'bg-pink-50' : 'ms-auto bg-slate-50')}>
     {item.subject && <h3 className="font-bold">{item.subject}</h3>}
     <p className="whitespace-pre-line leading-7">{item.content}</p>
-    {item.file && <a className="account-link" href={django + '/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
+    {item.file && <a className="account-link" href={'/api/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
     <div className="flex flex-wrap items-center gap-3">
       <time className="text-xs text-slate-600" dateTime={item.date}>{time.format(new Date(item.date))}</time>
       {item.mine && item.read != null && <span className="text-xs text-slate-600">{item.read ? 'خوانده‌شده' : 'خوانده‌نشده'}</span>}
@@ -25,9 +25,9 @@ export function Notices(props) {
     <h1 className="mb-5 text-xl font-extrabold">اطلاعیه‌ها</h1>
     {props.data.pendingProposals.length > 0 && <section className="mb-6 space-y-3">
       <h2 className="font-bold">پیشنهادهای در انتظار بررسی ({props.data.pendingCount.toLocaleString('fa-IR')})</h2>
-      {props.data.pendingProposals.map(bid => <a key={bid.id}
+      {props.data.pendingProposals.map(bid => <a key={bid.id} id={'review-' + bid.id}
         href={'/projects/?project=' + bid.projectId + '#proposal-' + bid.id}
-        className="block rounded-2xl border border-pink-100 bg-pink-50/50 p-4 hover:border-pink-300">
+        className="block scroll-mt-24 rounded-2xl border border-pink-100 bg-pink-50/50 target:border-brand p-4 hover:border-pink-300">
         <strong>{bid.title}</strong>
         <p className="mt-1 text-sm text-slate-700">پیشنهاد {bid.name}</p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -45,7 +45,7 @@ export function Notices(props) {
 }
 
 export function Inbox(props) {
-  const { data, submit, pending, django } = props
+  const { data, submit, pending } = props
   const active = data.threads.find(t => t.key === data.selected)
   const projectId = data.messages[0]?.projectId
   const history = useRef(null)
@@ -74,7 +74,7 @@ export function Inbox(props) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
             <a href={'/users/' + active.partnerId + '/'} className="font-bold hover:text-brand">{active.partner}</a>
-            {projectId && <a className="account-link" href={(data.canReply ? '' : django) + '/projects/' + projectId + (data.canReply ? '/workspace/' : '/')}>{active.project}</a>}
+            {projectId && <a className="account-link" href={'/projects/' + projectId + (data.canReply ? '/workspace/' : '/')}>{active.project}</a>}
           </div>
           <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
             {data.messages.map(item => <Message key={item.id} item={item} {...props}/>)}

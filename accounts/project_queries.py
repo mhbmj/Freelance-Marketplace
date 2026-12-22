@@ -3,6 +3,13 @@ from django.db.models import Q
 from .models import Project, ProjectSkill
 
 
+def visible_projects(user):
+    visible = Q(status='OPEN')
+    if user.is_authenticated:
+        visible |= Q(employer=user) | (Q(proposals__freelancer=user) & ~Q(status='DRAFT'))
+    return Project.objects.filter(visible).distinct()
+
+
 def open_projects(query='', category=None, pricing_type=''):
     projects = (Project.objects.filter(status='OPEN')
                 .select_related('employer')

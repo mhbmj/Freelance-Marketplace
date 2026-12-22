@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 import Workspace from './DashboardWorkspace'
@@ -66,6 +66,11 @@ function Clinic({ data }) {
 export default function Dashboard({ session, django }) {
   const user = session.data?.user
   const { data, error } = useCatalog(user ? api : null)
+  useEffect(() => {
+    if (data && /^#(entry|review)-\d+$/.test(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' })
+    }
+  }, [data])
   const [pending, setPending] = useState('')
   const [failure, setFailure] = useState('')
   async function submit(action, id, fields = new FormData(), destination = location.href) {

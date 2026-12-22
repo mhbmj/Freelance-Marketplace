@@ -1419,6 +1419,9 @@ def reset_password_confirm_view(request, uidb64, token, *, react=False):
             return JsonResponse({'errors': {'__all__': ['لینک بازیابی نامعتبر یا منقضی شده است.']}}, status=400)
         return render(request, 'accounts/reset_password_invalid.html')
 
+    if react and request.POST.get('check_only') == '1':
+        return JsonResponse({'valid': True})
+
     if request.method == 'POST':
         form = ResetPasswordForm(request.POST)
         if form.is_valid():

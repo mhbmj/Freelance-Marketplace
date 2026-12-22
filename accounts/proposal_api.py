@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from .amounts import ProjectAmountField
 from .models import Message, Project
+from .project_queries import visible_projects
 
 
 class ProposalForm(forms.Form):
@@ -28,8 +29,10 @@ def proposal_data(request, project):
     visible = bids if owner else bids.filter(freelancer_id=user.pk)
     return {
         'projectStatus': project.status, 'count': bids.count(), 'owner': owner, 'csrfToken': get_token(request),
-        'guest': not user.is_authenticated,
-        'canSubmit': user.is_authenticated and user.role == 'FREELANCER' and not owner and not visible.exists(),
+        'guest': not user.is_authenticated, 'projectLabel': project.get_status_display(),
+        'workspace': visible.filter(status='ACCEPTED').exists(),
+        'canSubmit': (project.status == 'OPEN' and user.is_authenticated and user.role == 'FREELANCER'
+                      and not owner and not visible.exists()),
         'results': [{
             'id': bid.pk, 'status': bid.status, 'freelancerId': bid.freelancer_id,
             'name': bid.freelancer.full_name or bid.freelancer.username,
@@ -46,7 +49,7 @@ def project_proposals(request, pk):
         return JsonResponse({'error': 'پروژه پیدا نشد.'}, status=404)
     projects = Project.objects.filter(status='OPEN')
     if request.method == 'GET':
-        return JsonResponse(proposal_data(request, get_object_or_404(projects, pk=pk)))
+        return JsonResponse(proposal_data(request, get_object_or_404(visible_projects(request.user), pk=pk)))
 
     user = request.user
     if not user.is_authenticated or user.role != 'FREELANCER':

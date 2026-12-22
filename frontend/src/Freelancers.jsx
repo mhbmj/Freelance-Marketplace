@@ -102,7 +102,7 @@ function Member({ member, django, projects, session, profileBase }) {
   </article>
 }
 
-export default function Freelancers({ session, django, profileBase = django + '/users/' }) {
+export default function Freelancers({ session, django, profileBase = '/users/' }) {
   const [filters, update] = useLiveSearch()
   const query = filters.get('q') || ''
   const city = filters.get('city') || ''

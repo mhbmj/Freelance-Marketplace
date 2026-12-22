@@ -9,12 +9,10 @@ const projectFilters = { all: 'همه', open: 'باز', draft: 'پیش‌نوی�
 const proposalFilters = { active: 'فعال', inactive: 'غیرفعال', all: 'همه' }
 const button = 'rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-60'
 
-function Entry({ item, kind, django, submit, pending }) {
+function Entry({ item, kind, submit, pending }) {
   const bid = kind === 'proposals'
   const own = kind === 'my_projects'
   const path = '/projects/' + (bid ? item.projectId : item.id) + '/'
-  const legacyUrl = django + path
-  const url = !bid && item.status === 'OPEN' ? '/projects/?project=' + item.id : legacyUrl
   const action = bid ? 'withdraw' : 'publish'
   const label = bid ? 'پس گرفتن پیشنهاد' : 'انتشار پروژه'
   function confirmAction() {
@@ -22,9 +20,9 @@ function Entry({ item, kind, django, submit, pending }) {
       submit(action, item.id, undefined, bid ? '/dashboard/?tab=proposals&subtab=inactive' : '/dashboard/?tab=my_projects&subtab=open')
     }
   }
-  return <article className="space-y-3 py-5 first:pt-0 last:pb-0">
+  return <article id={kind === 'explore' ? undefined : 'entry-' + item.id} className="scroll-mt-24 space-y-3 py-5 target:bg-pink-50 first:pt-0 last:pb-0">
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="font-extrabold hover:text-brand"><a href={url}>{item.title}</a></h3>
+      <h3 className="font-extrabold hover:text-brand"><a href={path}>{item.title}</a></h3>
       <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs">{item.label}</span>
       <strong className="ms-auto text-sm text-teal-800">{fa(bid ? item.amount : item.budget)} تومان{item.hourly && ' در ساعت'}</strong>
     </div>
@@ -43,7 +41,7 @@ function Entry({ item, kind, django, submit, pending }) {
           {pending === action + item.id ? <ThreeDot inverse/> : label}
         </button>}
       {own && ['OPEN', 'DRAFT'].includes(item.status) && <a className="text-sm font-bold" href={'/projects/' + item.id + '/edit/'}>ویرایش</a>}
-      <a className="account-link" href={url}>{kind === 'explore' ? 'مشاهده و ثبت پیشنهاد' : own && item.status === 'OPEN' ? 'بررسی پیشنهادها' : 'جزئیات پروژه'}</a>
+      <a className="account-link" href={path}>{kind === 'explore' ? 'مشاهده و ثبت پیشنهاد' : own && item.status === 'OPEN' ? 'بررسی پیشنهادها' : 'جزئیات پروژه'}</a>
     </div>
   </article>
 }
