@@ -26,3 +26,24 @@
     background: linear-gradient(110deg, #fff1f6, #fff9fa 76%, #fff4f7);
   }
 }
+
+@layer components {
+  .account-panel {
+    @apply rounded-3xl border border-pink-100 bg-white p-5 shadow-lg shadow-pink-900/5 sm:p-8;
+  }
+  .account-link {
+    @apply inline-block py-1 text-sm font-bold text-brand hover:underline;
+  }
+  .account-input {
+    @apply mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-3 py-3;
+  }
+  .choice {
+    @apply flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 hover:border-pink-300;
+  }
+  .choice:has(:checked) {
+    @apply border-brand bg-pink-50;
+  }
+  .choice input {
+    @apply size-4 shrink-0 accent-brand;
+  }
+}

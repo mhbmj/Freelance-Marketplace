@@ -1,0 +1,162 @@
+from pathlib import Path
+
+from django import forms
+from django.db import IntegrityError, transaction
+from django.http import JsonResponse
+from django.urls import path
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_http_methods, require_POST
+
+from .forms import RoleSelectionForm
+from .models import Category, Education, Portfolio, Skill, UserProfile, UserSkill, WorkExperience
+from .views import forgot_password_view, reset_password_confirm_view
+
+
+@never_cache
+@require_POST
+def forgot(request):
+    return forgot_password_view(request, react=True)
+
+
+@never_cache
+@sensitive_post_parameters()
+@require_POST
+def reset(request):
+    return reset_password_confirm_view(request, request.POST.get('uid', ''),
+                                       request.POST.get('token', ''), react=True)
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ('bio', 'professional_title', 'location', 'avatar')
+
+    def clean_avatar(self):
+        image = self.files.get('avatar')
+        if not image:
+            return self.instance.avatar
+        if image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('حجم تصویر نباید بیشتر از ۵ مگابایت باشد.')
+        header = image.read(12)
+        image.seek(0)
+        ext = Path(image.name).suffix.lower()
+        if not ((ext in ('.jpg', '.jpeg') and header.startswith(b'\xff\xd8\xff'))
+                or (ext == '.png' and header.startswith(b'\x89PNG\r\n\x1a\n'))
+                or (ext == '.webp' and header.startswith(b'RIFF') and header[8:] == b'WEBP')):
+            raise forms.ValidationError('تصویر JPG، PNG یا WebP انتخاب کنید.')
+        return image
+
+
+class CategoriesForm(forms.Form):
+    categories = forms.ModelMultipleChoiceField(queryset=Category.objects.all())
+
+
+class SkillsForm(forms.Form):
+    skills = forms.ModelMultipleChoiceField(queryset=Skill.objects.all())
+
+
+history_fields = ('start_date', 'end_date', 'is_current', 'description')
+record_forms = {
+    'experience': forms.modelform_factory(WorkExperience, fields=('title', 'company', *history_fields)),
+    'education': forms.modelform_factory(Education, fields=('degree', 'institution', *history_fields)),
+    'portfolio': forms.modelform_factory(Portfolio, fields=('title', 'description', 'project_url',
+        'service_type', 'user_role', 'skills', 'tags', 'duration', 'min_price', 'max_price', 'file')),
+}
+
+
+def profile_data(request):
+    user = request.user
+    profile = UserProfile.objects.filter(user=user).first() or UserProfile(user=user)
+    skills = list(UserSkill.objects.filter(user=user).values_list('skill_id', flat=True))
+    percent = 30 + sum(points for value, points in (
+        (user.username, 15), (profile.bio, 15), (profile.location, 10), (skills, 15), (profile.avatar, 15)
+    ) if value)
+    return JsonResponse({
+        'name': f'{user.first_name} {user.last_name}'.strip(),
+        'bio': profile.bio, 'professional_title': profile.professional_title,
+        'location': profile.location, 'avatar': profile.avatar.url if profile.avatar else None,
+        'percent': percent, 'skills': skills,
+        'categories': [int(i) for i in request.session.get('selected_categories', []) if str(i).isdecimal()],
+        'categoryOptions': list(Category.objects.order_by('id').values('id', 'name')),
+        'skillOptions': list(Skill.objects.order_by('name').values('id', 'name')),
+        'experience': list(user.work_experiences.order_by('-id').values('id', 'title', 'company', *history_fields)),
+        'education': list(user.educations.order_by('-id').values('id', 'degree', 'institution', *history_fields)),
+        'portfolio': list(user.portfolios.order_by('-id').values('id', 'title', 'description', 'service_type')),
+    })
+
+
+def errors(form):
+    return JsonResponse({'errors': dict(form.errors)}, status=400)
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def profile(request):
+    user = request.user
+    if not user.is_authenticated:
+        return JsonResponse({'errors': {'__all__': ['ابتدا وارد حساب شوید.']}}, status=401)
+    if request.method == 'GET':
+        return profile_data(request)
+
+    action = request.POST.get('action')
+    if action == 'role':
+        form = RoleSelectionForm(request.POST, user=user)
+        if not form.is_valid():
+            return errors(form)
+        user.username = form.cleaned_data['username']
+        user.role = form.cleaned_data['role']
+        try:
+            with transaction.atomic():
+                user.save(update_fields=['role', 'username'])
+        except IntegrityError:
+            form.add_error('username', 'نام کاربری در دسترس نیست.')
+            return errors(form)
+    elif action == 'categories':
+        form = CategoriesForm(request.POST)
+        if not form.is_valid():
+            return errors(form)
+        request.session['selected_categories'] = [item.pk for item in form.cleaned_data['categories']]
+    elif action == 'skills':
+        form = SkillsForm(request.POST)
+        if not form.is_valid():
+            return errors(form)
+        ids = {skill.id for skill in form.cleaned_data['skills']}
+        with transaction.atomic():
+            current = UserSkill.objects.filter(user=user)
+            current.exclude(skill_id__in=ids).delete()
+            added = ids.difference(current.values_list('skill_id', flat=True))
+            UserSkill.objects.bulk_create([UserSkill(user=user, skill_id=i, years_of_experience=1) for i in added])
+    elif action == 'profile':
+        instance = UserProfile.objects.filter(user=user).first() or UserProfile(user=user)
+        form = ProfileForm(request.POST, request.FILES, instance=instance)
+        if not form.is_valid():
+            return errors(form)
+        form.save()
+    elif action in record_forms:
+        form = record_forms[action](request.POST, request.FILES)
+        if not form.is_valid():
+            return errors(form)
+        record = form.save(commit=False)
+        record.user = user
+        if action != 'portfolio' and record.is_current:
+            record.end_date = 'امروز'
+        if action == 'portfolio':
+            if record.min_price is not None and record.max_price is not None and record.min_price > record.max_price:
+                form.add_error('max_price', 'حداکثر مبلغ باید از حداقل کمتر نباشد.')
+                return errors(form)
+            if record.file and (record.file.size > 5 * 1024 * 1024 or
+                                Path(record.file.name).suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.pdf')):
+                form.add_error('file', 'تصویر یا PDF حداکثر ۵ مگابایت انتخاب کنید.')
+                return errors(form)
+        record.save()
+    else:
+        return JsonResponse({'errors': {'__all__': ['درخواست نامعتبر است.']}}, status=400)
+    return JsonResponse({'saved': True})
+
+
+urlpatterns = [
+    path('forgot-password/', forgot),
+    path('password-reset/', reset),
+    path('profile/', profile),
+]

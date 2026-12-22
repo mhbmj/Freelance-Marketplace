@@ -1256,9 +1256,11 @@ def terms_view(request):
     })
 
 
-def forgot_password_view(request):
+def forgot_password_view(request, *, react=False):
     """درخواست بازیابی رمز عبور با محدودیت نرخ درخواست (Rate Limit - HTTP 429) و پیام امن"""
     if request.user.is_authenticated:
+        if react:
+            return JsonResponse({'errors': {'__all__': ['ابتدا از حساب خارج شوید.']}}, status=400)
         return redirect('welcome')
 
     if request.method == 'POST':
@@ -1266,6 +1268,8 @@ def forgot_password_view(request):
 
         # بررسی محدودیت نرخ ۵ بار درخواست برای بازیابی رمز عبور
         if email and check_forgot_password_rate_limit(request, email):
+            if react:
+                return JsonResponse({'errors': {'__all__': ['۵ دقیقه دیگر دوباره تلاش کنید.']}}, status=429)
             return render(request, 'accounts/429.html', {
                 'message': 'تعداد درخواست‌های بازیابی رمز عبور بیش از حد مجاز (۵ درخواست) بوده است.',
                 'wait_minutes': 5
@@ -1281,9 +1285,12 @@ def forgot_password_view(request):
                 # تولید توکن اختصاصی، زمان‌دار و یک‌بار مصرف
                 token = default_token_generator.make_token(user)
                 uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
-                reset_url = request.build_absolute_uri(
-                    reverse('reset_password', kwargs={'uidb64': uidb64, 'token': token})
-                )
+                if react:
+                    reset_url = f"{settings.REACT_ORIGIN}/password-reset/#{uidb64}/{token}"
+                else:
+                    reset_url = request.build_absolute_uri(
+                        reverse('reset_password', kwargs={'uidb64': uidb64, 'token': token})
+                    )
                 dev_reset_link = reset_url
 
                 # ارسال ایمیل به کنسول جهت تست در محیط توسعه
@@ -1304,12 +1311,16 @@ def forgot_password_view(request):
                 )
 
             # پیام خنثی طبق نیازمندی: نباید وجود یا عدم وجود ایمیل را افشا کند
+            if react:
+                return JsonResponse({'sent': True})
             request.session['reset_email_sent'] = True
             request.session['dev_reset_link'] = dev_reset_link if settings.DEBUG else None
             return redirect('password_reset_done')
     else:
         form = ForgotPasswordForm()
 
+    if react:
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
     return render(request, 'accounts/forgot_password.html', {'form': form})
 
 
@@ -1321,17 +1332,20 @@ def password_reset_done_view(request):
     })
 
 
-def reset_password_confirm_view(request, uidb64, token):
+@transaction.atomic
+def reset_password_confirm_view(request, uidb64, token, *, react=False):
     """فرم تعیین رمز عبور جدید با اعتبارسنجی لینک و توکن"""
     user = None
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
-        user = User.objects.get(pk=uid)
+        user = User.objects.select_for_update().get(pk=uid)
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
         user = None
 
     # بررسی صحت و عدم انقضا یا مصرف قبلی توکن
     if user is None or not default_token_generator.check_token(user, token):
+        if react:
+            return JsonResponse({'errors': {'__all__': ['لینک بازیابی نامعتبر یا منقضی شده است.']}}, status=400)
         return render(request, 'accounts/reset_password_invalid.html')
 
     if request.method == 'POST':
@@ -1342,6 +1356,8 @@ def reset_password_confirm_view(request, uidb64, token):
             user.set_password(new_password)
             user.save()
             reset_login_attempts(user.email)  # رفع قفل احتمالی حساب
+            if react:
+                return JsonResponse({'reset': True})
             messages.success(
                 request,
                 'رمز عبور شما با موفقیت تغییر کرد! اکنون می‌توانید با رمز جدید وارد شوید.'
@@ -1350,6 +1366,8 @@ def reset_password_confirm_view(request, uidb64, token):
     else:
         form = ResetPasswordForm()
 
+    if react:
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
     return render(request, 'accounts/reset_password.html', {'form': form, 'user_target': user})
 
 

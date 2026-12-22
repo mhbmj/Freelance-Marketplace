@@ -1,0 +1,94 @@
+import re
+from tempfile import TemporaryDirectory
+
+from django.core import mail
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
+
+from .models import Category, Skill, User, UserSkill, UserProfile
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class AccountTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(email='person@example.org', first_name='Sara', last_name='Test')
+        self.client = Client(enforce_csrf_checks=True)
+        self.token = self.client.get('/api/auth/session/').json()['csrfToken']
+
+    def post(self, action, **data):
+        return self.client.post('/api/auth/profile/', {'action': action, **data}, HTTP_X_CSRFTOKEN=self.token)
+
+    def test_guest_and_csrf(self):
+        self.assertEqual(self.client.get('/api/auth/profile/').status_code, 401)
+        self.assertEqual(self.post('profile').status_code, 401)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post('/api/auth/profile/', {'action': 'profile'}).status_code, 403)
+
+    def test_role_categories_and_skills(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.post('role', role='ADMIN', username='bad').status_code, 400)
+        for role in ['EMPLOYER', 'FREELANCER']:
+            self.assertEqual(self.post('role', role=role, username='sara_123').status_code, 200)
+            self.assertEqual(self.client.get('/api/auth/session/').json()['user']['role'], role)
+        category = Category.objects.create(name='Web')
+        self.assertEqual(self.post('categories', categories=[category.pk]).status_code, 200)
+        skill = Skill.objects.create(name='React')
+        UserSkill.objects.create(user=self.user, skill=skill, years_of_experience=4)
+        self.assertEqual(self.post('skills', skills=[999]).status_code, 400)
+        self.assertEqual(self.post('skills', skills=[skill.pk]).status_code, 200)
+        self.assertEqual(UserSkill.objects.get().years_of_experience, 4)
+        data = self.client.get('/api/auth/profile/').json()
+        self.assertEqual(data['categories'], [category.pk])
+        self.assertEqual(data['skills'], [skill.pk])
+
+    def test_profile_and_history(self):
+        self.client.force_login(self.user)
+        other = User.objects.create_user(email='other@example.org')
+        response = self.post('profile', user=other.pk, bio='Hello', professional_title='Designer', location='Tehran')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(UserProfile.objects.get().user_id, self.user.pk)
+        self.assertEqual(self.post('experience', title='Design', company='Studio', is_current='on').status_code, 200)
+        self.assertEqual(self.post('education', degree='CS', institution='Uni').status_code, 200)
+        self.assertEqual(self.post('portfolio', title='App', project_url='https://example.org').status_code, 200)
+        data = self.client.get('/api/auth/profile/').json()
+        self.assertEqual(data['bio'], 'Hello')
+        self.assertTrue(data['experience'][0]['is_current'])
+        self.assertEqual(data['education'][0]['degree'], 'CS')
+        self.assertEqual(data['portfolio'][0]['title'], 'App')
+        self.client.force_login(other)
+        self.assertEqual(self.client.get('/api/auth/profile/').json()['experience'], [])
+
+    def test_avatar(self):
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            self.client.force_login(self.user)
+            invalid = SimpleUploadedFile('avatar.jpg', b'not an image')
+            self.assertEqual(self.post('profile', avatar=invalid).status_code, 400)
+            with open('static/images/logo.png', 'rb') as image:
+                upload = SimpleUploadedFile('avatar.png', image.read(), 'image/png')
+            self.assertEqual(self.post('profile', avatar=upload).status_code, 200)
+            self.assertEqual(self.post('profile', bio='New').status_code, 200)
+            self.assertTrue(UserProfile.objects.get().avatar)
+
+    def test_reset_request_limit(self):
+        for i in range(6):
+            response = self.client.post('/api/auth/forgot-password/', {'email': 'nobody@example.org'},
+                                        HTTP_X_CSRFTOKEN=self.token)
+            self.assertEqual(response.status_code, 200 if i < 5 else 429)
+
+    def test_reset_once(self):
+        headers = {'HTTP_X_CSRFTOKEN': self.token}
+        for email in ['absent@example.org', self.user.email]:
+            result = self.client.post('/api/auth/forgot-password/', {'email': email}, **headers)
+            self.assertEqual(result.json(), {'sent': True})
+        self.assertEqual(len(mail.outbox), 1)
+        uid, token = re.search(r'/password-reset/#([^/]+)/([^\s]+)', mail.outbox[0].body).groups()
+        payload = dict(uid=uid, token=token, new_password='NewPass814', new_password_confirm='NewPass814')
+        url = '/api/auth/password-reset/'
+        self.assertEqual(self.client.post(url, payload).status_code, 403)
+        self.assertEqual(self.client.post(url, {**payload, 'new_password_confirm': 'bad'}, **headers).status_code, 400)
+        self.assertEqual(self.client.post(url, payload, **headers).status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('NewPass814'))
+        self.assertEqual(self.client.post(url, payload, **headers).status_code, 400)

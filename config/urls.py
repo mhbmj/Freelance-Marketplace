@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('api/auth/', include('accounts.session_auth')),
+    path('api/auth/', include('accounts.account_api')),
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
 ]

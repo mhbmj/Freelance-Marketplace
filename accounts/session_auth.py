@@ -36,6 +36,8 @@ def session_response(request, status=200):
     if user.is_authenticated:
         profile = {
             'name': user.first_name or user.username,
+            'username': user.username,
+            'role': user.role,
             'needs_role': not (user.username and user.role),
         }
     return JsonResponse({'user': profile, 'csrfToken': get_token(request)}, status=status)
