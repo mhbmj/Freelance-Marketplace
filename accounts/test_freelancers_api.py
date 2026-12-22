@@ -1,6 +1,6 @@
 from django.test import Client, TestCase
 
-from .models import Project, Skill, User, UserSkill
+from .models import Project, Skill, User, UserProfile, UserSkill
 
 
 class DirectoryTests(TestCase):
@@ -20,6 +20,15 @@ class DirectoryTests(TestCase):
         self.assertEqual(data['results'][0]['skills'], ['React'])
         self.assertNotIn('email', data['results'][0])
         self.assertEqual(self.client.get(self.url, {'q': 'studio'}).json()['count'], 0)
+
+    def test_city_filter(self):
+        UserProfile.objects.update_or_create(user=self.member, defaults={'location': 'ایران، اهواز'})
+        User.objects.create_user(email='d@example.com', username='artist2', role='FREELANCER')
+        data = self.client.get(self.url, {'city': ' اهواز '}).json()
+        self.assertEqual([item['id'] for item in data['results']], [self.member.pk])
+        self.assertEqual(self.client.get(self.url, {'city': 'اهواز', 'q': 'artist'}).json()['count'], 1)
+        self.assertEqual(self.client.get(self.url, {'city': 'اهواز', 'q': 'artist2'}).json()['count'], 0)
+        self.assertEqual(self.client.get(self.url, {'city': ' '}).json()['count'], 2)
 
     def test_invite_permissions(self):
         payload = {'freelancer_id': self.member.pk, 'project_id': self.project.pk}

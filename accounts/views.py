@@ -1256,6 +1256,10 @@ def freelancers_list_view(request, *, react=False):
             Q(userskill__skill__name__icontains=query)
         ).distinct()
 
+    city = request.GET.get('city', '').strip()
+    if city:
+        freelancers = freelancers.filter(userprofile__location__icontains=city)
+
     # مدیریت ارسال دعوت‌نامه همکاری
     if request.method == 'POST':
         if not request.user.is_authenticated:
@@ -1323,6 +1327,7 @@ def freelancers_list_view(request, *, react=False):
     return render(request, 'accounts/freelancers_list.html', {
         'freelancers': freelancers,
         'query': query,
+        'city': city,
         'total_count': freelancers.count(),
         'employer_projects': employer_projects,
         'user_initials': initials,

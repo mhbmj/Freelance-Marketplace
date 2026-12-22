@@ -104,22 +104,30 @@ function Member({ member, django, projects, session, profileBase }) {
 export default function Freelancers({ session, django, profileBase = django + '/users/' }) {
   const [filters, update] = useLiveSearch()
   const query = filters.get('q') || ''
+  const city = filters.get('city') || ''
   const { data, error } = useCatalog('/api/freelancers/?' + filters)
   return <main className="site-width py-8 sm:py-12">
     <h1 className="text-center text-3xl font-extrabold">فریلنسرها</h1>
-    <div role="search" className="mx-auto mt-5 flex max-w-2xl items-center gap-3 rounded-2xl border border-pink-200 bg-white px-4 shadow-sm focus-within:border-brand focus-within:ring-4 focus-within:ring-pink-100">
+    <div role="search" className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center gap-x-3 rounded-2xl border border-pink-200 bg-white px-4 shadow-sm focus-within:border-brand focus-within:ring-4 focus-within:ring-pink-100">
       <svg width="22" height="22" className="shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
       </svg>
       <input type="search" name="q" value={query} onChange={event => update('q', event.target.value)}
         aria-label="جستجوی فریلنسر" placeholder="نام، عنوان شغلی یا مهارت" className="min-w-0 flex-1 py-4 focus-visible:outline-none"/>
       {!data && !error && <ThreeDot label="در حال جستجوی فریلنسرها"/>}
+      <label className="flex w-full items-center gap-2 border-t border-pink-100 sm:w-44 sm:border-s sm:border-t-0 sm:ps-4">
+        <svg width="20" height="20" className="shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        <input type="search" name="city" value={city} onChange={event => update('city', event.target.value)}
+          aria-label="شهر" placeholder="شهر" maxLength={100} className="min-w-0 flex-1 py-3 focus-visible:outline-none"/>
+      </label>
     </div>
     {error ? <p role="alert" className="py-8">دریافت فهرست ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : data && <>
         <div className="mb-4 mt-8 flex items-center justify-between gap-3 text-sm text-slate-600">
           <span role="status">{fa(data.count)} فریلنسر</span>
-          {query ? <button onClick={() => update('q', '')} className="account-link">حذف جستجو</button> : <span>جدیدترین‌ها</span>}
+          {query || city ? <a href={linkTo(filters, {q: null, city: null, page: null})} className="account-link">حذف فیلترها</a> : <span>جدیدترین‌ها</span>}
         </div>
         <div className="divide-y divide-slate-100 rounded-3xl border border-slate-100 bg-white shadow-sm">
           {data.results.map(member => <Member key={member.id} profileBase={profileBase} member={member} projects={data.projects} session={session} django={django}/>)}

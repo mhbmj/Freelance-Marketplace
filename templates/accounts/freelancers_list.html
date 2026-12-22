@@ -94,14 +94,15 @@
 
         <!-- نوار جستجوی فریلنسرها -->
         <form method="get" action="{% url 'freelancers_list' %}" style="max-width: 580px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap;">
-            <div style="flex: 1; position: relative;">
+            <div style="flex: 2 1 240px; position: relative;">
                 <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="جستجو بر اساس نام، نام کاربری، مهارت (مثلاً React, Python)..." style="padding: 12px 18px 12px 42px; font-size: 14.5px; border-radius: 12px; width: 100%;">
                 <svg class="freelancer-search-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
             </div>
+            <input type="search" name="city" value="{{ city }}" class="form-input" aria-label="شهر" placeholder="شهر" maxlength="100" style="flex: 1 1 130px; min-width: 0; padding: 12px 18px; border-radius: 12px;">
             <button type="submit" class="btn-pink" style="width: auto; padding: 12px 24px; font-size: 14.5px; border-radius: 12px;">
                 جستجو
             </button>
-            {% if query %}
+            {% if query or city %}
                 <a href="{% url 'freelancers_list' %}" class="btn-pink btn-outline-pink" style="width: auto; padding: 12px 18px; font-size: 14px; text-decoration: none; border-radius: 12px; display: inline-flex; align-items: center;">
                     حذف فیلتر
                 </a>
