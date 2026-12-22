@@ -9,6 +9,7 @@ __pycache__/
 env/
 venv/
 *.sqlite3
+local_media/
 media/
 staticfiles/
 

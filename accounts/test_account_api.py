@@ -1,5 +1,6 @@
 import re
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.core import mail
 from django.core.cache import cache
@@ -70,6 +71,19 @@ class AccountTests(TestCase):
             self.assertEqual(self.post('profile', avatar=upload).status_code, 200)
             self.assertEqual(self.post('profile', bio='New').status_code, 200)
             self.assertTrue(UserProfile.objects.get().avatar)
+
+    def test_avatar_storage_denied(self):
+        self.client.force_login(self.user)
+        profile = UserProfile.objects.create(user=self.user, bio='Before', avatar='avatars/old.jpg')
+        upload = SimpleUploadedFile('new.jpg', b'\xff\xd8\xfftest', 'image/jpeg')
+        with patch.object(profile.avatar.storage, 'save', side_effect=PermissionError):
+            response = self.post('profile', bio='After', avatar=upload)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('avatar', response.json()['errors'])
+        profile.refresh_from_db()
+        self.assertEqual(profile.bio, 'Before')
+        self.assertEqual(profile.avatar.name, 'avatars/old.jpg')
+        self.assertEqual(self.post('profile', bio='After').status_code, 200)
 
     def test_reset_request_limit(self):
         for i in range(6):

@@ -129,7 +129,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # Media files (User profile uploads)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = BASE_DIR / os.environ.get('MEDIA_ROOT', 'media')
 
 # Authentication URLs
 LOGIN_URL = 'login'

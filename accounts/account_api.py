@@ -132,7 +132,15 @@ def profile(request):
         form = ProfileForm(request.POST, request.FILES, instance=instance)
         if not form.is_valid():
             return errors(form)
-        form.save()
+        try:
+            with transaction.atomic():
+                form.save()
+        except OSError:
+            if 'avatar' not in request.FILES:
+                raise
+            return JsonResponse({'errors': {'avatar': [
+                'ذخیره عکس روی سرور ممکن نشد. تغییر عکس را لغو کن و دوباره اطلاعات را ذخیره کن.'
+            ]}}, status=503)
     elif action in record_forms:
         form = record_forms[action](request.POST, request.FILES)
         if not form.is_valid():
