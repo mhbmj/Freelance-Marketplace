@@ -13,8 +13,33 @@ export default function ProjectProposals({ project, django }) {
   const [saved, setSaved] = useState(null)
   const [pending, setPending] = useState(false)
   const [warning, setWarning] = useState('')
+  const [decision, setDecision] = useState(null)
   const bids = saved || data
+  const started = bids?.projectStatus === 'IN_PROGRESS'
   const hourly = project.pricing_type === 'HOURLY'
+
+  async function review() {
+    if (pending || !decision) return
+    setPending(true)
+    setWarning('')
+    try {
+      const response = await fetch(url + decision.id + '/review/', {
+        method: 'POST', headers: { 'X-CSRFToken': bids.csrfToken },
+        body: new URLSearchParams({ action: decision.action }),
+      })
+      if ([401, 403, 404].includes(response.status)) {
+        return setWarning('دسترسی به پیشنهاد ممکن نیست. صفحه را تازه کنید.')
+      }
+      const result = await response.json()
+      if (!response.ok) return setWarning(result.error || 'ثبت تصمیم ممکن نشد.')
+      setSaved(result)
+      setDecision(null)
+    } catch {
+      setWarning('نتیجه مشخص نیست. پیش از تلاش دوباره وضعیت پروژه را بررسی کنید.')
+    } finally {
+      setPending(false)
+    }
+  }
 
   async function submit(event, setErrors) {
     event.preventDefault()
@@ -47,11 +72,15 @@ export default function ProjectProposals({ project, django }) {
       <h2 className="text-lg font-extrabold">{bids.canSubmit ? 'ثبت پیشنهاد' : bids.owner || !bids.results.length ? 'پیشنهادها' : 'پیشنهاد شما'}</h2>
       <span className="rounded-lg bg-slate-100 px-3 text-slate-700">{fa(bids.count)} پیشنهاد</span>
     </div>
-    {saved && <p role="status" className="text-teal-800">پیشنهاد شما ثبت شد.</p>}
+    {started ? <div className="space-y-3">
+      <p role="status" className="font-bold text-teal-800">پیشنهاد پذیرفته شد و پروژه در حال انجام است.</p>
+      <a className={button} href={django + '/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>
+    </div> : <p className="text-teal-800" role="status">
+      {saved ? (bids.owner ? 'پیشنهاد رد شد.' : 'پیشنهاد شما ثبت شد.') : 'باز برای پیشنهاد'}
+    </p>}
     {bids.guest && <a className={button} href="/login/">ورود برای ثبت پیشنهاد</a>}
-    {bids.owner && <div className="flex flex-wrap justify-between gap-2">
+    {bids.owner && !started && <div>
       <a className="account-link" href={'/projects/' + project.id + '/edit/'}>ویرایش پروژه</a>
-      {bids.count > 0 && <a className="account-link" href={django + '/projects/' + project.id + '/'}>پذیرش یا رد پیشنهادها</a>}
     </div>}
     {bids.owner && !bids.count && <p>هنوز پیشنهادی دریافت نکرده‌اید.</p>}
     {!bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}
@@ -62,6 +91,27 @@ export default function ProjectProposals({ project, django }) {
       </div>
       <p className="font-bold">{fa(bid.amount)} تومان{hourly && ' در ساعت'}{bid.duration && ' · ' + fa(bid.duration) + ' روز'}</p>
       <p className="whitespace-pre-line">{bid.letter}</p>
+      {bids.owner && !started && bid.status === 'PENDING' && (decision?.id === bid.id
+        ? <div className="space-y-3 rounded-xl bg-slate-50 p-3">
+          <p>{decision.action === 'accept'
+            ? 'پیشنهاد ' + bid.name + ' را می‌پذیرید؟ پروژه شروع و سایر پیشنهادهای در انتظار رد می‌شوند.'
+            : 'پیشنهاد ' + bid.name + ' را رد می‌کنید؟ این تصمیم قابل بازگشت نیست.'}</p>
+          {warning && <p role="alert" className="field-error">{warning}</p>}
+          <div className="flex items-center gap-4">
+            <button type="button" className={button} disabled={pending} onClick={review}>
+              {pending ? 'در حال ثبت…' : decision.action === 'accept' ? 'تأیید پذیرش' : 'تأیید رد'}
+            </button>
+            <button type="button" disabled={pending} className="px-2 py-3" onClick={() => setDecision(null)}>لغو</button>
+          </div>
+        </div>
+        : <div className="grid grid-cols-2 gap-3 pt-2">
+          {['accept', 'reject'].map(action => <button key={action} type="button" disabled={pending}
+            className={action === 'accept' ? button : 'rounded-xl border border-red-200 font-bold text-red-800 hover:bg-red-50 disabled:opacity-50'}
+            onClick={() => { setWarning(''); setDecision({ id: bid.id, action }) }}>
+            {action === 'accept' ? 'پذیرش' : 'رد پیشنهاد'}
+          </button>)}
+        </div>)}
+
     </article>)}
     {bids.canSubmit && <ValidatedForm className="space-y-4" onSubmit={submit}>
       <label className="block">مبلغ پیشنهادی (تومان{hourly && ' در ساعت'})

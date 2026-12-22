@@ -53,9 +53,7 @@ function Project({ project, detail, filters }) {
       </p>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <strong>{number.format(project.budget)} تومان {project.pricing_type === 'HOURLY' ? 'در ساعت' : 'ثابت'}</strong>
-        {detail
-          ? <span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-bold text-teal-800">باز برای پیشنهاد</span>
-          : <a className="py-2 font-bold text-brand hover:underline" href={linkTo(filters, { project: project.id })}
+        {!detail && <a className="py-2 font-bold text-brand hover:underline" href={linkTo(filters, { project: project.id })}
               aria-label={'جزئیات ' + project.title}>جزئیات پروژه ←</a>}
       </div>
     </article>

@@ -76,6 +76,50 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.get(draft).status_code, 404)
         self.assertFalse(self.project.proposals.exists())
 
+    def test_owner_review(self):
+        bids = []
+        for i in range(4):
+            person = User.objects.create(username=f'worker{i}', email=f'w{i}@example.com')
+            bids.append(self.project.proposals.create(freelancer=person, bid_amount=1500))
+        bids[3].status = 'WITHDRAWN'
+        bids[3].save()
+        base = f'/api/projects/{self.project.pk}/proposals/'
+
+        def review(index, action):
+            return self.client.post(f'{base}{bids[index].pk}/review/', {'action': action})
+
+        self.assertEqual(review(0, 'accept').status_code, 401)
+        self.client.force_login(bids[0].freelancer)
+        self.assertEqual(review(0, 'accept').status_code, 404)
+        self.client.force_login(self.project.employer)
+        self.assertEqual(review(0, 'invalid').status_code, 400)
+        self.assertEqual(review(3, 'accept').status_code, 409)
+        self.assertEqual(review(0, 'reject').json()['projectStatus'], 'OPEN')
+        self.assertEqual(review(0, 'accept').status_code, 409)
+        data = review(1, 'accept').json()
+        self.assertEqual(data['projectStatus'], 'IN_PROGRESS')
+        self.assertEqual({row['id']: row['status'] for row in data['results']}, {
+            bids[0].pk: 'REJECTED', bids[1].pk: 'ACCEPTED',
+            bids[2].pk: 'REJECTED', bids[3].pk: 'WITHDRAWN',
+        })
+        self.assertEqual(review(2, 'accept').status_code, 409)
+        self.assertEqual(review(1, 'reject').status_code, 409)
+        self.assertEqual(self.project.messages.filter(message_type='PROPOSAL_ACCEPTED',
+                                                      receiver=bids[1].freelancer).count(), 1)
+
+    def test_review_requires_post_csrf_and_matching_project(self):
+        worker = User.objects.create(username='worker', email='worker@example.org')
+        bid = self.draft.proposals.create(freelancer=worker, bid_amount=1500)
+        url = f'/api/projects/{self.project.pk}/proposals/{bid.pk}/review/'
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.project.employer)
+        self.assertEqual(client.get(url).status_code, 405)
+        self.assertEqual(client.post(url, {'action': 'accept'}).status_code, 403)
+        token = client.get('/api/auth/session/').json()['csrfToken']
+        self.assertEqual(client.post(url, {'action': 'accept'}, HTTP_X_CSRFTOKEN=token).status_code, 404)
+        bid.refresh_from_db()
+        self.assertEqual(bid.status, 'PENDING')
+
     def test_filters(self):
         for params in ({'category': 999}, {'pricing_type': 'FIXED_PRICE'}, {'q': 'missing'}):
             self.assertEqual(self.client.get('/api/projects/', params).json()['count'], 0)

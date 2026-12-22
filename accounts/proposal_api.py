@@ -1,4 +1,5 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
@@ -7,7 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .amounts import ProjectAmountField
-from .models import Project
+from .models import Message, Project
 
 
 class ProposalForm(forms.Form):
@@ -26,11 +27,11 @@ def proposal_data(request, project):
     bids = project.proposals.select_related('freelancer').order_by('-created_at')
     visible = bids if owner else bids.filter(freelancer_id=user.pk)
     return {
-        'count': bids.count(), 'owner': owner, 'csrfToken': get_token(request),
+        'projectStatus': project.status, 'count': bids.count(), 'owner': owner, 'csrfToken': get_token(request),
         'guest': not user.is_authenticated,
         'canSubmit': user.is_authenticated and user.role == 'FREELANCER' and not owner and not visible.exists(),
         'results': [{
-            'id': bid.pk, 'freelancerId': bid.freelancer_id,
+            'id': bid.pk, 'status': bid.status, 'freelancerId': bid.freelancer_id,
             'name': bid.freelancer.full_name or bid.freelancer.username,
             'amount': bid.bid_amount, 'duration': bid.estimated_duration,
             'letter': bid.cover_letter, 'label': bid.get_status_display(),
@@ -61,3 +62,50 @@ def project_proposals(request, pk):
             return JsonResponse({'error': 'قبلاً برای این پروژه پیشنهاد داده‌اید.'}, status=409)
         project.proposals.create(freelancer=user, **form.cleaned_data)
     return JsonResponse(proposal_data(request, project), status=201)
+
+
+@transaction.atomic
+def decide_proposal(user, project_id, proposal_id, action):
+    if action not in ('accept', 'reject'):
+        raise ValidationError('پذیرش یا رد پیشنهاد را انتخاب کنید.', code='invalid')
+    project = get_object_or_404(Project.objects.select_for_update(), pk=project_id, employer=user)
+    if project.status != 'OPEN':
+        raise ValidationError('پروژه دیگر باز نیست.')
+    proposal = get_object_or_404(project.proposals.select_for_update(), pk=proposal_id)
+    if proposal.status != 'PENDING':
+        raise ValidationError('فقط پیشنهادهای در انتظار قابل بررسی هستند.')
+
+    proposal.status = 'ACCEPTED' if action == 'accept' else 'REJECTED'
+    proposal.save(update_fields=['status'])
+    if action == 'accept':
+        project.status = 'IN_PROGRESS'
+        project.save(update_fields=['status'])
+        project.proposals.filter(status='PENDING').update(status='REJECTED')
+        Message.objects.create(
+            project=project,
+            sender=user,
+            receiver=proposal.freelancer,
+            subject=f'پذیرش پیشنهاد شما برای پروژه «{project.title}»',
+            content=(
+                f'سلام {proposal.freelancer.first_name or proposal.freelancer.username} عزیز،\n'
+                f'پیشنهاد شما برای پروژه «{project.title}» به مبلغ {proposal.bid_amount:,} تومان توسط کارفرما پذیرفته شد '
+                f'و پروژه وارد فاز در حال انجام گردید. می‌توانید گفت‌وگو و هماهنگی‌های لازم را از همین بخش پیگیری نمایید.'
+            ),
+            message_type='PROPOSAL_ACCEPTED',
+            is_read=False,
+        )
+    return project
+
+
+@never_cache
+@require_http_methods(['POST'])
+def review_proposal(request, pk, proposal_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'ابتدا وارد حساب شوید.'}, status=401)
+    if max(pk, proposal_id) > 2**63 - 1:
+        return JsonResponse({'error': 'پیشنهاد پیدا نشد.'}, status=404)
+    try:
+        project = decide_proposal(request.user, pk, proposal_id, request.POST.get('action'))
+    except ValidationError as error:
+        return JsonResponse({'error': error.messages[0]}, status=400 if error.code == 'invalid' else 409)
+    return JsonResponse(proposal_data(request, project))

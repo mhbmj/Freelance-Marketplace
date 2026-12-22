@@ -19,6 +19,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
+from .proposal_api import decide_proposal
 from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 
 from .models import (
@@ -373,81 +374,25 @@ def project_edit_view(request, project_id):
 def withdraw_proposal_view(request, proposal_id):
     """انصراف فریلنسر از پیشنهاد در وضعیت Pending (بند ۷.۲)"""
     proposal = get_object_or_404(Proposal, id=proposal_id, freelancer=request.user)
-    if proposal.status != 'PENDING':
+    if not Proposal.objects.filter(pk=proposal.pk, status='PENDING').update(status='WITHDRAWN'):
         messages.error(request, 'تنها پیشنهادهای در انتظار (Pending) قابل انصراف هستند.')
     else:
-        proposal.status = 'WITHDRAWN'
-        proposal.save(update_fields=['status'])
         messages.success(request, f'پیشنهاد شما برای پروژه «{proposal.project.title}» با موفقیت پس گرفته شد (انصراف).')
     return redirect(f"{reverse('dashboard')}?tab=proposals&subtab=inactive")
 
 
 @login_required
+@require_http_methods(['POST'])
 def review_proposal_view(request, proposal_id):
-    """بررسی، پذیرش یا رد پیشنهاد توسط کارفرما با رعایت عملیات اتمیک (بند ۸.۲)"""
-    proposal = get_object_or_404(
-        Proposal.objects.select_related('project', 'freelancer'),
-        id=proposal_id
-    )
-    project = proposal.project
-
-    # تنها مالک پروژه مجاز به بررسی و تغییر وضعیت است
-    if project.employer_id != request.user.id:
-        messages.error(request, 'شما مجاز به بررسی پیشنهادهای این پروژه نیستید.')
-        return redirect('dashboard')
-
-    action = request.POST.get('action') or request.GET.get('action')
-
-    if action == 'accept':
-        with transaction.atomic():
-            project = Project.objects.select_for_update().get(pk=project.pk)
-            proposal.refresh_from_db(fields=['status'])
-            if project.status != 'OPEN':
-                messages.error(request, 'پیشنهاد فقط برای پروژه‌های باز قابل پذیرش است.')
-                return redirect('project_detail', project_id=project.id)
-
-            if proposal.status != 'PENDING':
-                messages.error(request, 'تنها پیشنهادهای در وضعیت انتظار (Pending) قابل پذیرش هستند.')
-                return redirect('project_detail', project_id=project.id)
-
-            # ۱. وضعیت پیشنهاد انتخابی -> ACCEPTED
-            proposal.status = 'ACCEPTED'
-            proposal.save(update_fields=['status'])
-
-            # ۲. وضعیت پروژه -> IN_PROGRESS
-            project.status = 'IN_PROGRESS'
-            project.save(update_fields=['status'])
-
-            # ۳. سایر پیشنهادهای PENDING همین پروژه -> REJECTED
-            Proposal.objects.filter(project=project, status='PENDING').exclude(id=proposal.id).update(status='REJECTED')
-
-            # ۴. ارسال خودکار پیام به فریلنسر جهت اطلاع‌رسانی قبولی پیشنهاد و شروع پروژه
-            Message.objects.create(
-                project=project,
-                sender=request.user,
-                receiver=proposal.freelancer,
-                subject=f'پذیرش پیشنهاد شما برای پروژه «{project.title}»',
-                content=(
-                    f'سلام {proposal.freelancer.first_name or proposal.freelancer.username} عزیز،\n'
-                    f'پیشنهاد شما برای پروژه «{project.title}» به مبلغ {int(proposal.bid_amount):,} تومان توسط کارفرما پذیرفته شد '
-                    f'و پروژه وارد فاز در حال انجام گردید. می‌توانید گفت‌وگو و هماهنگی‌های لازم را از همین بخش پیگیری نمایید.'
-                ),
-                message_type='PROPOSAL_ACCEPTED',
-                is_read=False,
-            )
-
-        messages.success(request, f'پیشنهاد فریلنسر {proposal.freelancer.full_name or proposal.freelancer.username} با موفقیت پذیرفته شد و پروژه وارد فاز "در حال انجام" گردید.')
-
-    elif action == 'reject':
-        if proposal.status != 'PENDING':
-            messages.error(request, 'تنها پیشنهادهای در انتظار قابل رد کردن هستند.')
-        else:
-            proposal.status = 'REJECTED'
-            proposal.save(update_fields=['status'])
-            messages.success(request, 'پیشنهاد مورد نظر با موفقیت رد شد.')
-
-    return redirect('project_detail', project_id=project.id)
-
+    proposal = get_object_or_404(Proposal, pk=proposal_id, project__employer=request.user)
+    action = request.POST.get('action')
+    try:
+        decide_proposal(request.user, proposal.project_id, proposal_id, action)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    else:
+        messages.success(request, 'پیشنهاد پذیرفته شد و پروژه آغاز شد.' if action == 'accept' else 'پیشنهاد رد شد.')
+    return redirect('project_detail', project_id=proposal.project_id)
 
 
 def is_valid_project_attachment(attachment):
