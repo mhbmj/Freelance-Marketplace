@@ -15,6 +15,7 @@ urlpatterns = [
     path('dashboard/messages/<int:message_id>/open/', views.open_received_message, name='open_received_message'),
     path('dashboard/messages/<int:message_id>/attachment/', views.download_message_attachment, name='download_message_attachment'),
     path('profile/', views.profile_view, name='profile'),
+    path('api/users/<int:user_id>/', views.public_profile_view, {'react': True}, name='api-public-profile'),
     path('users/<int:user_id>/', views.public_profile_view, name='public_profile'),
     path('profile/portfolio/new/', views.portfolio_create_view, name='portfolio_create'),
     path('projects/', views.projects_list_view, name='projects_list'),

@@ -649,10 +649,13 @@ def open_received_message(request, message_id):
     return redirect(f"{reverse('dashboard')}?section=messages&conversation={conversation}#messages-detail-box")
 
 
-def public_profile_view(request, user_id):
+@require_http_methods(['GET', 'HEAD'])
+def public_profile_view(request, user_id, *, react=False):
+    if user_id > 2**63 - 1:
+        return HttpResponse(status=404)
     member = get_object_or_404(User.objects.select_related('userprofile'), pk=user_id, status='ACTIVE')
     reviews = member.received_reviews.select_related('author', 'project')
-    return render(request, 'accounts/public_profile.html', {
+    context = {
         'member': member,
         'member_reviews': reviews,
         'average_rating': reviews.aggregate(average=Avg('rating'))['average'],
@@ -661,6 +664,35 @@ def public_profile_view(request, user_id):
         'completed_count': Project.objects.filter(status='COMPLETED').filter(
             Q(employer=member) | Q(proposals__freelancer=member, proposals__status='ACCEPTED')
         ).distinct().count(),
+    }
+
+    if not react:
+        return render(request, 'accounts/public_profile.html', context)
+
+    profile = context['member_profile']
+    history = ('id', 'start_date', 'end_date', 'is_current', 'description')
+    return JsonResponse({
+        'name': member.full_name or member.username or 'کاربر پروژه',
+        'username': member.username, 'initials': member.initials, 'avatar': member.avatar_url,
+        'title': profile.professional_title if profile else '',
+        'location': profile.location if profile else '', 'bio': profile.bio if profile else '',
+        'skills': [link.skill.name for link in context['member_skills']],
+        'completed': context['completed_count'], 'rating': context['average_rating'],
+        'experience': list(member.work_experiences.values('title', 'company', *history)),
+        'education': list(member.educations.values('degree', 'institution', *history)),
+        'certificates': list(member.certificates.values('id', 'title', 'issuing_organization', 'issue_date')),
+        'portfolio': [{
+            'id': item.pk, 'title': item.title, 'role': item.user_role,
+            'description': item.description, 'skills': item.skills,
+            'url': item.project_url if (item.project_url or '').startswith(('https://', 'http://')) else None,
+            'image': item.file.url if item.file and PurePath(item.file.name).suffix.lower()
+                     in ('.jpg', '.jpeg', '.webp', '.png', '.gif') else None,
+        } for item in member.portfolios.all()],
+        'reviews': [{
+            'id': review.pk, 'rating': review.rating, 'date': review.created_at,
+            'feedback': review.feedback, 'authorId': review.author_id,
+            'author': review.author.full_name or review.author.username or 'کاربر پروژه',
+        } for review in reviews],
     })
 
 
@@ -1190,7 +1222,7 @@ def freelancer_summary(member, viewer):
 @require_http_methods(['GET', 'POST'])
 def freelancers_list_view(request, *, react=False):
     """صفحه لیست تمام فریلنسرهای فعال در دیتابیس با امکان جستجو، مشاهده مهارت‌ها و دعوت به همکاری"""
-    freelancers = User.objects.filter(role='FREELANCER').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
+    freelancers = User.objects.filter(role='FREELANCER', status='ACTIVE').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
     freelancers = freelancers.annotate(
         average_rating=Avg('received_reviews__rating'),
         rating_count=Count('received_reviews', distinct=True),
@@ -1225,7 +1257,7 @@ def freelancers_list_view(request, *, react=False):
         if not (freelancer_id and freelancer_id.isascii() and freelancer_id.isdecimal()
                 and len(freelancer_id) <= 19 and int(freelancer_id) < 2**63):
             return JsonResponse({'error': 'شناسه فریلنسر نامعتبر است.'}, status=400)
-        target_freelancer = User.objects.filter(pk=freelancer_id, role='FREELANCER').first()
+        target_freelancer = User.objects.filter(pk=freelancer_id, role='FREELANCER', status='ACTIVE').first()
         if not target_freelancer:
             return JsonResponse({'error': 'فریلنسر پیدا نشد.'}, status=404)
 
