@@ -21,6 +21,25 @@ export async function postAuth(action, token, body) {
   return result
 }
 
+export function LogoutButton({ token, children = 'خروج' }) {
+  const [state, setState] = useState('')
+  async function signOut() {
+    setState('pending')
+    try {
+      await postAuth('logout', token)
+      location.replace('/')
+    } catch {
+      setState('error')
+    }
+  }
+  return <>
+    <button type="button" className="py-3 font-medium text-brand hover:underline" onClick={signOut} disabled={state === 'pending'}>
+      {state === 'pending' ? 'در حال خروج…' : children}
+    </button>
+    {state === 'error' && <span role="alert" className="field-error">خروج ناموفق بود. صفحه را تازه کن.</span>}
+  </>
+}
+
 export function Field({ name, label, type = 'text', ...props }) {
   const [visible, setVisible] = useState(false)
   return (

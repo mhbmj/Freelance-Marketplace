@@ -33,6 +33,24 @@ class SessionAuthTests(TestCase):
         self.assertIsNone(self.post('logout').json()['user'])
         self.assertIsNone(self.session()['user'])
 
+    def test_private_account_summary(self):
+        url = '/api/auth/account/'
+        self.assertEqual(self.client.get(url).status_code, 401)
+        member = User.objects.create_user(email='member@example.org', username='member',
+                                          phone_number='09120000000', role='EMPLOYER')
+        other = User.objects.create_user(email='other@example.org')
+        self.client.force_login(member)
+        response = self.client.get(url, {'user': other.pk})
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        data = response.json()
+        self.assertEqual(set(data), {'name', 'username', 'role', 'status', 'joined', 'email', 'phone'})
+        self.assertEqual(data['email'], member.email)
+        self.assertEqual(data['phone'], member.phone_number)
+        self.assertNotIn('email', self.session()['user'])
+        self.assertNotIn('phone', self.session()['user'])
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 401)
+
     def test_signup_validation(self):
         result = self.post('signup', {**self.fields, 'password_confirm': 'mismatch'})
         self.assertEqual(result.status_code, 400)

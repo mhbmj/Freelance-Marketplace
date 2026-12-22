@@ -2,13 +2,15 @@ import ChoicePicker from './ChoicePicker'
 import ThreeDot from './ThreeDot'
 import { useState } from 'react'
 import { Control, FieldError } from './ValidatedForm'
-import { Field } from './Auth'
+import { Field, LogoutButton } from './Auth'
 import AccountForm from './AccountForm'
 import useCatalog from './useCatalog'
 import PortfolioCreate from './PortfolioCreate'
 import Profile from './Profile'
 
 export const accountTitles = {
+  welcome: 'حساب کاربری',
+  'coming-soon': 'به‌زودی',
   'forgot-password': 'بازیابی رمز عبور',
   'password-reset': 'تعیین رمز جدید',
   'select-role': 'انتخاب نقش',
@@ -16,6 +18,41 @@ export const accountTitles = {
   'onboarding/skills': 'مهارت‌ها',
   profile: 'پروفایل من',
   'profile/portfolio/new': 'ثبت نمونه‌کار',
+}
+
+const joined = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
+
+function AccountOverview({ comingSoon, token, needsRole }) {
+  const { data, error } = useCatalog(comingSoon ? null : '/api/auth/account/')
+  if (error?.cause === 401) return <a className="account-link" href="/login/">ورود دوباره به حساب</a>
+  if (error) return <Retry/>
+  if (!comingSoon && !data) return <ThreeDot label="در حال دریافت اطلاعات حساب"/>
+  const rows = comingSoon ? [] : [
+    ['نام کاربری', data.username, 'ltr'], ['نقش', data.role],
+    ['ایمیل', data.email, 'ltr'], ['شماره موبایل', data.phone, 'ltr'],
+    ['تاریخ عضویت', joined.format(new Date(data.joined))], ['وضعیت نشست', 'فعال'],
+  ]
+  return <div className="space-y-5 text-sm [overflow-wrap:anywhere]">
+    {comingSoon ? <p className="leading-8 text-slate-700">این بخش هنوز در حال توسعه است. برای پیگیری پروژه‌ها و پیشنهادها به داشبورد برو.</p> : <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">{data.name ? data.name + '، خوش آمدی!' : 'خوش آمدی!'}</h2>
+        <span className="rounded-full bg-teal-50 px-3 py-1 text-teal-800">حساب {data.status}</span>
+      </div>
+      <dl className="divide-y divide-slate-100">
+        {rows.map(([label, value, dir]) => value && <div key={label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3">
+          <dt className="text-slate-600">{label}</dt>
+          <dd className="min-w-0 font-medium" dir={dir}>{value}</dd>
+        </div>)}
+      </dl>
+    </>}
+    <a className="block rounded-xl bg-brand px-4 py-3 text-center font-bold text-white hover:bg-pink-800"
+      href={needsRole ? '/select-role/' : '/dashboard/'}>{needsRole ? 'تکمیل حساب کاربری' : 'ورود به داشبورد'}</a>
+    <div className="flex flex-wrap items-center justify-between gap-x-4">
+      {comingSoon ? <a className="account-link" href="/welcome/">بازگشت به حساب کاربری</a>
+        : <a className="account-link" href="/profile/">ویرایش پروفایل</a>}
+      <LogoutButton token={token}>خروج از حساب</LogoutButton>
+    </div>
+  </div>
 }
 
 function Recovery({ page, token }) {
@@ -102,19 +139,24 @@ export default function Account({ page, session, django }) {
   const { user, csrfToken } = session.data || {}
   const portfolio = page === 'profile/portfolio/new'
   const profile = page === 'profile'
+  const overview = page === 'welcome' || page === 'coming-soon'
   const recovery = page === 'password-reset' || page === 'forgot-password'
   function content() {
     if (session.error) return <Retry/>
     if (!session.data) return <div><ThreeDot label="در حال بررسی حساب…"/></div>
     if (recovery) return <Recovery page={page} token={csrfToken}/>
     if (!user) return <a className="account-link" href="/login/">برای ادامه وارد حساب شو ←</a>
+    if (overview) return <AccountOverview comingSoon={page === 'coming-soon'} token={csrfToken} needsRole={user.needs_role}/>
     if (page === 'select-role' || user.needs_role) return <Role user={user} token={csrfToken}/>
     if (portfolio) return <PortfolioCreate token={csrfToken}/>
     return <PrivatePage page={page} token={csrfToken} user={user} django={django}/>
   }
   return <main className={'mx-auto px-4 ' + (profile || portfolio ? 'max-w-3xl py-5 sm:py-7' : 'py-8 sm:py-12 ' + (page.startsWith('onboarding/') ? 'max-w-2xl' : 'max-w-xl'))}>
     <section className={profile || portfolio ? '' : 'account-panel'}>
-      <h1 className={'text-2xl font-extrabold ' + (profile ? 'mb-4' : 'mb-6')}>{user?.needs_role && !recovery ? accountTitles['select-role'] : accountTitles[page]}</h1>
+      <div className={'flex flex-wrap items-center justify-between gap-2 ' + (profile ? 'mb-4' : 'mb-6')}>
+        <h1 className="text-2xl font-extrabold">{user?.needs_role && !recovery && !overview ? accountTitles['select-role'] : accountTitles[page]}</h1>
+        {profile && user && <a className="account-link" href="/welcome/">مشخصات حساب ←</a>}
+      </div>
       {content()}
     </section>
   </main>

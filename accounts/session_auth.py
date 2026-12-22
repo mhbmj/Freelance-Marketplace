@@ -50,6 +50,20 @@ def session(request):
 
 
 @never_cache
+@require_GET
+def account_summary(request):
+    user = request.user
+    if not user.is_authenticated:
+        return JsonResponse({'error': 'ابتدا وارد حساب شوید.'}, status=401)
+    return JsonResponse({
+        'name': user.full_name or user.username or '',
+        'username': user.username, 'role': user.get_role_display() if user.role else '',
+        'status': user.get_status_display(), 'joined': user.created_at,
+        'email': user.email, 'phone': user.phone_number,
+    })
+
+
+@never_cache
 @require_POST
 def authenticate_form(request, signup=False):
     if request.user.is_authenticated:
@@ -78,6 +92,7 @@ def sign_out(request):
 
 urlpatterns = [
     path('session/', session),
+    path('account/', account_summary),
     path('login/', authenticate_form),
     path('signup/', authenticate_form, {'signup': True}),
     path('logout/', sign_out),

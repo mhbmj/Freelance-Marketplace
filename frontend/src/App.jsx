@@ -3,7 +3,7 @@ import ProjectEditor from './ProjectEditor'
 import Dashboard from './Dashboard'
 import PublicProfile from './PublicProfile'
 import Account, { accountTitles } from './Account'
-import Auth, { postAuth } from './Auth'
+import Auth, { LogoutButton } from './Auth'
 import useCatalog from './useCatalog'
 import { useEffect, useRef, useState } from 'react'
 import logo from '../../static/images/logo.png'
@@ -70,16 +70,7 @@ function ProposalAlerts() {
 }
 
 function Navbar({ session }) {
-  const [logoutError, setLogoutError] = useState(false)
   const user = session.data?.user
-  async function signOut() {
-    try {
-      await postAuth('logout', session.data.csrfToken)
-      location.replace('/')
-    } catch {
-      setLogoutError(true)
-    }
-  }
 
   const [open, setOpen] = useState(false)
   const trigger = useRef(null)
@@ -139,8 +130,7 @@ function Navbar({ session }) {
                 {user.needs_role ? 'تکمیل حساب' : user.name || 'داشبورد'}
               </a>
               {!user.needs_role && <a aria-current={dashboard ? 'page' : undefined} href="/dashboard/">داشبورد</a>}
-              <button className="py-3 text-brand" onClick={signOut}>خروج</button>
-              {logoutError && <span role="alert">خروج ناموفق بود. صفحه را تازه کن.</span>}
+              <LogoutButton token={session.data.csrfToken}/>
             </> : session.data ? <>
               <a href="/login/">ورود</a>
               <a href="/signup/">ثبت‌نام</a>
