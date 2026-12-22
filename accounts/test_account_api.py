@@ -101,7 +101,9 @@ class AccountTests(TestCase):
                 upload = SimpleUploadedFile('avatar.png', image.read(), 'image/png')
             self.assertEqual(self.post('profile', avatar=upload).status_code, 200)
             self.assertEqual(self.post('profile', bio='New').status_code, 200)
-            self.assertTrue(UserProfile.objects.get().avatar)
+            avatar = UserProfile.objects.get().avatar
+            self.assertTrue(avatar)
+            self.assertEqual(self.client.get('/api/auth/session/').json()['user']['avatar'], avatar.url)
 
     def test_avatar_storage_denied(self):
         self.client.force_login(self.user)

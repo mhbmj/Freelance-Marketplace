@@ -72,28 +72,28 @@ function ProposalAlerts() {
 
 function AccountMenu({ user, token, expanded, toggle, trigger }) {
   const name = user.name?.trim() || user.username || 'حساب کاربری'
-  const role = user.needs_role ? 'تکمیل حساب' : user.role === 'EMPLOYER' ? 'کارفرما' : 'فریلنسر'
+  const [failedAvatar, setFailedAvatar] = useState(null)
+  const avatar = user.avatar && user.avatar !== failedAvatar
+    ? <img src={user.avatar} alt="" className="size-10 shrink-0 rounded-full object-cover" onError={() => setFailedAvatar(user.avatar)}/>
+    : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-50 text-lg font-bold text-brand group-hover:bg-pink-100" aria-hidden="true">
+        {Array.from(name)[0]}
+      </span>
   const item = 'flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-brand'
   return <div className="relative shrink-0">
     <button ref={trigger} type="button" aria-expanded={expanded} aria-controls="account-menu"
-      aria-label={`حساب کاربری ${name}، ${role}`} onClick={toggle}
+      aria-label={`حساب کاربری ${name}`} onClick={toggle}
       className="group flex items-center gap-2 rounded-full text-start lg:rounded-xl lg:p-1 lg:hover:bg-slate-50">
-      <span className="grid size-10 place-items-center rounded-full bg-pink-50 text-lg font-bold text-brand group-hover:bg-pink-100" aria-hidden="true">
-        {Array.from(name)[0]}
-      </span>
-      <span className="hidden lg:grid lg:gap-0.5">
-        <bdi className="max-w-28 truncate text-sm font-bold xl:max-w-36">{name}</bdi>
-        <span className="text-xs text-slate-500">{role}</span>
-      </span>
+      {avatar}
+      <bdi className="hidden max-w-28 truncate text-sm font-bold lg:block xl:max-w-36">{name}</bdi>
       <svg className={'hidden text-slate-500 lg:block' + (expanded ? ' rotate-180' : '')} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="m6 9 6 6 6-6"/>
       </svg>
     </button>
     <div id="account-menu" hidden={!expanded}
       className="absolute -left-12 top-full mt-2 max-h-[calc(100dvh-84px)] w-60 max-w-[calc(100vw-4rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-2 text-sm font-medium shadow-xl shadow-slate-900/10 lg:left-0">
-      <div className="mx-3 mb-1 border-b border-slate-100 py-3">
+      <div className="mx-3 mb-1 flex items-center gap-3 border-b border-slate-100 py-3">
+        {avatar}
         <bdi className="block font-bold [overflow-wrap:anywhere]">{name}</bdi>
-        <div className="mt-1 text-xs text-slate-500">{role}</div>
       </div>
       {user.needs_role ? <a className={item} href="/select-role/">تکمیل حساب</a> : <>
         <a className={item} aria-current={dashboard ? 'page' : undefined} href="/dashboard/">
