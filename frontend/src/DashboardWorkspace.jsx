@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { useConfirm } from './ConfirmDialog'
 import { dashboardModel, nextDelivery, timeLeft } from './dashboardModel'
 import ThreeDot from './ThreeDot'
@@ -46,7 +47,7 @@ function Entry({ item, kind, submit, pending, owned }) {
         <button disabled={!!pending} className={bid ? 'btn-reject' : 'btn-primary'} onClick={confirmAction}>
           {pending === action + item.id ? <ThreeDot inverse/> : label}
         </button>}
-      {own && ['OPEN', 'DRAFT'].includes(item.status) && <a className="text-sm font-bold" href={'/projects/' + item.id + '/edit/'}>ویرایش</a>}
+      {own && ['OPEN', 'DRAFT'].includes(item.status) && <RecordAction target={item.title} href={'/projects/' + item.id + '/edit/'}/>}
       <a className="account-link" href={path}>{kind === 'explore' ? 'مشاهده و ثبت پیشنهاد' : own && item.status === 'OPEN' ? 'بررسی پیشنهادها' : 'جزئیات پروژه'}</a>
     </div>
   </article>

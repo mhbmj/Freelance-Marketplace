@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import ValidatedForm, { Control } from './ValidatedForm'
 import ThreeDot from './ThreeDot'
 import { useRef, useState } from 'react'
@@ -12,7 +13,7 @@ function Invitation({ member, projects, session }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
-  if (member.self) return <a className="account-link" href="/profile/">ویرایش پروفایل</a>
+  if (member.self) return <RecordAction target="پروفایل" href="/profile/"/>
   if (!session.data?.user) return <a className="account-link" href="/login/">ورود برای دعوت</a>
   if (sent) return <span role="status" className="feedback-success">دعوت ارسال شد</span>
 

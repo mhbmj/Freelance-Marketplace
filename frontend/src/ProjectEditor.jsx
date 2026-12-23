@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { rememberSuccess } from './SuccessNotice'
 import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 import { cleanAmount, amountError } from './validation'
@@ -70,7 +71,7 @@ function Editor({ data, endpoint, token }) {
         {review ? <div className="space-y-5 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold">{form.title}</h2>
-            <button type="button" className="account-link" onClick={() => changeStep(false)}>ویرایش جزئیات</button>
+            <RecordAction target="جزئیات پروژه" onClick={() => changeStep(false)}/>
           </div>
           {category && <p className="text-sm text-slate-500">{category.name}</p>}
           <p className="whitespace-pre-line leading-8 text-slate-700">{form.description}</p>

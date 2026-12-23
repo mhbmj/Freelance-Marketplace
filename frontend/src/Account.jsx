@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import ChoicePicker from './ChoicePicker'
 import ThreeDot from './ThreeDot'
 import { useEffect, useState } from 'react'
@@ -51,7 +52,7 @@ function AccountOverview({ comingSoon, token, needsRole }) {
       href={needsRole ? '/select-role/' : '/dashboard/'}>{needsRole ? 'تکمیل حساب کاربری' : 'ورود به داشبورد'}</a>
     <div className="flex flex-wrap items-center justify-between gap-x-4">
       {comingSoon ? <a className="account-link" href="/welcome/">بازگشت به حساب کاربری</a>
-        : <a className="account-link" href="/profile/">ویرایش پروفایل</a>}
+        : <RecordAction target="پروفایل" href="/profile/"/>}
       <LogoutButton token={token}>خروج از حساب</LogoutButton>
     </div>
   </div>

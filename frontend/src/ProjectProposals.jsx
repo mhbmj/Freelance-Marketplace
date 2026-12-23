@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import OfferPanel from './OfferPanel'
 import { useConfirm } from './ConfirmDialog'
 import { cleanAmount, digits } from './validation'
@@ -124,7 +125,7 @@ export default function ProjectProposals({ project }) {
     {bids.owner && (open || bids.projectStatus === 'DRAFT') && <div>
       {bids.results.some(bid => bid.offers.some(item => item.status === 'PENDING'))
         ? <p className="text-xs text-slate-600">ویرایش پروژه تا تعیین تکلیف پیشنهادهای قرارداد غیرفعال است.</p>
-        : <a className="account-link" href={'/projects/' + project.id + '/edit/'}>ویرایش پروژه</a>}
+        : <RecordAction target="پروژه" href={'/projects/' + project.id + '/edit/'}/>}
     </div>}
     {bids.owner && !bids.count && <p>هنوز پیشنهادی دریافت نکرده‌اید.</p>}
     {open && !bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}

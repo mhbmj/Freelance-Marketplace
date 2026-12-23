@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { useState } from 'react'
 import { useConfirm } from './ConfirmDialog'
 import useCatalog from './useCatalog'
@@ -201,12 +202,14 @@ function ManageSection({ section, session }) {
           section === 'reports' ? <Report key={row.id} row={row} viewer={session.user.id} {...mutation}/> :
           editing?.id === row.id ? <CatalogForm key={row.id} item={row} {...mutation} cancel={() => setEditing(null)}/> :
           <article key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div className="min-w-0 flex-1 basis-48">
+            <div className="min-w-0 flex-1">
               <strong>{row.name}</strong>
               {row.description && <p className="mt-1 whitespace-pre-line text-slate-600">{row.description}</p>}
             </div>
-            <button className="account-link" disabled={mutation.pending} onClick={() => { setEditing(row); setNotice('') }}>ویرایش</button>
-            <button className="text-red-700" disabled={mutation.pending} onClick={() => remove(row)}>حذف</button>
+            <div className="ms-auto flex items-center">
+              <RecordAction target={row.name} disabled={mutation.pending} onClick={() => { setEditing(row); setNotice('') }}/>
+              <RecordAction remove target={row.name} disabled={mutation.pending} onClick={() => remove(row)}/>
+            </div>
           </article>)}
       </div>
       {data.pages > 1 && <div className="flex items-center justify-center gap-4 border-t pt-4">

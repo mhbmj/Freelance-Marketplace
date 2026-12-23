@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { useState } from 'react'
 import { postAuth } from './Auth'
 import { useConfirm } from './ConfirmDialog'
@@ -95,8 +96,10 @@ export function Certificates({ initial, today, token }) {
         </fieldset>
       </ValidatedForm> : <>
         {records.map(item => <Certificate key={item.id} item={item}>
-          <button type="button" className="account-link" disabled={pending} onClick={() => start(item)}>ویرایش</button>
-          <button type="button" className="text-red-700" disabled={pending} onClick={() => remove(item)}>حذف</button>
+          <div className="flex items-center">
+            <RecordAction target={item.title} disabled={pending} onClick={() => start(item)}/>
+            <RecordAction remove target={item.title} disabled={pending} onClick={() => remove(item)}/>
+          </div>
         </Certificate>)}
         <button type="button" className="account-link text-sm" disabled={pending} onClick={() => start({})}>＋ افزودن گواهینامه</button>
       </>}

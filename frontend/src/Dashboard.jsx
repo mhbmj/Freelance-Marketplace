@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { rememberSuccess } from './SuccessNotice'
 import { useEffect, useState } from 'react'
 import ThreeDot from './ThreeDot'
@@ -48,9 +49,9 @@ function Sidebar({ data, user, django, alerts }) {
       <strong className="hidden lg:block">دسترسی سریع</strong>
       <a className="hover:text-brand" href="/freelancers/">جستجوی فریلنسر</a>
       <a className="hover:text-brand" href="/dashboard/?tab=my_projects&subtab=draft">پیش‌نویس پروژه‌ها</a>
-      <a className="hover:text-brand" href="/profile/">ویرایش پروفایل</a>
+      <RecordAction target="پروفایل" caption="پروفایل" className="justify-self-start" href="/profile/"/>
     </div> : <div className="border-t px-4 py-2 text-sm lg:px-5 lg:py-5">
-      <div className="flex items-center justify-between lg:mb-3"><strong>مهارت‌های من</strong><a className="account-link" href="/onboarding/skills/">ویرایش</a></div>
+      <div className="flex items-center justify-between lg:mb-3"><strong>مهارت‌های من</strong><RecordAction target="مهارت‌ها" href="/onboarding/skills/"/></div>
       <div className="hidden flex-wrap gap-2 text-sm lg:flex">{data.skills.map(skill => <a className="rounded-lg bg-slate-100 px-2 py-1 hover:text-brand" key={skill} href={'/projects/?q=' + encodeURIComponent(skill)}>{skill}</a>)}</div>
     </div>}
   </aside>

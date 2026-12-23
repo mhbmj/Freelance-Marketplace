@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { useEffect, useRef, useState } from 'react'
 import { Control, FieldError } from './ValidatedForm'
 
@@ -43,7 +44,7 @@ export default function Attachment({ compact = false, name = 'attachment', accep
     {file && <div className="col-span-full flex min-w-0 items-center gap-2 rounded-xl bg-slate-50 px-3 text-xs" aria-live="polite">
       <bdi className="min-w-0 truncate" title={file.name}>{file.name}</bdi>
       <span className="shrink-0">{sizeLabel(file.size)}</span>
-      <button type="button" aria-label="حذف پیوست" className="ms-auto size-10 shrink-0 text-xl text-brand" onClick={remove}>×</button>
+      <RecordAction remove target="پیوست" className="ms-auto" onClick={remove}/>
     </div>}
   </>
 
@@ -56,8 +57,7 @@ export default function Attachment({ compact = false, name = 'attachment', accep
           <span className="block text-xs leading-5 text-slate-600">{file ? sizeLabel(file.size) + ' · تغییر فایل' : 'حداکثر ۲۰ مگابایت'}</span>
         </span>
       </label>
-      {file && <button type="button" aria-label="حذف پیوست" title="حذف پیوست" onClick={remove}
-        className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-xl text-slate-600 hover:text-red-700">×</button>}
+      {file && <RecordAction remove target="پیوست" onClick={remove}/>}
     </div>
     <FieldError name={name}/>
   </div>

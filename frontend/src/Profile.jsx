@@ -1,3 +1,4 @@
+import RecordAction from './RecordAction'
 import { useEffect, useRef, useState } from 'react'
 import { Control, FieldError } from './ValidatedForm'
 import { Certificates } from './Certificates'
@@ -110,9 +111,7 @@ function ProfileSidebar({ data, user, django }) {
           </span>
         </div>
         {user.username && <p dir="ltr" className="mt-1 truncate text-right text-sm text-slate-600">@{user.username}</p>}
-        <a className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline" href="/select-role/">
-          <Icon name="edit"/>ویرایش نقش و نام کاربری
-        </a>
+        <RecordAction target="نقش و نام کاربری" caption="نقش و نام کاربری" href="/select-role/"/>
       </div>
       <div className="border-y border-slate-100 py-4">
         <div className="mb-2 flex items-center justify-between text-sm font-medium">
@@ -128,9 +127,9 @@ function ProfileSidebar({ data, user, django }) {
           {skills.map(skill => <li key={skill.id} className="rounded-lg bg-slate-100 px-3 py-1.5">{skill.name}</li>)}
           {!skills.length && <li className="text-slate-500">مهارتی ثبت نشده.</li>}
         </ul>
-        <div className="mt-3 flex flex-wrap gap-x-4">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4">
           <a className="account-link" href="/onboarding/skills/">انتخاب مهارت‌ها</a>
-          <a className="account-link" href="/onboarding/categories/">ویرایش حوزه‌های فعالیت</a>
+          <RecordAction target="حوزه‌های فعالیت" caption="حوزه‌های فعالیت" href="/onboarding/categories/"/>
         </div>
       </section>
     </div>
