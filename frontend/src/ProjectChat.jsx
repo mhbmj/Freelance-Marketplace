@@ -111,40 +111,55 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
   }
 
   return <>
-    {!closed && <div className="flex items-center gap-2 px-5 py-3 text-xs text-slate-600" role="status">
+    {!closed && <div className={'flex items-center gap-2 text-xs text-slate-500 ' + (inbox ? 'px-4 pb-3 pt-1.5 sm:px-6' : 'px-5 py-3')} role="status">
       <span className={'size-2 rounded-full ' + (presence === 'online' ? 'bg-emerald-500' : 'bg-slate-300')}/>
       {presence === 'online' ? 'آنلاین در این گفت‌وگو' : presence === 'away' ? 'خارج از گفت‌وگو'
         : presence === 'retry' ? 'ارتباط قطع شده، در حال تلاش دوباره…' : 'در حال اتصال…'}
     </div>}
     <div ref={log} role="log" aria-label="پیام‌های گفتگو" tabIndex={0}
-      className="max-h-[48vh] min-h-32 space-y-3 overflow-y-auto overscroll-contain border-y border-slate-100 p-4"
+      className={'space-y-4 overflow-y-auto overscroll-contain border-y border-slate-100 p-4 [scrollbar-width:thin] ' +
+        (inbox ? 'min-h-0 flex-1 bg-slate-50/50 sm:p-6' : 'max-h-[48vh] min-h-32')}
       onScroll={event => {
         const el = event.currentTarget
         follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 36
         if (follow.current) setUnseen(false)
       }}>
       {!messages.length && <p className="py-8 text-center text-sm text-slate-500">هنوز پیامی رد و بدل نشده است.</p>}
-      {messages.map(item => <Message key={item.id} item={item}/>)}
+      {messages.map(item => <Message key={item.id} item={item} inbox={inbox}/>)}
     </div>
     {unseen && <button className="account-link mx-4 mt-2" onClick={scrollDown}>پیام جدید ↓</button>}
-    {!closed && <ValidatedForm className="p-4" onSubmit={send}>
-      <fieldset disabled={sending} className="min-w-0 space-y-3">
-        <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input"
-          aria-label="متن پیام" placeholder="پیام بنویس یا فایل بفرست…"
+    {!closed && <ValidatedForm className={inbox ? 'max-h-[45%] shrink-0 overflow-y-auto p-2 sm:p-4' : 'p-4'} onSubmit={send}>
+      <fieldset disabled={sending} className={inbox ? 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-1 sm:gap-2' : 'min-w-0 space-y-3'}>
+        {inbox && <Attachment compact/>}
+        <Control as="textarea" name="content" rows={inbox ? 1 : 2} maxLength={4000} separateError={inbox}
+          className={inbox ? 'col-start-2 row-start-1 max-h-28 min-h-11 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 [field-sizing:content] aria-[invalid=true]:border-red-700' : 'account-input'}
+          aria-label="متن پیام" placeholder={inbox ? 'پیام بنویس…' : 'پیام بنویس یا فایل بفرست…'}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !event.repeat) {
               event.preventDefault()
               event.currentTarget.form.requestSubmit()
             }
           }}/>
-        <Attachment/>
-        <FieldError name="__all__"/>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="hidden text-xs text-slate-500 lg:inline">خط جدید با <bdi>Shift + Enter</bdi></span>
-          <button type="submit" className="btn-primary ms-auto">
-            {sending ? 'در حال ارسال…' : 'ارسال پیام'}
+        {inbox ? <>
+          <button type="submit" className="col-start-3 row-start-1 grid size-11 place-items-center rounded-2xl bg-brand text-white hover:brightness-90 disabled:opacity-60"
+            title="ارسال پیام" aria-label={sending ? 'در حال ارسال' : 'ارسال پیام'}>
+            {sending ? '…' : <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M22 3 2 12l20 9-4-9 4-9ZM18 12H2"/>
+            </svg>}
           </button>
-        </div>
+          <div className="col-span-full empty:hidden">
+            <FieldError name="content"/><FieldError name="attachment"/><FieldError name="__all__"/>
+          </div>
+        </> : <>
+          <Attachment/>
+          <FieldError name="__all__"/>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="hidden text-xs text-slate-500 lg:inline">خط جدید با <bdi>Shift + Enter</bdi></span>
+            <button type="submit" className="btn-primary ms-auto">
+              {sending ? 'در حال ارسال…' : 'ارسال پیام'}
+            </button>
+          </div>
+        </>}
       </fieldset>
     </ValidatedForm>}
   </>

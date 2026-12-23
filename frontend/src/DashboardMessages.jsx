@@ -68,40 +68,55 @@ export function Inbox(props) {
   const [liveMode, setLiveMode] = useState(null)
   const mode = liveMode || thread.mode
   const history = useRef(null)
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const media = matchMedia('(min-width: 768px)')
+    const update = () => setWide(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  // Keep the composer mounted if a resize crosses the mobile breakpoint mid-draft.
+  const [composing, setComposing] = useState(false)
+  const showChat = wide || composing || !!new URLSearchParams(location.search).get('conversation')
   useEffect(() => {
     if (history.current) history.current.scrollTop = history.current.scrollHeight
-  }, [thread.selected])
+  }, [thread.selected, showChat])
   return <section>
-    <h1 className="mb-5 text-2xl font-extrabold">پیام‌ها</h1>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h1 className="text-xl font-extrabold sm:text-2xl">پیام‌ها</h1>
+      <a className="text-sm text-slate-600 hover:text-brand" href="/dashboard/">بازگشت به داشبورد ←</a>
+    </div>
     {!active ? <p className="account-panel">هنوز گفت‌وگویی نداری.</p> :
-      <div className="grid grid-cols-1 overflow-hidden rounded-3xl border bg-white shadow-sm md:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav className="max-h-36 divide-y sm:max-h-48 overflow-auto border-b md:max-h-[70vh] md:border-b-0 md:border-e" aria-label="گفت‌وگوها">
+      <div className="grid h-[clamp(24rem,calc(100dvh-11rem),54rem)] grid-cols-1 grid-rows-1 gap-5 md:grid-cols-[minmax(15rem,29%)_minmax(0,1fr)]">
+        {(!showChat || wide) && <nav className="min-w-0 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 [scrollbar-width:thin]" aria-label="گفت‌وگوها">
           {data.threads.map(t => <a key={t.key} href={'/dashboard/messages/?conversation=' + t.key + '#conversation'}
-            aria-current={t.key === active.key ? 'page' : undefined}
-            className={'block space-y-1 px-4 py-3 text-sm ' + (t.key === active.key ? 'bg-pink-50' : 'hover:bg-slate-50')}>
-            <div className="flex items-center gap-2">
+            aria-current={showChat && t.key === active.key ? 'page' : undefined}
+            className="block space-y-1.5 rounded-xl px-4 py-4 text-sm hover:bg-slate-50 aria-[current=page]:bg-pink-50 aria-[current=page]:text-brand">
+            <div className="flex items-center justify-between gap-2">
               <strong className="min-w-0 truncate">{t.partner}</strong>
               {t.unread > 0 && <span className="shrink-0 rounded-full bg-brand px-2 text-xs text-white">{t.unread.toLocaleString('fa-IR')}</span>}
             </div>
-            <p className="truncate text-slate-600">{t.project || t.preview}</p>
-            {t.project && t.preview && <p className="truncate text-xs text-slate-500">{t.preview}</p>}
+            <p className="truncate text-slate-600" title={t.project || t.preview}>{t.project || t.preview}</p>
           </a>)}
-        </nav>
-        <div id="conversation" className="min-w-0 scroll-mt-24">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
-            <a href={'/users/' + active.partnerId + '/'} className="font-bold hover:text-brand">{active.partner}</a>
-            {projectId && <a className="account-link" href={'/projects/' + projectId + (mode === 'workspace' ? '/workspace/' : '/')}>{active.project}</a>}
+        </nav>}
+        {showChat && <div id="conversation" onChange={() => setComposing(true)} className="flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="flex shrink-0 items-center gap-3 px-4 pt-4 sm:px-6">
+            <a className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-50 md:hidden" href="/dashboard/messages/" aria-label="بازگشت به گفت‌وگوها">→</a>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <a href={'/users/' + active.partnerId + '/'} className="truncate font-bold hover:text-brand">{active.partner}</a>
+              {projectId && <a className="account-link truncate text-sm" title={active.project} href={'/projects/' + projectId + (mode === 'workspace' ? '/workspace/' : '/')}>{active.project}</a>}
+            </div>
           </div>
-          {mode === 'negotiation' && <p className="mx-4 mt-4 rounded-xl bg-indigo-50 px-3 py-2 text-sm leading-6 text-indigo-900">
+          {mode === 'negotiation' && <p className="mx-4 mt-2 text-xs leading-5 text-slate-500 sm:mx-6">
             مذاکره پیش از قرارداد · این گفت‌وگو به معنی پذیرش پیشنهاد نیست.
           </p>}
-          {mode === 'closed' && <p className="px-4 pt-3 text-sm text-slate-600">مذاکره پایان یافته و فقط تاریخچه قابل مشاهده است.</p>}
+          {mode === 'closed' && <p className="px-4 py-3 text-sm text-slate-600">مذاکره پایان یافته و فقط تاریخچه قابل مشاهده است.</p>}
           {thread.canReply ? <ProjectChat closed={mode === 'closed'} onMode={setLiveMode} key={active.key} inbox projectId={projectId} partner={active.partnerId}
             token={token} initial={thread.messages}/> :
-            <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
+            <div ref={history} className="mt-4 flex-1 space-y-4 overflow-y-auto border-t p-4 [scrollbar-width:thin]" role="log" aria-label="پیام‌های گفتگو">
               {thread.messages.map(item => <Message key={item.id} item={item} {...props}/>)}
             </div>}
-        </div>
+        </div>}
       </div>}
   </section>
 }

@@ -110,15 +110,15 @@ export default function Dashboard({ session, django, alerts }) {
     setPending('')
   }
   const props = { data, django, pending, submit, token: session.data?.csrfToken }
-  return <main className="site-width py-4 [overflow-wrap:anywhere] sm:py-10">
+  return <main className={'site-width py-4 ' + (section === 'messages' ? 'sm:py-5' : 'sm:py-10')}>
     {error?.cause === 401 || (session.data && !user) ? <a href="/login/" className="account-link">برای مشاهده داشبورد وارد شو ←</a>
       : section === 'messages' && error?.cause === 404 ? <p className="feedback-error" role="alert">
         این گفت‌وگو در دسترس نیست. <a className="account-link" href="/dashboard/messages/">بازگشت به پیام‌ها</a>
       </p>
       : session.error || error ? <p role="alert" className="feedback-error">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="py-16 text-center"><ThreeDot label="در حال دریافت داشبورد"/></div>
-      : <div className="dashboard-layout">
-        <Sidebar alerts={alerts} data={data} user={user} django={django}/>
+      : <div className={section === 'messages' ? '' : 'dashboard-layout'}>
+        {section !== 'messages' && <Sidebar alerts={alerts} data={data} user={user} django={django}/>}
         <div className="min-w-0">
           {failure && <p role="alert" className="feedback-error sticky top-20 z-10 mb-3">{failure}</p>}
           {section === 'clinic' ? <Clinic data={data}/> : section === 'messages' ? <Inbox {...props}/>
