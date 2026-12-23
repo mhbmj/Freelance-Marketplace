@@ -1,11 +1,10 @@
 import { useConfirm } from './ConfirmDialog'
-import { dashboardModel, nextDelivery } from './dashboardModel'
+import { dashboardModel, nextDelivery, timeLeft } from './dashboardModel'
 import ThreeDot from './ThreeDot'
 import useLiveSearch from './useLiveSearch'
 import { linkTo } from './catalogApi'
 
 const fa = n => Number(n).toLocaleString('fa-IR')
-const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
 const tabs = { my_projects: 'پروژه‌های من', in_progress: 'در حال انجام', proposals: 'پیشنهادهای من', products: 'محصولات' }
 const projectFilters = { all: 'همه', open: 'باز', submitted: 'تحویل‌شده', draft: 'پیش‌نویس', in_progress: 'در حال انجام', completed: 'تکمیل‌شده' }
 const proposalFilters = { active: 'فعال', pending: 'در انتظار', accepted: 'پذیرفته‌شده', inactive: 'غیرفعال', all: 'همه' }
@@ -32,14 +31,13 @@ function Entry({ item, kind, submit, pending, owned }) {
       <span className={'rounded-lg px-2 py-1 text-xs ' + (item.status === 'REVISION_REQUESTED' || item.status === 'PENDING' ? 'bg-amber-50 text-amber-800' : item.active || ['ACCEPTED', 'OPEN'].includes(item.status) ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-600')}>{item.label}</span>
       <strong className="ms-auto text-sm text-teal-800">{fa(bid ? item.amount : item.budget)} تومان{item.hourly && ' در ساعت'}</strong>
     </div>
-    <p className="whitespace-pre-line text-sm leading-7 text-slate-600">{bid ? item.letter : item.description}</p>
+    {bid && item.letter && <p className="whitespace-pre-line text-sm leading-7 text-slate-600">{item.letter}</p>}
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
       {own && <span>{fa(item.bids)} پیشنهاد</span>}
       {own && item.status === 'OPEN' && item.shortlistedCount > 0 &&
         <a className="account-link" href={path + '?shortlist=1#shortlist'}>{fa(item.shortlistedCount)} فریلنسر منتخب ←</a>}
       {!own && !bid && !owned && <a className="hover:text-brand" href={'/users/' + item.employerId + '/'}>کارفرما · {item.employer}</a>}
-      {item.created && <span>ثبت · {date.format(new Date(item.created))}</span>}
-      {item.deadline && <span>مهلت · {date.format(new Date(item.deadline))}</span>}
+      {item.deadline && (item.active || item.status === 'OPEN') && <span>{timeLeft(item.deadline)}</span>}
       {bid && item.duration != null && <span>مدت تخمینی · {fa(item.duration)} روز</span>}
     </div>
     <div className="flex flex-wrap items-center gap-4">
@@ -102,7 +100,7 @@ function FreelancerOverview({ data, current }) {
     {next && <a href={'/projects/' + next.id + '/workspace/'} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-100 bg-teal-50 px-5 py-4 text-sm text-teal-950">
       <div className="min-w-0 basis-full sm:flex-1">
         <strong>{next.status === 'REVISION_REQUESTED' ? 'درخواست اصلاح' : 'تحویل بعدی'} · {next.title}</strong>
-        {next.deadline && <p className="mt-1 text-xs">{Date.parse(next.deadline) < Date.now() ? 'مهلت گذشته' : 'مهلت تحویل'} · {date.format(new Date(next.deadline))}</p>}
+        {next.deadline && <p className="mt-1 text-xs">{timeLeft(next.deadline)}</p>}
       </div>
       <span className="font-bold text-teal-800">فضای کاری ←</span>
     </a>}

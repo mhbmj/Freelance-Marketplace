@@ -1,3 +1,11 @@
+export function timeLeft(deadline, now = Date.now()) {
+  const remaining = Date.parse(deadline) - now
+  if (!Number.isFinite(remaining)) return ''
+  if (remaining <= 0) return 'مهلت گذشته'
+  if (remaining < 86400000) return 'کمتر از یک روز باقی‌مانده'
+  return Math.ceil(remaining / 86400000).toLocaleString('fa-IR') + ' روز باقی‌مانده'
+}
+
 export function dashboardModel(data, employer) {
   const owned = new Set(data.my_projects.map(project => project.id))
   const current = data.in_progress.filter(project => owned.has(project.id) === employer)

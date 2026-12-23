@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dashboardModel, nextDelivery } from './dashboardModel.js'
+import { dashboardModel, nextDelivery, timeLeft } from './dashboardModel.js'
+
+test('dashboard shows remaining days without calendar dates', () => {
+  const now = Date.parse('2026-12-01T10:00:00Z')
+  assert.equal(timeLeft('2026-12-12T09:30:00Z', now), '۱۱ روز باقی‌مانده')
+  assert.equal(timeLeft('2026-12-01T11:00:00Z', now), 'کمتر از یک روز باقی‌مانده')
+  assert.equal(timeLeft('2026-12-01T10:00:00Z', now), 'مهلت گذشته')
+  assert.equal(timeLeft(null, now), '')
+})
 
 const owned = { id: 1, status: 'SUBMITTED' }
 const assigned = { id: 2, status: 'IN_PROGRESS' }
