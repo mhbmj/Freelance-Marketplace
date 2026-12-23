@@ -419,6 +419,42 @@ class Proposal(models.Model):
 # ============================================================================
 # ۱۳. پیام‌ها و گفت‌وگوها (Messages)
 # ============================================================================
+class Offer(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'در انتظار پاسخ فریلنسر'
+        ACCEPTED = 'ACCEPTED', 'پذیرفته شده'
+        REJECTED = 'REJECTED', 'رد شده'
+        INVALIDATED = 'INVALIDATED', 'باطل شده'
+
+    proposal = models.ForeignKey(Proposal, on_delete=models.PROTECT, related_name='offers')
+    pricing_type = models.CharField(max_length=20, choices=Project.PRICING_TYPES)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    duration = models.PositiveIntegerField()
+    terms = models.TextField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'offers'
+        ordering = ['-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['proposal'], condition=models.Q(status='PENDING'),
+                                    name='one_pending_offer_per_proposal'),
+            models.CheckConstraint(condition=models.Q(amount__gt=1000, duration__range=(1, 36500)),
+                                   name='valid_offer_values'),
+        ]
+
+
+class Contract(models.Model):
+    project = models.OneToOneField(Project, on_delete=models.PROTECT, related_name='contract')
+    offer = models.OneToOneField(Offer, on_delete=models.PROTECT, related_name='contract')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'contracts'
+
+
 class ProjectSubmission(models.Model):
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'در انتظار بررسی'
@@ -467,6 +503,7 @@ class Message(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='messages', null=True, blank=True)
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
+    offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.PROTECT)
     subject = models.CharField('موضوع', max_length=200, blank=True, null=True)
     content = models.TextField('متن پیام')
     message_type = models.CharField('نوع پیام', max_length=30, choices=MESSAGE_TYPES, default='DIRECT')

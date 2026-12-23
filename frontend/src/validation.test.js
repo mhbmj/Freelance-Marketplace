@@ -17,6 +17,15 @@ test('project prices must exceed 1000 and preserve two decimal places', () => {
   for (const value of ['', '1,23,45', '2e6', 'NaN']) assert.ok(amountError(value))
 })
 
+test('contract values validate localized amounts, whole days and terms', () => {
+  assert.ok(check('amount', '۱۰۰۰'))
+  assert.equal(check('amount', '۲٬۵۰۰'), '')
+  assert.ok(check('duration', '۳۶۵۰۱'))
+  assert.equal(check('duration', '۸'), '')
+  assert.ok(check('terms', ' '.repeat(3), { required: true }))
+  assert.ok(check('terms', 'a'.repeat(4001)))
+})
+
 test('duration accepts optional whole positive days', () => {
   for (const value of ['0', '-۱', '2.5', '2147483648']) assert.ok(check('estimated_duration', value))
   for (const value of ['', '۱', '365']) assert.equal(check('estimated_duration', value), '')

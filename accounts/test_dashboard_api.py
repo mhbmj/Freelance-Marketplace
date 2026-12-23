@@ -1,6 +1,8 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
+from .test_offers import sign_contract
+
 from .models import Message, Project, Proposal, User
 
 
@@ -138,8 +140,7 @@ class DashboardTests(TestCase):
         self.assertEqual([m['content'] for m in response['messages']], ['first'])
         self.client.force_login(self.owner)
         bid = project.proposals.get(freelancer=self.worker)
-        result = self.client.post(f'/api/projects/{project.pk}/proposals/{bid.pk}/review/', {'action': 'accept'})
-        self.assertEqual(result.status_code, 200)
+        sign_contract(self, bid)
         self.client.force_login(self.other)
         history = self.client.get(self.url, {'section': 'messages'}).json()
         self.assertFalse(history['canReply'])

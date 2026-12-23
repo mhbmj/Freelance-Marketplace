@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 const groups = [
   ['count', 'proposalId', 'پیشنهادهای منتظر بررسی', 'پیشنهاد جدید', 'announcements'],
   ['messages', 'messageId', 'پیام‌های خوانده‌نشده', 'پیام جدید', 'messages'],
-  ['updates', 'updateId', 'تغییر وضعیت پروژه‌ها', 'تغییر وضعیت پروژه', 'announcements'],
+  ['updates', 'updateId', 'قراردادها و تغییرات پروژه', 'اطلاعیه جدید پروژه', 'announcements'],
 ]
 const fa = value => value.toLocaleString('fa-IR')
 

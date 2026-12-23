@@ -138,6 +138,12 @@ export default function Workspace(props) {
       {employer ? <a className="btn-primary" href="/projects/new/">＋ ثبت پروژه</a>
         : <a className="btn-primary" href="/projects/">یافتن پروژه ←</a>}
     </div>
+    {data.proposals.filter(bid => bid.pendingOffer).map(bid =>
+      <a key={bid.id} href={'/projects/' + bid.projectId + '/#proposal-' + bid.id}
+        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-pink-200 bg-white p-4 text-sm [overflow-wrap:anywhere]">
+        <span>پیشنهاد قرارداد برای «{bid.title}» منتظر پاسخ شماست.</span>
+        <strong className="account-link">بررسی و پاسخ ←</strong>
+      </a>)}
     {employer ? <EmployerOverview data={data} current={current}/> : <FreelancerOverview data={data} current={current}/>}
     <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
       <nav aria-label="اتاق کار" className="flex gap-1 overflow-x-auto border-b px-2 text-xs sm:gap-7 sm:px-5 sm:text-sm">

@@ -19,7 +19,8 @@ export function fieldError(field, fields) {
   const value = field.value.trim()
   const read = key => fields.namedItem(key)?.value ?? ''
   if (type === 'radio') return required && !read(name) ? 'یکی از گزینه‌ها را انتخاب کنید.' : ''
-  if (name === 'bid_amount' || name === 'budget') return amountError(value)
+  if (name === 'terms' && value.length > 4000) return 'متن قرارداد حداکثر ۴٬۰۰۰ کاراکتر است.'
+  if (name === 'amount' || name === 'bid_amount' || name === 'budget') return amountError(value)
   if (validity.badInput) return 'یک عدد معتبر وارد کنید.'
   if (name === 'result_url' && !value && !fields.namedItem('attachment')?.files.length) return 'لینک خروجی را وارد کنید یا فایل تحویل را پیوست کنید.'
   if (name === 'content' && !value && !fields.namedItem('attachment')?.files.length) return 'متن پیام را بنویسید یا یک فایل پیوست کنید.'
@@ -30,9 +31,10 @@ export function fieldError(field, fields) {
     if (!file.size || file.size > limit * 1024 * 1024) return 'فایل نباید خالی یا بزرگ‌تر از ' + fa(limit) + ' مگابایت باشد.'
     if (accept && !accept.split(',').some(ext => file.name.toLowerCase().endsWith(ext))) return 'فرمت‌های مجاز عبارت‌اند از ' + accept.replaceAll('.', '').replaceAll(',', '، ')
   }
-  if (name === 'estimated_duration') {
+  if (name === 'duration' || name === 'estimated_duration') {
     if (!/^-?\d+$/.test(digits(value))) return 'مدت انجام را به تعداد روز کامل وارد کنید.'
     if (Number(digits(value)) < 1) return 'مدت انجام باید حداقل ۱ روز باشد.'
+    if (name === 'duration' && Number(digits(value)) > 36500) return 'مدت انجام نباید بیشتر از ۳۶٬۵۰۰ روز باشد.'
     if (Number(digits(value)) > 2147483647) return 'مدت انجام نباید بیشتر از ۲٬۱۴۷٬۴۸۳٬۶۴۷ روز باشد.'
   }
   if (name === 'max_price' && read('min_price') && Number(value) < Number(read('min_price')) && Number(value) >= 0)

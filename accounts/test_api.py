@@ -1,5 +1,7 @@
 from django.test import Client, TestCase
 
+from .test_offers import sign_contract
+
 from .models import Category, Project, ProjectCategory, ProjectSkill, Skill, User
 
 
@@ -176,9 +178,9 @@ class CatalogTests(TestCase):
         response = self.client.post('/api/dashboard/', {'action': 'withdraw', 'id': bids[0].pk})
         self.assertEqual(response.status_code, 200)
         self.client.force_login(self.project.employer)
-        for bid, action in zip(bids[1:3], ('reject', 'accept')):
-            url = f'/api/projects/{self.project.pk}/proposals/{bid.pk}/review/'
-            self.assertEqual(self.client.post(url, {'action': action}).status_code, 200)
+        url = f'/api/projects/{self.project.pk}/proposals/{bids[1].pk}/review/'
+        self.assertEqual(self.client.post(url, {'action': 'reject'}).status_code, 200)
+        sign_contract(self, bids[2])
         self.assertFalse(self.project.proposals.filter(shortlisted=True).exists())
 
     def test_owner_review(self):
@@ -201,7 +203,9 @@ class CatalogTests(TestCase):
         self.assertEqual(review(3, 'accept').status_code, 409)
         self.assertEqual(review(0, 'reject').json()['projectStatus'], 'OPEN')
         self.assertEqual(review(0, 'accept').status_code, 409)
-        data = review(1, 'accept').json()
+        self.assertEqual(review(1, 'accept').status_code, 400)
+        sign_contract(self, bids[1])
+        data = self.client.get(base).json()
         self.assertEqual(data['projectStatus'], 'IN_PROGRESS')
         self.assertEqual({row['id']: row['status'] for row in data['results']}, {
             bids[0].pk: 'REJECTED', bids[1].pk: 'ACCEPTED',

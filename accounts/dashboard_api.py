@@ -6,7 +6,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .account_api import profile_percent
-from .models import ACTIVE_PROJECT_STATUSES, Message, Project, Proposal, UserProfile, UserSkill
+from .models import ACTIVE_PROJECT_STATUSES, Message, Offer, Project, Proposal, UserProfile, UserSkill
+from .proposal_api import withdraw_bid
 from .views import dashboard_conversations, project_chat_mode, send_project_message
 
 
@@ -49,7 +50,9 @@ def workspace(user):
     current = projects.filter(status__in=ACTIVE_PROJECT_STATUSES).filter(
         Q(employer=user) | Exists(accepted.filter(freelancer=user))
     ).order_by('-updated_at')
-    proposals = Proposal.objects.filter(freelancer=user).select_related('project').order_by('-created_at')
+    proposals = Proposal.objects.filter(freelancer=user).select_related('project').annotate(
+        pending_offer=Exists(Offer.objects.filter(proposal_id=OuterRef('pk'), status='PENDING')),
+    ).order_by('-created_at')
     return {
         'my_projects': [
             {**project_data(p), 'shortlistedCount': p.shortlisted_count}
@@ -60,7 +63,7 @@ def workspace(user):
         'in_progress': [project_data(p) for p in current],
         'explore': [project_data(p) for p in projects.filter(status='OPEN').exclude(employer=user)[:6]],
         'proposals': [{
-            'id': bid.pk, 'projectId': bid.project_id, 'title': bid.project.title,
+            'pendingOffer': bid.pending_offer, 'id': bid.pk, 'projectId': bid.project_id, 'title': bid.project.title,
             'amount': bid.bid_amount, 'duration': bid.estimated_duration, 'letter': bid.cover_letter,
             'status': bid.status, 'label': bid.get_status_display(),
         } for bid in proposals],
@@ -163,7 +166,7 @@ def update(request):
     if action == 'publish':
         changed = Project.objects.filter(pk=pk, employer=user, status='DRAFT').update(status='OPEN')
     elif action == 'withdraw':
-        changed = Proposal.objects.filter(pk=pk, freelancer=user, status='PENDING').update(status='WITHDRAWN', shortlisted=False)
+        changed = withdraw_bid(user, pk)
     elif action == 'read':
         changed = Message.objects.filter(pk=pk, receiver=user).update(is_read=True)
     elif action == 'reply':
@@ -219,9 +222,12 @@ def dashboard(request):
             'date': bid.created_at,
         } for bid in pending.select_related('project', 'freelancer').order_by('-created_at', '-pk')]
         notices = Message.objects.filter(receiver=user, message_type='PROJECT_UPDATE').select_related(
-            'attachment'
-        ).defer('attachment__data').order_by('-created_at', '-pk')
-        data['notices'] = [message_data(m, user) for m in notices]
+            'attachment', 'offer'
+        ).defer('attachment__data', 'offer__terms').order_by('-created_at', '-pk')
+        data['notices'] = [
+            {**message_data(m, user), 'proposalId': m.offer.proposal_id if m.offer_id else None}
+            for m in notices
+        ]
     elif section == 'workspace':
         data.update(workspace(user))
     elif section != 'clinic':

@@ -224,18 +224,10 @@
                             {% endif %}
                         </div>
 
-                        <!-- عملیات کارفرما در بررسی پیشنهاد (پذیرش اتمیک / رد - بند ۸.۲) -->
+                        <!-- رد پیشنهاد توسط کارفرما -->
                         {% if user.is_authenticated and project.employer_id == user.id %}
                             {% if prop.status == 'PENDING' and project.status == 'OPEN' %}
                                 <div style="display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end;">
-                                    <form method="post" action="{% url 'proposal_review' prop.id %}" style="margin: 0;">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="accept">
-                                        <button type="submit" onclick="return confirm('آیا مایلید این پیشنهاد را بپذیرید؟ وضعیت پروژه به «در حال انجام» تغییر خواهد یافت.');" class="btn-submit-proposal" style="padding: 6px 14px; font-size: 13px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
-                                            <span>پذیرش پیشنهاد</span>
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                        </button>
-                                    </form>
                                     <form method="post" action="{% url 'proposal_review' prop.id %}" style="margin: 0;">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="reject">

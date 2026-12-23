@@ -15,7 +15,9 @@ function ProjectNotice({ item, submit, pending }) {
     <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">{item.content}</p>
     {item.file && <a className="account-link" href={'/api/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
     {(item.projectId || item.unread) && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/80 pt-3">
-      {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
+      {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + (item.proposalId ? '/#proposal-' + item.proposalId : '/workspace/')}>
+        {item.proposalId ? 'بررسی پیشنهاد قرارداد ←' : 'مشاهده فضای کاری پروژه ←'}
+      </a>}
       {item.unread && <button className="flex items-center gap-1.5 py-1 text-sm font-medium text-slate-600 hover:text-brand disabled:opacity-60"
         disabled={!!pending} onClick={() => submit('read', item.id)}>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

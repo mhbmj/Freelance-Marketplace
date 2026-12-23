@@ -19,7 +19,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
-from .proposal_api import decide_proposal
+from .proposal_api import decide_proposal, withdraw_bid
 from .workspace_api import workspace_data
 from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 
@@ -396,7 +396,7 @@ def project_edit_view(request, project_id):
 def withdraw_proposal_view(request, proposal_id):
     """انصراف فریلنسر از پیشنهاد در وضعیت Pending (بند ۷.۲)"""
     proposal = get_object_or_404(Proposal, id=proposal_id, freelancer=request.user)
-    if not Proposal.objects.filter(pk=proposal.pk, status='PENDING').update(status='WITHDRAWN', shortlisted=False):
+    if not withdraw_bid(request.user, proposal.pk):
         messages.error(request, 'تنها پیشنهادهای در انتظار (Pending) قابل انصراف هستند.')
     else:
         messages.success(request, f'پیشنهاد شما برای پروژه «{proposal.project.title}» با موفقیت پس گرفته شد (انصراف).')
@@ -414,7 +414,6 @@ def review_proposal_view(request, proposal_id):
         messages.error(request, error.messages[0])
     else:
         messages.success(request, {
-            'accept': 'پیشنهاد پذیرفته شد و پروژه آغاز شد.',
             'reject': 'پیشنهاد رد شد.',
             'shortlist': 'به فهرست منتخب اضافه شد.',
             'unshortlist': 'از فهرست منتخب حذف شد.',

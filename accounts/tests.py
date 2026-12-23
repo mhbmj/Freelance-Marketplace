@@ -6,6 +6,8 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.core.cache import cache
 
+from .test_offers import sign_contract
+
 User = get_user_model()
 
 
@@ -1136,10 +1138,14 @@ class AuthenticationTests(TestCase):
         prop2.refresh_from_db()
         self.assertEqual(prop2.status, 'WITHDRAWN')
 
-        # ۵. پذیرش اتمیک پیشنهاد ۱ توسط کارفرما (Accept Transaction - بند ۸.۲)
+        # ۵. پذیرش قرارداد توسط فریلنسر (بند ۳.۳)
         self.client.login(email='mahtabmj96@gmail.com', password=self.user_password)
         res_acc = self.client.post(reverse('proposal_review', args=[prop1.id]), {'action': 'accept'}, follow=True)
         self.assertEqual(res_acc.status_code, 200)
+        prop1.refresh_from_db()
+        self.assertEqual(prop1.status, 'PENDING')
+        with self.settings(ROOT_URLCONF='config.urls'):
+            sign_contract(self, prop1)
 
         prop1.refresh_from_db()
         draft_proj.refresh_from_db()

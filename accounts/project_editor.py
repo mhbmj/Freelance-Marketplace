@@ -89,6 +89,8 @@ def editor(request, project_id=None):
     action = request.POST.get('action')
     if action not in (('save',) if project else ('draft', 'publish')):
         return error('عملیات انتخاب‌شده معتبر نیست.', 400)
+    if project and project.proposals.filter(offers__status='PENDING').exists():
+        return error('تا تعیین تکلیف پیشنهادهای قرارداد، ویرایش پروژه ممکن نیست.', 409)
     form = ProjectForm(request.POST, instance=project)
     if not form.is_valid():
         return JsonResponse({'errors': dict(form.errors)}, status=400)

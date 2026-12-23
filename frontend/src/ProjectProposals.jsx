@@ -1,3 +1,4 @@
+import OfferPanel from './OfferPanel'
 import { useConfirm } from './ConfirmDialog'
 import { cleanAmount, digits } from './validation'
 import ValidatedForm, { Control } from './ValidatedForm'
@@ -21,44 +22,55 @@ export default function ProjectProposals({ project }) {
   const hourly = project.pricing_type === 'HOURLY'
 
   useEffect(() => {
-    if (data?.owner && location.hash === '#shortlist') {
+    if (data && location.hash === '#shortlist') {
       document.getElementById('shortlist')?.scrollIntoView({ block: 'start' })
     }
-    if (data?.owner && /^#proposal-\d+$/.test(location.hash)) {
+    if (data && /^#proposal-\d+$/.test(location.hash)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' })
     }
   }, [data])
 
-  async function review(bid, action) {
+  async function review(bid, action, offer, form, setErrors) {
     if (pending) return
-    const accept = action === 'accept'
-    if (['accept', 'reject'].includes(action) && !await confirm({
-      title: accept ? 'پذیرش پیشنهاد' : 'رد پیشنهاد', danger: !accept,
-      action: accept ? 'تأیید پذیرش' : 'تأیید رد',
-      message: accept ? 'با پذیرش پیشنهاد «' + bid.name + '» پروژه شروع می‌شود و سایر پیشنهادهای در انتظار رد می‌شوند.'
-        : 'پیشنهاد «' + bid.name + '» رد می‌شود. این تصمیم قابل بازگشت نیست.',
+    const decisions = {
+      reject: ['رد پیشنهاد', 'پیشنهاد «' + bid.name + '» و قرارداد معلق آن از دسترس خارج می‌شوند.'],
+      decline: ['رد قرارداد', 'پیشنهاد اولیه شما باقی می‌ماند و کارفرما می‌تواند شرایط جدیدی ارسال کند.'],
+      accept: ['تأیید قرارداد', 'با تأیید شرایط، قرارداد ثبت و پروژه شروع می‌شود. این تصمیم قابل بازگشت نیست.'],
+    }
+    const decision = decisions[action]
+    if (decision && !await confirm({
+      title: decision[0], action: decision[0], message: decision[1], danger: action !== 'accept',
     })) return
+    const endpoint = offer ? '/api/projects/' + project.id + '/offers/' + offer.id + '/respond/'
+      : url + bid.id + (form ? '/offers/' : '/review/')
+    const body = form || new URLSearchParams({ action: action === 'decline' ? 'reject' : action })
     setPending(true)
     setSuccess('')
     setWarning('')
     try {
-      const response = await fetch(url + bid.id + '/review/', {
+      const response = await fetch(endpoint, {
         method: 'POST', headers: { 'X-CSRFToken': bids.csrfToken },
-        body: new URLSearchParams({ action }),
+        body,
       })
       if ([401, 403, 404].includes(response.status)) {
         return setWarning('دسترسی به پیشنهاد ممکن نیست. صفحه را تازه کنید.')
       }
       const result = await response.json()
+      if (result.errors && setErrors) return setErrors(result.errors)
       if (!response.ok) return setWarning(result.error || 'ثبت تصمیم ممکن نشد.')
+      if (action === 'accept' && result.workspace) {
+        window.location.assign('/projects/' + project.id + '/workspace/')
+        return
+      }
       setSaved(result)
       setSuccess({
         shortlist: 'به فهرست منتخب اضافه شد.',
         unshortlist: 'از فهرست منتخب حذف شد.',
-        accept: 'پیشنهاد پذیرفته شد و پروژه شروع شد.',
+        issue: 'پیشنهاد قرارداد برای فریلنسر ارسال شد.',
+        decline: 'قرارداد رد شد. پیشنهاد اولیه شما همچنان فعال است.',
         reject: 'پیشنهاد رد شد.',
       }[action])
-      if (action === 'accept' || action === 'reject') window.dispatchEvent(new Event('proposal-reviewed'))
+      window.dispatchEvent(new Event('proposal-reviewed'))
     } catch {
       setWarning('نتیجه مشخص نیست. پیش از تلاش دوباره وضعیت پروژه را بررسی کنید.')
     } finally {
@@ -103,14 +115,16 @@ export default function ProjectProposals({ project }) {
       <h2 className="text-lg font-extrabold">{bids.canSubmit ? 'ثبت پیشنهاد' : bids.owner || !bids.results.length ? 'پیشنهادها' : 'پیشنهاد شما'}</h2>
       <span className="rounded-lg bg-slate-100 px-3 text-slate-700">{fa(bids.count)} پیشنهاد</span>
     </div>
-    {bids.owner && warning && <p role="alert" className="feedback-error">{warning}</p>}
+    {!bids.canSubmit && warning && <p role="alert" className="feedback-error">{warning}</p>}
     <p className={success ? 'feedback-success' : 'text-teal-800'} role="status">
       {success || (open ? 'باز برای پیشنهاد' : 'وضعیت پروژه · ' + bids.projectLabel)}
     </p>
     {bids.workspace && <a className="btn-primary w-full" href={'/projects/' + project.id + '/workspace/'}>ورود به فضای کاری</a>}
     {bids.guest && <a className="btn-primary w-full" href="/login/">ورود برای ثبت پیشنهاد</a>}
     {bids.owner && (open || bids.projectStatus === 'DRAFT') && <div>
-      <a className="account-link" href={'/projects/' + project.id + '/edit/'}>ویرایش پروژه</a>
+      {bids.results.some(bid => bid.offers.some(item => item.status === 'PENDING'))
+        ? <p className="text-xs text-slate-600">ویرایش پروژه تا تعیین تکلیف پیشنهادهای قرارداد غیرفعال است.</p>
+        : <a className="account-link" href={'/projects/' + project.id + '/edit/'}>ویرایش پروژه</a>}
     </div>}
     {bids.owner && !bids.count && <p>هنوز پیشنهادی دریافت نکرده‌اید.</p>}
     {open && !bids.guest && !bids.owner && !bids.canSubmit && !bids.results.length && <p>ثبت پیشنهاد با حساب فریلنسری امکان‌پذیر است.</p>}
@@ -145,12 +159,10 @@ export default function ProjectProposals({ project }) {
           </svg>
           گفت‌وگو و مذاکره
         </a>
-        {['accept', 'reject'].map(action => <button key={action} type="button" disabled={pending}
-          className={action === 'accept' ? 'btn-primary' : 'btn-reject'}
-          onClick={() => review(bid, action)}>
-          {action === 'accept' ? 'پذیرش' : 'رد پیشنهاد'}
-        </button>)}
+        <button type="button" className="btn-reject col-span-full" disabled={pending}
+          onClick={() => review(bid, 'reject')}>رد پیشنهاد</button>
       </div>}
+      <OfferPanel bid={bid} owner={bids.owner} open={open} hourly={hourly} pending={pending} review={review}/>
     </article>)}
     {bids.canSubmit && <ValidatedForm className="space-y-4" onSubmit={submit}>
       <label className="block">مبلغ پیشنهادی (تومان{hourly && ' در ساعت'})

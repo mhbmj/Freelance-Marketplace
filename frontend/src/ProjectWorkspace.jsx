@@ -66,11 +66,19 @@ function Details({ data }) {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
             </svg>
-            مدت تخمینی
+            {data.contract ? 'مدت قرارداد' : 'مدت تخمینی'}
           </dt>
           <dd className="mt-2 font-semibold">{data.duration ? <><strong className="text-lg">{fa(data.duration)}</strong> روز</> : 'تعیین نشده'}</dd>
         </div>
       </dl>
+      {data.contract && <section className="space-y-2 text-sm [overflow-wrap:anywhere]">
+        <h3 className="font-bold">قرارداد شماره {fa(data.contract.id)}</h3>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+          <span>تاریخ عقد · {date.format(new Date(data.contract.created))}</span>
+          <span>مهلت تحویل · {date.format(new Date(data.contract.deadline))}</span>
+        </div>
+        <p className="whitespace-pre-wrap leading-7">{data.contract.terms}</p>
+      </section>}
       {data.description && <div>
         <h3 className="text-sm font-bold">شرح پروژه</h3>
         <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-600">{data.description}</p>
