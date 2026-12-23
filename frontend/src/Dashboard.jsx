@@ -16,9 +16,11 @@ const requested = params.get('section') || ({ messages: 'messages', notification
 const section = navigation.find(([key]) => key === requested)?.[0] || 'workspace'
 const api = '/api/dashboard/?' + new URLSearchParams({ section, conversation: params.get('conversation') || '' })
 
-function Sidebar({ data, user, django }) {
+function Sidebar({ data, user, django, alerts }) {
   const employer = user.role === 'EMPLOYER'
-  const badges = { messages: data.unread, announcements: data.updates + data.pendingCount }
+  const badges = alerts
+    ? { messages: alerts.messages, announcements: alerts.updates + alerts.count }
+    : { messages: data.unread, announcements: data.updates + data.pendingCount }
   return <aside className="min-w-0 overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-sm">
     <div className={employer ? 'profile-identity p-4 lg:p-5' : 'border-b border-teal-100 bg-gradient-to-bl from-teal-50 to-white p-4 lg:p-5'}>
       <div className="flex items-center gap-3">
@@ -69,14 +71,16 @@ function Clinic({ data }) {
   </section>
 }
 
-export default function Dashboard({ session, django }) {
+export default function Dashboard({ session, django, alerts }) {
   const user = session.data?.user
-  const { data, error } = useCatalog(user ? api : null)
+  // Keep the active conversation and any unsent reply intact.
+  const refresh = section === 'workspace' || section === 'announcements' ? alerts?.revision : undefined
+  const { data, error } = useCatalog(user ? api : null, refresh)
   useEffect(() => {
-    if (data && /^#(entry|review)-\d+$/.test(location.hash)) {
+    if (data && (location.hash === '#project-updates' || /^#(entry|review)-\d+$/.test(location.hash))) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' })
     }
-  }, [data])
+  }, [!!data])
   const [pending, setPending] = useState('')
   const [failure, setFailure] = useState('')
   async function submit(action, id, fields = new FormData(), destination = location.href) {
@@ -107,7 +111,7 @@ export default function Dashboard({ session, django }) {
       : session.error || error ? <p role="alert">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="py-16 text-center"><ThreeDot label="در حال دریافت داشبورد"/></div>
       : <div className="dashboard-layout">
-        <Sidebar data={data} user={user} django={django}/>
+        <Sidebar alerts={alerts} data={data} user={user} django={django}/>
         <div className="min-w-0">
           {failure && <p role="alert" className="sticky top-20 z-10 mb-3 rounded-xl bg-rose-100 p-4 text-rose-900">{failure}</p>}
           {section === 'clinic' ? <Clinic data={data}/> : section === 'messages' ? <Inbox {...props}/>

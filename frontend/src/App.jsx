@@ -1,3 +1,4 @@
+import Notifications from './Notifications'
 import Footer from './Footer'
 import ProjectWorkspace from './ProjectWorkspace'
 import ProjectEditor from './ProjectEditor'
@@ -29,47 +30,6 @@ const accountPage = location.pathname.replace(/^\/|\/$/g, '')
 const home = location.pathname === '/' && !catalog
 const accountTitle = Object.hasOwn(accountTitles, accountPage) && accountTitles[accountPage]
 const authPage = /^\/(login|signup)\/?$/.exec(location.pathname)?.[1]
-
-function ProposalAlerts() {
-  const [count, setCount] = useState(0)
-  useEffect(() => {
-    let request
-    async function refresh() {
-      if (document.hidden) return
-      request?.abort()
-      request = new AbortController()
-      try {
-        const response = await fetch('/api/dashboard/proposal-alerts/', { signal: request.signal })
-        if (response.ok) setCount((await response.json()).count)
-        else if (response.status === 401) setCount(0)
-      } catch {
-        // Keep the last known count until the next refresh.
-      }
-    }
-    refresh()
-    const timer = setInterval(refresh, 30000)
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('proposal-reviewed', refresh)
-    return () => {
-      request?.abort()
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('proposal-reviewed', refresh)
-    }
-  }, [])
-
-  const label = count ? count.toLocaleString('fa-IR') + ' پیشنهاد در انتظار بررسی' : 'اطلاعیه‌ها'
-  return <a className="relative grid size-10 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-slate-50 hover:text-brand"
-    href="/dashboard/?section=announcements" aria-label={label} title={label}>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8ZM10 21a3 3 0 0 0 4 0"/>
-    </svg>
-    <span className="sr-only" aria-live="polite">{label}</span>
-    {count > 0 && <span className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-brand px-1 text-center text-xs font-bold leading-5 text-white ring-2 ring-white">
-      {count > 99 ? '۹۹+' : count.toLocaleString('fa-IR')}
-    </span>}
-  </a>
-}
 
 function AccountMenu({ user, token, expanded, toggle, trigger }) {
   const name = user.name?.trim() || user.username || 'حساب کاربری'
@@ -122,11 +82,12 @@ function AccountMenu({ user, token, expanded, toggle, trigger }) {
   </div>
 }
 
-function Navbar({ session }) {
+function Navbar({ session, alerts, onAlerts }) {
   const user = session.data?.user
   const [open, setOpen] = useState(null)
   const navigation = useRef(null)
   const account = useRef(null)
+  const bell = useRef(null)
   const navOpen = open === 'navigation'
   const toggle = menu => setOpen(current => current === menu ? null : menu)
 
@@ -152,7 +113,7 @@ function Navbar({ session }) {
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
           setOpen(null)
-          const trigger = navOpen ? navigation : account
+          const trigger = navOpen ? navigation : open === 'notifications' ? bell : account
           trigger.current?.focus()
         }
       }}>
@@ -189,7 +150,8 @@ function Navbar({ session }) {
             ثبت پروژه
           </a>
           {user && <>
-            <ProposalAlerts/>
+            <Notifications alerts={alerts} trigger={bell} expanded={open === 'notifications'}
+              toggle={() => toggle('notifications')} onAlerts={onAlerts}/>
             <span className="hidden h-7 w-px bg-slate-200 lg:block" aria-hidden="true"/>
             <AccountMenu user={user} token={session.data.csrfToken} expanded={open === 'account-menu'}
               toggle={() => toggle('account-menu')} trigger={account}/>
@@ -201,6 +163,7 @@ function Navbar({ session }) {
 }
 
 export default function App() {
+  const [alerts, setAlerts] = useState(null)
   const session = useCatalog('/api/auth/session/')
   useEffect(() => {
     document.title = 'فریلنس‌مارکت | ' + (accountTitle || (terms ? 'قوانین و مقررات' : categories ? 'دسته‌بندی‌ها و مهارت‌ها' : workspace ? 'فضای کاری' : authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : editor ? (editor[1] ? 'ویرایش پروژه' : 'ثبت پروژه') : dashboard ? 'داشبورد' : publicId ? 'پروفایل عمومی' : directory ? 'فریلنسرها' : catalog ? 'پروژه‌ها' : home ? 'خانه' : 'صفحه پیدا نشد'))
@@ -208,11 +171,11 @@ export default function App() {
   return (
     <>
       <link rel="icon" type="image/png" href={logo}/>
-      <Navbar session={session} />
+      <Navbar alerts={alerts} session={session} onAlerts={setAlerts} />
       {accountTitle ? <Account page={accountPage} session={session} django={django} />
         : workspace ? <ProjectWorkspace id={workspace[1]} />
         : editor ? <ProjectEditor session={session} id={editor[1]} />
-        : dashboard ? <Dashboard session={session} django={django} />
+        : dashboard ? <Dashboard alerts={alerts} session={session} django={django} />
         : publicId ? <PublicProfile id={publicId} django={django} />
         : terms ? <Terms />
         : categories ? <Categories />

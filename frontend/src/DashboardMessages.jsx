@@ -37,7 +37,7 @@ export function Notices(props) {
       </a>)}
     </section>}
     {!props.data.pendingCount && !props.data.notices.length && <p>هنوز اطلاعیه‌ای نداری.</p>}
-    <div className="space-y-5">{props.data.notices.map(item => <div key={item.id}>
+    <div id="project-updates" className="scroll-mt-24 space-y-5">{props.data.notices.map(item => <div key={item.id}>
       <Message {...props} item={item}/>
       {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
     </div>)}</div>

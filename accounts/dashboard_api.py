@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
@@ -18,7 +18,14 @@ def pending_proposals(user):
 def proposal_alerts(request):
     if not request.user.is_authenticated:
         return failure('ابتدا وارد حساب شوید.', 401)
-    return JsonResponse({'count': pending_proposals(request.user).count()})
+    pending = pending_proposals(request.user).aggregate(count=Count('pk'), proposalId=Max('pk'))
+    unread = Message.objects.filter(receiver=request.user, is_read=False)
+    updates = Q(message_type='PROJECT_UPDATE')
+    totals = unread.aggregate(
+        messages=Count('pk', filter=~updates), messageId=Max('pk', filter=~updates),
+        updates=Count('pk', filter=updates), updateId=Max('pk', filter=updates),
+    )
+    return JsonResponse({**pending, **totals})
 
 
 def project_data(project):

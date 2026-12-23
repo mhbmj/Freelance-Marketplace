@@ -37,6 +37,23 @@ class DashboardTests(TestCase):
         bid.save()
         self.assertEqual(self.client.get(alerts).json()['count'], 0)
 
+    def test_alert_summary_tracks_only_incoming_unread_items(self):
+        url = self.url + 'proposal-alerts/'
+        direct = Message.objects.create(sender=self.owner, receiver=self.worker, content='private')
+        update = Message.objects.create(sender=self.owner, receiver=self.worker, message_type='PROJECT_UPDATE')
+        Message.objects.create(sender=self.worker, receiver=self.owner, content='outgoing')
+        Message.objects.create(sender=self.owner, receiver=self.worker, is_read=True)
+        response = self.client.get(url)
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        self.assertEqual(response.json(), {
+            'count': 0, 'proposalId': None, 'messages': 1, 'messageId': direct.pk,
+            'updates': 1, 'updateId': update.pk,
+        })
+        self.client.post(self.url, {'action': 'read', 'id': direct.pk})
+        self.assertEqual(self.client.get(url).json()['messages'], 0)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url).json()['updates'], 0)
+
     def test_workspace_scope(self):
         data = self.client.get(self.url).json()
         self.assertEqual(data['my_projects'], [])
