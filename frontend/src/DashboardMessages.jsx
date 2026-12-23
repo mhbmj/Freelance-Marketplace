@@ -4,9 +4,35 @@ import Message from './Message'
 
 const time = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
 
+function ProjectNotice({ item, submit, pending }) {
+  return <article className={'rounded-2xl border p-4 text-right sm:p-5 ' +
+    (item.unread ? 'border-pink-200 bg-pink-50/40' : 'border-slate-200 bg-white')}>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h2 className="font-bold">{item.subject || 'به‌روزرسانی پروژه'}</h2>
+      {item.unread && <span className="rounded-full bg-pink-100 px-2 py-1 text-xs font-bold text-brand">جدید</span>}
+      <time className="text-xs text-slate-500 sm:ms-auto" dateTime={item.date}>{time.format(new Date(item.date))}</time>
+    </div>
+    <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">{item.content}</p>
+    {item.file && <a className="account-link" href={'/api/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
+    {(item.projectId || item.unread) && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/80 pt-3">
+      {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
+      {item.unread && <button className="flex items-center gap-1.5 py-1 text-sm font-medium text-slate-600 hover:text-brand disabled:opacity-60"
+        disabled={!!pending} onClick={() => submit('read', item.id)}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m2 12 5 5L17 7m-5 9 2 2 8-10"/>
+        </svg>
+        {pending === 'read' + item.id ? 'در حال ثبت…' : 'علامت‌گذاری به‌عنوان خوانده‌شده'}
+      </button>}
+    </div>}
+  </article>
+}
+
 export function Notices(props) {
-  return <section className="account-panel">
-    <h1 className="mb-5 text-xl font-extrabold">اطلاعیه‌ها</h1>
+  return <section dir="rtl" className="rounded-3xl border border-slate-200 bg-white p-4 text-right shadow-sm sm:p-6">
+    <div className="mb-5 flex flex-wrap items-center gap-3">
+      <h1 className="text-xl font-extrabold">اطلاعیه‌ها</h1>
+      {props.data.updates > 0 && <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-bold text-brand">{props.data.updates.toLocaleString('fa-IR')} خوانده‌نشده</span>}
+    </div>
     {props.data.pendingProposals.length > 0 && <section className="mb-6 space-y-3">
       <h2 className="font-bold">پیشنهادهای در انتظار بررسی ({props.data.pendingCount.toLocaleString('fa-IR')})</h2>
       {props.data.pendingProposals.map(bid => <a key={bid.id} id={'review-' + bid.id}
@@ -21,10 +47,9 @@ export function Notices(props) {
       </a>)}
     </section>}
     {!props.data.pendingCount && !props.data.notices.length && <p>هنوز اطلاعیه‌ای نداری.</p>}
-    <div id="project-updates" className="scroll-mt-24 space-y-5">{props.data.notices.map(item => <div key={item.id}>
-      <Message {...props} item={item}/>
-      {item.projectId && <a className="account-link" href={'/projects/' + item.projectId + '/workspace/'}>مشاهده فضای کاری پروژه ←</a>}
-    </div>)}</div>
+    <div id="project-updates" className="scroll-mt-24 space-y-3">
+      {props.data.notices.map(item => <ProjectNotice key={item.id} item={item} {...props}/>)}
+    </div>
   </section>
 }
 
