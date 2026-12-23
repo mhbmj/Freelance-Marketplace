@@ -77,7 +77,9 @@ export default function Dashboard({ session, django, alerts }) {
   const refresh = section === 'clinic' ? undefined : alerts?.revision
   const { data, error } = useCatalog(user ? api : null, refresh)
   useEffect(() => {
-    if (data && (location.hash === '#project-updates' || /^#(entry|review)-\d+$/.test(location.hash))) {
+    if (data && section === 'messages' && location.hash === '#conversation') {
+      document.getElementById('conversation')?.scrollIntoView({ block: 'start' })
+    } else if (data && (location.hash === '#project-updates' || /^#(entry|review)-\d+$/.test(location.hash))) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' })
     }
   }, [!!data])
@@ -110,6 +112,9 @@ export default function Dashboard({ session, django, alerts }) {
   const props = { data, django, pending, submit, token: session.data?.csrfToken }
   return <main className="site-width py-4 [overflow-wrap:anywhere] sm:py-10">
     {error?.cause === 401 || (session.data && !user) ? <a href="/login/" className="account-link">برای مشاهده داشبورد وارد شو ←</a>
+      : section === 'messages' && error?.cause === 404 ? <p className="feedback-error" role="alert">
+        این گفت‌وگو در دسترس نیست. <a className="account-link" href="/dashboard/messages/">بازگشت به پیام‌ها</a>
+      </p>
       : session.error || error ? <p role="alert" className="feedback-error">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="py-16 text-center"><ThreeDot label="در حال دریافت داشبورد"/></div>
       : <div className="dashboard-layout">

@@ -3,7 +3,7 @@ import Attachment from './Attachment'
 import Message from './Message'
 import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 
-export default function ProjectChat({ projectId, partner, token, initial, inbox = false }) {
+export default function ProjectChat({ projectId, partner, token, initial, inbox = false, closed = false, onMode }) {
   const [messages, setMessages] = useState(initial)
   const [presence, setPresence] = useState('connecting')
   const [sending, setSending] = useState(false)
@@ -27,6 +27,7 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
   }, [last])
 
   useEffect(() => {
+    if (closed) return
     const controller = new AbortController()
     const { signal } = controller
     let busy = false
@@ -44,9 +45,14 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
         const response = await fetch('/api/projects/' + projectId + '/chat/', {
           method: 'POST', headers: { 'X-CSRFToken': token }, body, signal,
         })
+        if (response.status === 403 && inbox && !signal.aborted) {
+          onMode('closed')
+          return
+        }
         if (!response.ok) throw new Error()
         const result = await response.json()
         if (signal.aborted) return
+        onMode?.(result.mode)
         setPresence(result.online ? 'online' : 'away')
         if (seen) acknowledged.current = seen
         if (result.marked) window.dispatchEvent(new Event('chat-read'))
@@ -73,7 +79,7 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
       clearInterval(timer)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [projectId, partner, token, inbox, refresh])
+  }, [projectId, partner, token, inbox, refresh, onMode, closed])
 
   async function send(event, setErrors) {
     event.preventDefault()
@@ -105,11 +111,11 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
   }
 
   return <>
-    <div className="flex items-center gap-2 px-5 py-3 text-xs text-slate-600" role="status">
+    {!closed && <div className="flex items-center gap-2 px-5 py-3 text-xs text-slate-600" role="status">
       <span className={'size-2 rounded-full ' + (presence === 'online' ? 'bg-emerald-500' : 'bg-slate-300')}/>
       {presence === 'online' ? 'آنلاین در این گفت‌وگو' : presence === 'away' ? 'خارج از گفت‌وگو'
         : presence === 'retry' ? 'ارتباط قطع شده، در حال تلاش دوباره…' : 'در حال اتصال…'}
-    </div>
+    </div>}
     <div ref={log} role="log" aria-label="پیام‌های گفتگو" tabIndex={0}
       className="max-h-[48vh] min-h-32 space-y-3 overflow-y-auto overscroll-contain border-y border-slate-100 p-4"
       onScroll={event => {
@@ -121,7 +127,7 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
       {messages.map(item => <Message key={item.id} item={item}/>)}
     </div>
     {unseen && <button className="account-link mx-4 mt-2" onClick={scrollDown}>پیام جدید ↓</button>}
-    <ValidatedForm className="p-4" onSubmit={send}>
+    {!closed && <ValidatedForm className="p-4" onSubmit={send}>
       <fieldset disabled={sending} className="min-w-0 space-y-3">
         <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input"
           aria-label="متن پیام" placeholder="پیام بنویس یا فایل بفرست…"
@@ -140,6 +146,6 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
           </button>
         </div>
       </fieldset>
-    </ValidatedForm>
+    </ValidatedForm>}
   </>
 }

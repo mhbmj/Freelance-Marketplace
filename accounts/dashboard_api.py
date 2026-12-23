@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 
 from .account_api import profile_percent
 from .models import ACTIVE_PROJECT_STATUSES, Message, Project, Proposal, UserProfile, UserSkill
-from .views import dashboard_conversations, send_project_message
+from .views import dashboard_conversations, project_chat_mode, send_project_message
 
 
 def pending_proposals(user):
@@ -78,16 +78,39 @@ def message_data(item, user):
 
 def inbox(user, key):
     threads, selected, can_reply = dashboard_conversations(user, key)
+    rows = [{
+        'key': t['key'], 'partner': t['partner'].full_name or t['partner'].username,
+        'partnerId': t['partner'].pk, 'project': t['latest'].project.title if t['latest'].project else None,
+        'projectId': t['latest'].project_id,
+        'preview': (t['latest'].subject or t['latest'].content or 'پیوست')[:70],
+        'unread': sum(m.receiver_id == user.pk and not m.is_read for m in t['messages']),
+    } for t in threads.values()]
+    if key and key not in threads:
+        # Opening a proposal can show an empty composer without creating a message.
+        ids = key.split('-')
+        if len(ids) != 2 or not all(valid_id(value) for value in ids):
+            return None
+        bid = Proposal.objects.select_related('project', 'freelancer').filter(
+            project_id=ids[0], project__employer=user, project__status='OPEN',
+            freelancer_id=ids[1], status='PENDING',
+        ).first()
+        if not bid:
+            return None
+        rows.insert(0, {
+            'key': key, 'partner': bid.freelancer.full_name or bid.freelancer.username,
+            'partnerId': bid.freelancer_id, 'project': bid.project.title, 'projectId': bid.project_id,
+            'preview': '', 'unread': 0,
+        })
+        return {'threads': rows, 'selected': key, 'canReply': True, 'mode': 'negotiation', 'messages': []}
     return {
-        'threads': [{
-            'key': t['key'], 'partner': t['partner'].full_name or t['partner'].username,
-            'partnerId': t['partner'].pk, 'project': t['latest'].project.title if t['latest'].project else None,
-            'preview': (t['latest'].subject or t['latest'].content or 'پیوست')[:70],
-            'unread': sum(m.receiver_id == user.pk and not m.is_read for m in t['messages']),
-        } for t in threads.values()],
-        'selected': selected['key'] if selected else None, 'canReply': can_reply,
+        'threads': rows, 'selected': selected['key'] if selected else None, 'canReply': can_reply,
+        'mode': selected['mode'] if selected else None,
         'messages': [message_data(m, user) for m in selected['messages']] if selected else [],
     }
+
+
+def valid_id(value):
+    return value.isascii() and value.isdecimal() and len(value) <= 19 and 0 < int(value) < 2**63 and value[0] != '0'
 
 
 def failure(text, status=400):
@@ -105,10 +128,8 @@ def chat(request, project_id):
                                 for v in (partner, after, seen)):
         return failure('شناسه معتبر نیست.')
     partner, after, seen = int(partner), int(after), int(seen)
-    allowed = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
-        Q(project__employer=user, freelancer_id=partner) | Q(project__employer_id=partner, freelancer=user)
-    )
-    if not allowed.exists():
+    mode = project_chat_mode(user, project_id, partner)
+    if not mode or (mode == 'negotiation' and request.POST.get('inbox') != '1'):
         return failure('اجازه دسترسی به این گفتگو را ندارید.', 403)
 
     thread = Message.objects.filter(project_id=project_id).filter(
@@ -124,11 +145,11 @@ def chat(request, project_id):
     incoming = thread.filter(pk__gt=after).select_related('attachment').defer('attachment__data').order_by('pk')[:100]
     messages = [message_data(item, user) for item in incoming]
     unread = thread.filter(sender=user, is_read=False).values_list('pk', flat=True)
-    prefix = f'chat:{project_id}:'
+    prefix = f'chat:{project_id}:{min(user.pk, partner)}:{max(user.pk, partner)}:'
     cache.set(prefix + str(user.pk), True, timeout=12)
     return JsonResponse({
         'messages': messages, 'unreadSent': list(unread), 'marked': marked,
-        'online': bool(cache.get(prefix + str(partner))),
+        'mode': mode, 'online': bool(cache.get(prefix + str(partner))),
     })
 
 
@@ -137,7 +158,7 @@ def update(request):
     user = request.user
     action = request.POST.get('action')
     pk = request.POST.get('id', '')
-    if not (pk.isascii() and pk.isdecimal() and len(pk) <= 19 and 0 < int(pk) < 2**63):
+    if not valid_id(pk):
         return failure('شناسه معتبر نیست.')
     if action == 'publish':
         changed = Project.objects.filter(pk=pk, employer=user, status='DRAFT').update(status='OPEN')
@@ -149,15 +170,9 @@ def update(request):
         project = Project.objects.select_for_update().filter(pk=pk).first()
         if not project:
             return failure('پروژه پیدا نشد.', 404)
-        accepted = project.proposals.filter(status='ACCEPTED')
-        if project.employer_id != user.pk:
-            accepted = accepted.filter(freelancer=user)
-        proposal = accepted.first()
-        if not proposal:
-            return failure('اجازه ارسال پیام ندارید.', 403)
-        partner = proposal.freelancer_id if project.employer_id == user.pk else project.employer_id
-        if str(partner) != request.POST.get('partner'):
-            return failure('گیرنده پیام معتبر نیست.', 403)
+        partner = request.POST.get('partner', '')
+        if not valid_id(partner) or not project_chat_mode(user, project.pk, int(partner), lock=True):
+            return failure('امکان ارسال پیام در این گفت‌وگو وجود ندارد.', 403)
         error = send_project_message(request, project, partner)
         if error:
             return failure(error)
@@ -193,7 +208,10 @@ def dashboard(request):
     }
     section = request.GET.get('section', 'workspace')
     if section == 'messages':
-        data.update(inbox(user, request.GET.get('conversation')))
+        conversation = inbox(user, request.GET.get('conversation'))
+        if conversation is None:
+            return failure('گفت‌وگو در دسترس نیست.', 404)
+        data.update(conversation)
     elif section == 'announcements':
         data['pendingProposals'] = [{
             'id': bid.pk, 'projectId': bid.project_id, 'title': bid.project.title,

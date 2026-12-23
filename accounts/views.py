@@ -177,6 +177,30 @@ def switch_role_view(request):
     return JsonResponse({'status': 'error', 'message': 'درخواست نامعتبر است.'}, status=400)
 
 
+def project_chat_mode(user, project_id, partner_id, *, lock=False):
+    """Only the project owner may initiate a pending proposal's negotiation."""
+    if not project_id or user.pk == partner_id:
+        return None
+    bids = Proposal.objects.filter(project_id=project_id).filter(
+        Q(project__employer=user, freelancer_id=partner_id)
+        | Q(project__employer_id=partner_id, freelancer=user)
+    )
+    if lock:
+        bids = bids.select_for_update()
+    bid = bids.values('status', 'project__status', 'project__employer_id').first()
+    if not bid:
+        return None
+    if bid['status'] == 'ACCEPTED':
+        return 'workspace'
+    if bid['status'] != 'PENDING' or bid['project__status'] != 'OPEN':
+        return None
+    if bid['project__employer_id'] == user.pk or Message.objects.filter(
+        project_id=project_id, sender_id=partner_id, receiver=user, message_type='DIRECT',
+    ).exists():
+        return 'negotiation'
+    return None
+
+
 def dashboard_conversations(user, selected_key):
     conversations = {}
     inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
@@ -198,11 +222,8 @@ def dashboard_conversations(user, selected_key):
         selected_conversation['messages'].reverse()
         project_id = selected_conversation['latest'].project_id
         partner_id = selected_conversation['partner'].pk
-        if project_id:
-            can_reply_to_conversation = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
-                Q(project__employer=user, freelancer_id=partner_id)
-                | Q(project__employer_id=partner_id, freelancer=user)
-            ).exists()
+        selected_conversation['mode'] = project_chat_mode(user, project_id, partner_id)
+        can_reply_to_conversation = bool(selected_conversation['mode'])
 
     return conversations, selected_conversation, can_reply_to_conversation
 

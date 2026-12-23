@@ -29,7 +29,7 @@
   .site-header {
     container: navbar / inline-size;
   }
-  @container navbar (width < 54rem) {
+  @container navbar (width < 59rem) {
     .site-header .header-name {
       display: none;
     }

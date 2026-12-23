@@ -85,6 +85,82 @@ class DashboardTests(TestCase):
         self.client.force_login(self.other)
         self.assertEqual(self.client.post(url, fields).status_code, 403)
 
+    def open_bidding(self):
+        project = Project.objects.create(employer=self.owner, title='New', pricing_type='HOURLY',
+                                         budget=5000, status='OPEN')
+        for person in (self.worker, self.other):
+            project.proposals.create(freelancer=person, bid_amount=3000)
+        return project
+
+    def test_only_owner_can_start_negotiation_and_workspace_stays_private(self):
+        project = self.open_bidding()
+        key = f'{project.pk}-{self.worker.pk}'
+        query = {'section': 'messages', 'conversation': key}
+        payload = {'action': 'reply', 'id': project.pk, 'partner': self.owner.pk, 'content': 'hello'}
+        self.assertEqual(self.client.post(self.url, payload).status_code, 403)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.url, query).status_code, 404)
+        self.assertEqual(self.client.post(self.url, dict(payload, partner=self.worker.pk)).status_code, 403)
+        self.client.force_login(self.owner)
+        opened = self.client.get(self.url, query).json()
+        self.assertEqual(opened['selected'], key)
+        self.assertEqual(opened['mode'], 'negotiation')
+        self.assertEqual(opened['messages'], [])
+        self.assertFalse(project.messages.exists())
+        self.assertEqual(self.client.post(self.url, dict(payload, partner=self.worker.pk)).status_code, 200)
+        self.client.force_login(self.worker)
+        self.assertEqual(self.client.post(self.url, payload).status_code, 200)
+        self.assertEqual(self.client.get(f'/api/projects/{project.pk}/workspace/').status_code, 404)
+        project.refresh_from_db()
+        self.assertEqual(project.status, 'OPEN')
+        self.assertEqual(project.proposals.filter(status='PENDING').count(), 2)
+
+    def test_parallel_negotiations_are_isolated_and_history_survives_selection(self):
+        project = self.open_bidding()
+        chat = f'/api/projects/{project.pk}/chat/'
+        sync = {'partner': self.owner.pk, 'after': 0, 'seen': 0, 'inbox': 1}
+        self.client.force_login(self.owner)
+        for person, text in [(self.worker, 'first'), (self.other, 'second')]:
+            result = self.client.post(self.url, {'action': 'reply', 'id': project.pk,
+                                                  'partner': person.pk, 'content': text})
+            self.assertEqual(result.status_code, 200)
+        self.assertEqual(len(self.client.get(self.url, {'section': 'messages'}).json()['threads']), 2)
+        self.client.post(chat, dict(sync, partner=self.worker.pk))
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(chat, dict(sync, partner=self.worker.pk)).status_code, 403)
+        response = self.client.post(chat, sync).json()
+        self.assertFalse(response['online'])
+        self.assertEqual([m['content'] for m in response['messages']], ['second'])
+        self.assertEqual(self.client.get(self.url, {'section': 'messages'}).json()['threads'][0]['unread'], 1)
+        self.client.force_login(self.worker)
+        response = self.client.post(chat, sync).json()
+        self.assertTrue(response['online'])
+        self.assertEqual([m['content'] for m in response['messages']], ['first'])
+        self.client.force_login(self.owner)
+        bid = project.proposals.get(freelancer=self.worker)
+        result = self.client.post(f'/api/projects/{project.pk}/proposals/{bid.pk}/review/', {'action': 'accept'})
+        self.assertEqual(result.status_code, 200)
+        self.client.force_login(self.other)
+        history = self.client.get(self.url, {'section': 'messages'}).json()
+        self.assertFalse(history['canReply'])
+        self.assertEqual(history['messages'][0]['content'], 'second')
+        self.assertEqual(self.client.post(chat, sync).status_code, 403)
+        self.client.force_login(self.worker)
+        self.assertEqual(self.client.post(chat, sync).json()['mode'], 'workspace')
+        workspace = self.client.get(f'/api/projects/{project.pk}/workspace/').json()
+        self.assertEqual([m['content'] for m in workspace['messages']], ['first'])
+
+    def test_withdrawal_ends_negotiation_and_invalid_keys_do_not_open_another_thread(self):
+        project = self.open_bidding()
+        bid = project.proposals.get(freelancer=self.worker)
+        project.messages.create(sender=self.owner, receiver=self.worker, content='first')
+        self.client.post(self.url, {'action': 'withdraw', 'id': bid.pk})
+        self.assertEqual(self.client.post(self.url, {'action': 'reply', 'id': project.pk,
+                                                     'partner': self.owner.pk, 'content': 'test'}).status_code, 403)
+        self.assertFalse(self.client.get(self.url, {'section': 'messages'}).json()['canReply'])
+        for key in ('unknown', '5-' + '9' * 40, f'{project.pk}-{self.other.pk}'):
+            self.assertEqual(self.client.get(self.url, {'section': 'messages', 'conversation': key}).status_code, 404)
+
     def test_workspace_scope(self):
         data = self.client.get(self.url).json()
         self.assertEqual(data['my_projects'], [])

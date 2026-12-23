@@ -19,6 +19,8 @@ import Catalog from './Catalog'
 const django = window.location.origin
 const publicId = /^\/users\/(\d+)\/?$/.exec(location.pathname)?.[1]
 const dashboard = /^\/dashboard(?:\/(?:messages|notifications))?\/?$/.test(location.pathname)
+const messagesPage = dashboard && (location.pathname.startsWith('/dashboard/messages') ||
+  new URLSearchParams(location.search).get('section') === 'messages')
 const terms = /^\/terms\/?$/.test(location.pathname)
 const categories = /^\/categories\/?$/.test(location.pathname)
 const directory = /^\/freelancers\/?$/.test(location.pathname)
@@ -46,7 +48,7 @@ function AccountMenu({ user, token, expanded, toggle, trigger }) {
       aria-label={`حساب کاربری ${name}`} onClick={toggle}
       className="group flex items-center gap-2 rounded-full text-start lg:rounded-xl lg:p-1 lg:hover:bg-slate-50">
       {avatar}
-      <bdi className="header-name hidden max-w-28 truncate text-sm font-bold lg:block xl:max-w-36">{name}</bdi>
+      <bdi className="header-name hidden max-w-28 truncate text-sm font-bold lg:block 2xl:max-w-36">{name}</bdi>
       <svg className={'hidden text-slate-500 lg:block' + (expanded ? ' rotate-180' : '')} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="m6 9 6 6 6-6"/>
       </svg>
@@ -118,7 +120,7 @@ function Navbar({ session, alerts, onAlerts }) {
           trigger.current?.focus()
         }
       }}>
-      <div className="site-width flex h-[68px] items-center gap-1 sm:gap-2 lg:h-20 lg:gap-3 xl:gap-6">
+      <div className="site-width flex h-[68px] items-center gap-1 sm:gap-2 lg:h-20 lg:gap-3 xl:gap-4">
         <a href="/" aria-label="فریلنس‌مارکت" className="flex shrink-0 items-center gap-2 font-extrabold sm:text-xl">
           <img src={logo} alt="" className="size-7 object-contain sm:size-9" />
           <span className={user ? 'brand-title whitespace-nowrap' : 'guest-title whitespace-nowrap'}>فریلنس‌مارکت</span>
@@ -131,11 +133,22 @@ function Navbar({ session, alerts, onAlerts }) {
           </svg>
         </button>
         <nav id="navigation" aria-label="اصلی" onClick={event => { if (event.target.closest("a")) setOpen(null) }}
-          className={(navOpen ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-4 xl:gap-7 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
+          className={(navOpen ? 'flex' : 'hidden') + ' absolute inset-x-0 top-full max-h-[calc(100dvh-68px)] flex-col overflow-auto border-y bg-white px-5 py-3 text-sm font-medium shadow-lg lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:gap-3 xl:gap-5 lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none'}>
           <a aria-current={home ? 'page' : undefined} href="/">خانه</a>
           <a aria-current={catalog ? 'page' : undefined} href="/projects/">پروژه‌ها</a>
           <a aria-current={directory || publicId ? 'page' : undefined} href="/freelancers/">فریلنسرها</a>
           <a aria-current={categories ? 'page' : undefined} href="/categories/">دسته‌بندی‌ها</a>
+          {user && <a href="/dashboard/messages/" aria-current={messagesPage ? 'page' : undefined}
+            title="پیام‌ها" className="flex items-center gap-1.5 whitespace-nowrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3V6a2 2 0 0 1 1-2ZM8 9h9M8 13h5"/>
+            </svg>
+            <span className="lg:sr-only xl:not-sr-only">پیام‌ها</span>
+            {alerts?.messages > 0 && <span className="rounded-full bg-brand px-1.5 text-xs leading-5 text-white">
+              {alerts.messages > 99 ? '۹۹+' : alerts.messages.toLocaleString('fa-IR')}
+            </span>}
+          </a>}
           {!user && <div className="flex items-center gap-4 lg:ms-auto">
             {session.data ? <>
               <a href="/login/">ورود</a>

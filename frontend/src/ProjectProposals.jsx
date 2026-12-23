@@ -139,6 +139,12 @@ export default function ProjectProposals({ project }) {
       <p className="font-bold">{fa(bid.amount)} تومان{hourly && ' در ساعت'}{bid.duration && ' · ' + fa(bid.duration) + ' روز'}</p>
       <p className="whitespace-pre-line">{bid.letter}</p>
       {bids.owner && open && bid.status === 'PENDING' && <div className="grid grid-cols-2 gap-3 pt-2">
+        <a className="btn-secondary col-span-full" href={'/dashboard/messages/?conversation=' + project.id + '-' + bid.freelancerId + '#conversation'}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 4h16v13H9l-5 4z M8 9h8 M8 13h5"/>
+          </svg>
+          گفت‌وگو و مذاکره
+        </a>
         {['accept', 'reject'].map(action => <button key={action} type="button" disabled={pending}
           className={action === 'accept' ? 'btn-primary' : 'btn-reject'}
           onClick={() => review(bid, action)}>
