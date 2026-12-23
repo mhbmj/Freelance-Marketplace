@@ -1,8 +1,12 @@
 from django.urls import path
 
-from . import dashboard_api, frontend, project_editor, views
+from . import dashboard_api, frontend, management_api, project_editor, views
 
 urlpatterns = [
+    path('management/', management_api.panel, name='management'),
+    path('api/management/<str:section>/', management_api.browse),
+    path('api/management/<str:section>/change/', management_api.manage),
+    path('api/users/<int:user_id>/reports/', management_api.report_user),
     path('api/projects/<int:project_id>/chat/', dashboard_api.chat, name='api-project-chat'),
     path('api/dashboard/proposal-alerts/', dashboard_api.proposal_alerts, name='api-proposal-alerts'),
     path('api/dashboard/', dashboard_api.dashboard, name='api-dashboard'),

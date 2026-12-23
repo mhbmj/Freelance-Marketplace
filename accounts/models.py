@@ -525,3 +525,26 @@ class MessageAttachment(models.Model):
     filename = models.CharField(max_length=255)
     data = models.BinaryField()
 
+
+class ViolationReport(models.Model):
+    class Status(models.TextChoices):
+        OPEN = 'OPEN', 'در انتظار بررسی'
+        RESOLVED = 'RESOLVED', 'رسیدگی شده'
+        DISMISSED = 'DISMISSED', 'رد شده'
+
+    reporter = models.ForeignKey(User, on_delete=models.PROTECT, related_name='submitted_reports')
+    target = models.ForeignKey(User, on_delete=models.PROTECT, related_name='received_reports')
+    details = models.TextField(max_length=2000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewer = models.ForeignKey(User, null=True, on_delete=models.PROTECT, related_name='reviewed_reports')
+    reviewed_at = models.DateTimeField(null=True)
+    note = models.TextField(max_length=1000, blank=True)
+
+    class Meta:
+        db_table = 'violation_reports'
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(reporter=models.F('target')), name='report_other_user'),
+            models.UniqueConstraint(fields=('reporter', 'target'), condition=models.Q(status='OPEN'),
+                                    name='one_open_report_per_pair'),
+        ]

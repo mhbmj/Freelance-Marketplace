@@ -3,6 +3,7 @@ import Notifications from './Notifications'
 import Footer from './Footer'
 import ProjectWorkspace from './ProjectWorkspace'
 import ProjectEditor from './ProjectEditor'
+import Management from './Management'
 import Dashboard from './Dashboard'
 import PublicProfile from './PublicProfile'
 import Account, { accountTitles } from './Account'
@@ -18,6 +19,7 @@ import Catalog from './Catalog'
 
 const django = window.location.origin
 const publicId = /^\/users\/(\d+)\/?$/.exec(location.pathname)?.[1]
+const management = /^\/management\/?$/.test(location.pathname)
 const dashboard = /^\/dashboard(?:\/(?:messages|notifications))?\/?$/.test(location.pathname)
 const messagesPage = dashboard && (location.pathname.startsWith('/dashboard/messages') ||
   new URLSearchParams(location.search).get('section') === 'messages')
@@ -63,6 +65,7 @@ function AccountMenu({ user, token, expanded, toggle, trigger }) {
         {avatar}
         <bdi className="block font-bold [overflow-wrap:anywhere]">{name}</bdi>
       </div>
+      {user.isAdmin && <a className={item + ' font-bold text-brand'} href="/management/">مدیریت پلتفرم</a>}
       {user.needs_role ? <a className={item} href="/select-role/">تکمیل حساب</a> : <>
         <a className={item} aria-current={dashboard ? 'page' : undefined} href="/dashboard/">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
@@ -167,12 +170,13 @@ function Navbar({ session, alerts, onAlerts }) {
           </div>}
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+          {user?.isAdmin ? <a className="btn-primary px-3" href="/management/">مدیریت</a> :
           <a href="/projects/new/" aria-label="ثبت پروژه" title="ثبت پروژه" className="new-project btn-primary gap-1.5 px-2.5 sm:px-4">
             <svg className="hidden sm:block" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"/>
             </svg>
             <span>ثبت پروژه</span>
-          </a>
+          </a>}
           {user && <>
             <Notifications alerts={alerts} trigger={bell} expanded={open === 'notifications'}
               toggle={() => toggle('notifications')} onAlerts={onAlerts}/>
@@ -190,17 +194,17 @@ export default function App() {
   const [alerts, setAlerts] = useState(null)
   const session = useCatalog('/api/auth/session/')
   useEffect(() => {
-    document.title = 'فریلنس‌مارکت | ' + (accountTitle || (terms ? 'قوانین و مقررات' : categories ? 'دسته‌بندی‌ها و مهارت‌ها' : workspace ? 'فضای کاری' : authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : editor ? (editor[1] ? 'ویرایش پروژه' : 'ثبت پروژه') : dashboard ? 'داشبورد' : publicId ? 'پروفایل عمومی' : directory ? 'فریلنسرها' : catalog ? 'پروژه‌ها' : home ? 'خانه' : 'صفحه پیدا نشد'))
+    document.title = 'فریلنس‌مارکت | ' + (management ? 'مدیریت پلتفرم' : accountTitle || (terms ? 'قوانین و مقررات' : categories ? 'دسته‌بندی‌ها و مهارت‌ها' : workspace ? 'فضای کاری' : authPage === 'login' ? 'ورود' : authPage === 'signup' ? 'ثبت‌نام' : editor ? (editor[1] ? 'ویرایش پروژه' : 'ثبت پروژه') : dashboard ? 'داشبورد' : publicId ? 'پروفایل عمومی' : directory ? 'فریلنسرها' : catalog ? 'پروژه‌ها' : home ? 'خانه' : 'صفحه پیدا نشد'))
   }, [])
   return (
     <>
       <link rel="icon" type="image/png" href={logo}/>
       <Navbar alerts={alerts} session={session} onAlerts={setAlerts} />
-      {accountTitle ? <Account page={accountPage} session={session} django={django} />
+      {management ? <Management session={session}/> : accountTitle ? <Account page={accountPage} session={session} django={django} />
         : workspace ? <ProjectWorkspace id={workspace[1]} />
         : editor ? <ProjectEditor session={session} id={editor[1]} />
         : dashboard ? <Dashboard alerts={alerts} session={session} django={django} />
-        : publicId ? <PublicProfile id={publicId} django={django} />
+        : publicId ? <PublicProfile id={publicId} django={django} session={session} />
         : terms ? <Terms />
         : categories ? <Categories />
         : directory ? <Freelancers django={django} session={session} />

@@ -77,7 +77,7 @@ export default function Auth({ signup, session }) {
     try {
       const result = await postAuth(signup ? 'signup' : 'login', data.csrfToken, new FormData(event.currentTarget))
       if (result.errors) setErrors(result.errors)
-      else location.assign(result.user.needs_role ? '/select-role/' : '/')
+      else location.assign(result.user.isAdmin ? '/management/' : result.user.needs_role ? '/select-role/' : '/')
     } catch (reason) {
       setErrors({ __all__: [reason.message?.startsWith('صفحه') ? reason.message : 'ارتباط با سرور برقرار نشد. دوباره تلاش کن.'] })
     } finally {

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Certificate } from './Certificates'
+import { ReportUser } from './Management'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 
@@ -26,7 +27,7 @@ function History({ title, records }) {
   </Section>
 }
 
-export default function PublicProfile({ id, django }) {
+export default function PublicProfile({ id, django, session }) {
   const { data, error } = useCatalog('/api/users/' + id + '/')
   useEffect(() => {
     if (!data) return
@@ -66,6 +67,8 @@ export default function PublicProfile({ id, django }) {
               className="rounded-lg bg-slate-100 px-3 py-1.5 hover:bg-pink-50 hover:text-brand">{skill}</a>)}
             {!data.skills.length && <span className="text-slate-500">مهارتی ثبت نشده.</span>}
           </div>
+          {session.data?.user && session.data.user.id !== Number(id) &&
+            <ReportUser key={id} id={id} token={session.data.csrfToken}/>}
         </div>
       </aside>
       <div className="account-panel min-w-0 divide-y divide-slate-100">
