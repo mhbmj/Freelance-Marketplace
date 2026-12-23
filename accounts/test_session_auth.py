@@ -19,6 +19,23 @@ class SessionAuthTests(TestCase):
     def post(self, url, data=None):
         return self.client.post('/api/auth/' + url + '/', data, HTTP_X_CSRFTOKEN=self.token)
 
+    def test_parallel_local_accounts(self):
+        second = Client(enforce_csrf_checks=True, HTTP_HOST='127.0.0.1:8001',
+                        HTTP_ORIGIN='http://localhost:5174')
+        for client, role in [(self.client, 'EMPLOYER'), (second, 'FREELANCER')]:
+            email = role.lower() + '@example.org'
+            User.objects.create_user(email=email, username=role.lower(), role=role, password=self.fields['password'])
+            token = client.get('/api/auth/session/').json()['csrfToken']
+            result = client.post('/api/auth/login/', {'email': email, 'password': self.fields['password']},
+                                 HTTP_X_CSRFTOKEN=token)
+            self.assertEqual(result.status_code, 200)
+        self.assertEqual(self.session()['user']['role'], 'EMPLOYER')
+        session = second.get('/api/auth/session/').json()
+        self.assertEqual(session['user']['role'], 'FREELANCER')
+        self.assertEqual(second.post('/api/auth/logout/', HTTP_X_CSRFTOKEN=session['csrfToken']).status_code, 200)
+        self.assertIsNone(second.get('/api/auth/session/').json()['user'])
+        self.assertEqual(self.session()['user']['role'], 'EMPLOYER')
+
     def test_registration_and_logout(self):
         self.assertIsNone(self.session()['user'])
         self.assertEqual(self.client.post('/api/auth/signup/', self.fields).status_code, 403)

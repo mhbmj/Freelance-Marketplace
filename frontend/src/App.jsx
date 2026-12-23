@@ -35,6 +35,10 @@ const accountTitle = Object.hasOwn(accountTitles, accountPage) && accountTitles[
 const authPage = /^\/(login|signup)\/?$/.exec(location.pathname)?.[1]
 
 function AccountMenu({ user, token, expanded, toggle, trigger }) {
+  // Different loopback hostnames give each local account its own session and CSRF cookies.
+  const secondAccount = new URL('/login/', location.origin)
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname)
+  if (local) secondAccount.hostname = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost'
   const name = user.name?.trim() || user.username || 'حساب کاربری'
   const [failedAvatar, setFailedAvatar] = useState(null)
   const avatar = user.avatar && user.avatar !== failedAvatar
@@ -74,6 +78,12 @@ function AccountMenu({ user, token, expanded, toggle, trigger }) {
         </a>
       </>}
       <div className="mt-1 border-t border-slate-100 pt-1 [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:gap-3 [&_button]:rounded-xl [&_button]:px-3 [&_button:hover]:bg-pink-50">
+        {local && <a className={item} href={secondAccount.href} target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M19 8v6m-3-3h6"/>
+          </svg>
+          حساب دوم در تب جدید
+        </a>}
         <LogoutButton token={token}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/>
