@@ -54,6 +54,37 @@ class DashboardTests(TestCase):
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(url).json()['updates'], 0)
 
+    def test_chat_sync_and_receipts(self):
+        url = f'/api/projects/{self.project.pk}/chat/'
+        fields = {'partner': self.owner.pk, 'after': 0, 'seen': 0}
+        self.assertEqual(Client().post(url, fields).status_code, 401)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.client.post(url, dict(fields, after=-1)).status_code, 400)
+        self.assertEqual(self.client.post(url, dict(fields, partner=self.other.pk)).status_code, 403)
+        owner = Client(enforce_csrf_checks=True)
+        owner.force_login(self.owner)
+        self.assertEqual(owner.post(url, fields).status_code, 403)
+        token = owner.get('/api/auth/session/').json()['csrfToken']
+        message = self.project.messages.create(sender=self.owner, receiver=self.worker, content='hello')
+        notice = self.project.messages.create(sender=self.owner, receiver=self.worker, message_type='PROJECT_UPDATE')
+        self.project.messages.create(sender=self.other, receiver=self.worker, content='unrelated')
+        response = self.client.post(url, fields).json()
+        self.assertEqual([m['content'] for m in response['messages']], ['hello'])
+        self.assertEqual(response['marked'], 0)
+        partner = {'partner': self.worker.pk, 'after': message.pk, 'seen': 0}
+        status = owner.post(url, partner, HTTP_X_CSRFTOKEN=token).json()
+        self.assertTrue(status['online'])
+        self.assertEqual(status['unreadSent'], [message.pk])
+        later = self.project.messages.create(sender=self.owner, receiver=self.worker, content='new')
+        result = self.client.post(url, dict(fields, after=message.pk, seen=later.pk)).json()
+        self.assertEqual(result['marked'], 1)
+        self.assertEqual([m['id'] for m in result['messages']], [later.pk])
+        self.assertEqual(owner.post(url, partner, HTTP_X_CSRFTOKEN=token).json()['unreadSent'], [later.pk])
+        notice.refresh_from_db()
+        self.assertFalse(notice.is_read)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url, fields).status_code, 403)
+
     def test_workspace_scope(self):
         data = self.client.get(self.url).json()
         self.assertEqual(data['my_projects'], [])

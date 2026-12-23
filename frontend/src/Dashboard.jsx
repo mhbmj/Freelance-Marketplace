@@ -73,8 +73,7 @@ function Clinic({ data }) {
 
 export default function Dashboard({ session, django, alerts }) {
   const user = session.data?.user
-  // Keep the active conversation and any unsent reply intact.
-  const refresh = section === 'workspace' || section === 'announcements' ? alerts?.revision : undefined
+  const refresh = section === 'clinic' ? undefined : alerts?.revision
   const { data, error } = useCatalog(user ? api : null, refresh)
   useEffect(() => {
     if (data && (location.hash === '#project-updates' || /^#(entry|review)-\d+$/.test(location.hash))) {
@@ -105,7 +104,7 @@ export default function Dashboard({ session, django, alerts }) {
     }
     setPending('')
   }
-  const props = { data, django, pending, submit }
+  const props = { data, django, pending, submit, token: session.data?.csrfToken }
   return <main className="site-width py-6 [overflow-wrap:anywhere] sm:py-10">
     {error?.cause === 401 || (session.data && !user) ? <a href="/login/" className="account-link">برای مشاهده داشبورد وارد شو ←</a>
       : session.error || error ? <p role="alert">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>

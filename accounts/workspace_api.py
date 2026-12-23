@@ -9,6 +9,7 @@ def workspace_data(request, project, proposal, submissions, can_submit, can_revi
     review = project.reviews.filter(author=request.user).first() if project.status == 'COMPLETED' else None
     return {
         'csrfToken': get_token(request),
+        'partnerId': proposal.freelancer_id if request.user.pk == project.employer_id else project.employer_id,
         'title': project.title, 'description': project.description,
         'status': project.status, 'label': project.get_status_display(),
         'employer': member(project.employer), 'freelancer': member(proposal.freelancer),

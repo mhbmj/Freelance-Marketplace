@@ -1,24 +1,8 @@
-import Attachment from './Attachment'
-import ValidatedForm, { Control } from './ValidatedForm'
-import { useEffect, useRef } from 'react'
-import ThreeDot from './ThreeDot'
+import ProjectChat from './ProjectChat'
+import { useEffect, useRef, useState } from 'react'
+import Message from './Message'
 
 const time = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
-
-export function Message({ item, submit, pending }) {
-  return <article className={'w-fit max-w-[95%] space-y-2 rounded-2xl p-4 text-sm sm:max-w-[85%] ' + (item.mine ? 'bg-pink-50' : 'ms-auto bg-slate-50')}>
-    {item.subject && <h3 className="font-bold">{item.subject}</h3>}
-    <p className="whitespace-pre-line leading-7">{item.content}</p>
-    {item.file && <a className="account-link" href={'/api/dashboard/messages/' + item.id + '/attachment/'}>دانلود <bdi>{item.file}</bdi></a>}
-    <div className="flex flex-wrap items-center gap-3">
-      <time className="text-xs text-slate-600" dateTime={item.date}>{time.format(new Date(item.date))}</time>
-      {item.mine && item.read != null && <span className="text-xs text-slate-600">{item.read ? 'خوانده‌شده' : 'خوانده‌نشده'}</span>}
-      {item.unread && <button className="account-link" disabled={!!pending} onClick={() => submit('read', item.id)}>
-        {pending === 'read' + item.id ? <ThreeDot/> : 'علامت‌گذاری به‌عنوان خوانده‌شده'}
-      </button>}
-    </div>
-  </article>
-}
 
 export function Notices(props) {
   return <section className="account-panel">
@@ -45,19 +29,19 @@ export function Notices(props) {
 }
 
 export function Inbox(props) {
-  const { data, submit, pending } = props
-  const active = data.threads.find(t => t.key === data.selected)
-  const projectId = data.messages[0]?.projectId
+  const { data, token } = props
+  // New activity may reorder threads. Never replace an open conversation or its draft.
+  const [opened, setOpened] = useState(data)
+  useEffect(() => {
+    if (!opened.selected && data.selected) setOpened(data)
+  }, [opened.selected, data])
+  const thread = opened.selected && opened.selected !== data.selected ? opened : data
+  const active = thread.threads.find(t => t.key === thread.selected)
+  const projectId = thread.messages[0]?.projectId
   const history = useRef(null)
   useEffect(() => {
     if (history.current) history.current.scrollTop = history.current.scrollHeight
-  }, [data.selected])
-  function send(event) {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    fields.set('partner', active.partnerId)
-    submit('reply', projectId, fields)
-  }
+  }, [thread.selected])
   return <section>
     <h1 className="mb-5 text-2xl font-extrabold">پیام‌ها</h1>
     {!active ? <p className="account-panel">هنوز گفت‌وگویی نداری.</p> :
@@ -74,18 +58,13 @@ export function Inbox(props) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
             <a href={'/users/' + active.partnerId + '/'} className="font-bold hover:text-brand">{active.partner}</a>
-            {projectId && <a className="account-link" href={'/projects/' + projectId + (data.canReply ? '/workspace/' : '/')}>{active.project}</a>}
+            {projectId && <a className="account-link" href={'/projects/' + projectId + (thread.canReply ? '/workspace/' : '/')}>{active.project}</a>}
           </div>
-          <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
-            {data.messages.map(item => <Message key={item.id} item={item} {...props}/>)}
-          </div>
-          {data.canReply && <ValidatedForm className="space-y-3 border-t p-4" onSubmit={send}>
-            <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input" placeholder="پیامت رو بنویس…" aria-label="متن پیام"/>
-            <Attachment/>
-            <button disabled={!!pending} className="rounded-xl bg-brand px-6 py-2 font-bold text-white hover:bg-pink-800">
-              {pending === 'reply' + projectId ? <ThreeDot inverse/> : 'ارسال پیام'}
-            </button>
-          </ValidatedForm>}
+          {thread.canReply ? <ProjectChat key={active.key} inbox projectId={projectId} partner={active.partnerId}
+            token={token} initial={thread.messages}/> :
+            <div ref={history} className="max-h-[48vh] space-y-3 overflow-y-auto p-4" role="log" aria-label="پیام‌های گفتگو">
+              {thread.messages.map(item => <Message key={item.id} item={item} {...props}/>)}
+            </div>}
         </div>
       </div>}
   </section>

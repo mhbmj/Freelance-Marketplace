@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.http import JsonResponse
@@ -65,7 +66,7 @@ def message_data(item, user):
     attachment = getattr(item, 'attachment', None)
     return {
         'id': item.pk, 'content': item.content, 'subject': item.subject, 'date': item.created_at,
-        'mine': item.sender_id == user.pk, 'unread': item.receiver_id == user.pk and not item.is_read,
+        'mine': item.sender_id == user.pk, 'read': item.is_read, 'unread': item.receiver_id == user.pk and not item.is_read,
         'file': attachment.filename if attachment else None, 'projectId': item.project_id,
     }
 
@@ -86,6 +87,44 @@ def inbox(user, key):
 
 def failure(text, status=400):
     return JsonResponse({'error': text}, status=status)
+
+
+@never_cache
+@require_http_methods(['POST'])
+def chat(request, project_id):
+    user = request.user
+    if not user.is_authenticated:
+        return failure('ابتدا وارد حساب شوید.', 401)
+    partner, after, seen = (request.POST.get(key, '') for key in ('partner', 'after', 'seen'))
+    if project_id >= 2**63 or any(not v.isascii() or not v.isdecimal() or len(v) > 19 or int(v) >= 2**63
+                                for v in (partner, after, seen)):
+        return failure('شناسه معتبر نیست.')
+    partner, after, seen = int(partner), int(after), int(seen)
+    allowed = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
+        Q(project__employer=user, freelancer_id=partner) | Q(project__employer_id=partner, freelancer=user)
+    )
+    if not allowed.exists():
+        return failure('اجازه دسترسی به این گفتگو را ندارید.', 403)
+
+    thread = Message.objects.filter(project_id=project_id).filter(
+        Q(sender=user, receiver_id=partner) | Q(sender_id=partner, receiver=user)
+    )
+    if request.POST.get('inbox') == '1':
+        thread = thread.exclude(message_type='PROJECT_UPDATE')
+    else:
+        thread = thread.filter(message_type='DIRECT')
+    marked = 0
+    if seen:
+        marked = thread.filter(receiver=user, is_read=False, pk__lte=min(seen, after)).update(is_read=True)
+    incoming = thread.filter(pk__gt=after).select_related('attachment').defer('attachment__data').order_by('pk')[:100]
+    messages = [message_data(item, user) for item in incoming]
+    unread = thread.filter(sender=user, is_read=False).values_list('pk', flat=True)
+    prefix = f'chat:{project_id}:'
+    cache.set(prefix + str(user.pk), True, timeout=12)
+    return JsonResponse({
+        'messages': messages, 'unreadSent': list(unread), 'marked': marked,
+        'online': bool(cache.get(prefix + str(partner))),
+    })
 
 
 @transaction.atomic

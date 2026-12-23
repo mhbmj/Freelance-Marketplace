@@ -28,6 +28,9 @@ class WorkspaceTests(TestCase):
         token = client.get(self.url).json()['csrfToken']
         self.assertTrue(client.post(self.url, body, HTTP_X_CSRFTOKEN=token).json()['saved'])
         client.force_login(self.worker)
+        live = client.get(self.url, {'live': '1'}).json()
+        self.assertEqual(live['partnerId'], self.owner.pk)
+        self.assertEqual(live['unread'], 1)
         received = client.get(self.url).json()
         self.assertEqual(received['unread'], 1)
         self.assertEqual(received['messages'][0]['content'], 'private')

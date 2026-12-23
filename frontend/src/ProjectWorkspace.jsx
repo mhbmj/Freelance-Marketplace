@@ -1,6 +1,6 @@
 import Attachment from './Attachment'
-import { useEffect, useRef, useState } from 'react'
-import { Message } from './DashboardMessages'
+import { useState } from 'react'
+import ProjectChat from './ProjectChat'
 import ThreeDot from './ThreeDot'
 import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 import { fetchCatalog } from './catalogApi'
@@ -14,7 +14,6 @@ const notices = {
   revise: 'درخواست اصلاح ارسال شد.',
   approve: 'تحویل تأیید و پروژه تکمیل شد.',
   review_project: 'نظر شما ثبت شد.',
-  send_message: 'پیام ارسال شد.',
 }
 
 function ActionForm({ action, send, pending, label, children }) {
@@ -92,34 +91,10 @@ function Feedback({ review, actions }) {
   </section>
 }
 
-function Conversation({ data, actions, refresh }) {
-  const history = useRef(null)
-  useEffect(() => {
-    history.current.scrollTop = history.current.scrollHeight
-  }, [data.messages.at(-1)?.id])
-  return <section className="account-panel space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-lg font-extrabold">گفت‌وگوی خصوصی</h2>
-      <button className="account-link text-sm" disabled={!!actions.pending} onClick={refresh}>
-        {actions.pending === 'refresh' ? 'در حال به‌روزرسانی…' : 'به‌روزرسانی'}
-      </button>
-    </div>
-    {data.unread > 0 && <p className="text-sm text-teal-800">{fa(data.unread)} پیام جدید</p>}
-    <div role="log" aria-label="پیام‌های پروژه" className="max-h-96 space-y-3 overflow-y-auto" ref={history}>
-      {!data.messages.length && <p className="text-sm text-slate-600">هنوز پیامی رد و بدل نشده است.</p>}
-      {data.messages.map(item => <Message key={item.id} item={item}/>)}
-    </div>
-    <ActionForm {...actions} action="send_message" label="ارسال پیام">
-      <Control as="textarea" name="content" className="account-input" rows={3} maxLength={4000}
-        aria-label="متن پیام" placeholder="پیام بنویسید یا فایل بفرستید…"/>
-      <Attachment/>
-    </ActionForm>
-  </section>
-}
-
 export default function ProjectWorkspace({ id }) {
   const url = '/api/projects/' + id + '/workspace/'
-  const { data: initial, error } = useCatalog(url)
+  const liveUrl = url + '?live=1'
+  const { data: initial, error } = useCatalog(liveUrl)
   const [updated, setUpdated] = useState(null)
   const [pending, setPending] = useState('')
   const [notice, setNotice] = useState('')
@@ -130,7 +105,7 @@ export default function ProjectWorkspace({ id }) {
     setPending('refresh')
     setWarning('')
     try {
-      setUpdated(await fetchCatalog(url))
+      setUpdated(await fetchCatalog(liveUrl))
     } catch {
       setWarning('دریافت آخرین وضعیت ممکن نشد. صفحه را تازه کنید.')
     } finally {
@@ -194,7 +169,10 @@ export default function ProjectWorkspace({ id }) {
         <Deliveries data={data} actions={actions}/>
         {data.status === 'COMPLETED' && <Feedback review={data.review} actions={actions}/>}
       </div>
-      <Conversation data={data} actions={actions} refresh={refresh}/>
+      <section className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <h2 className="px-5 pt-5 text-lg font-extrabold">گفت‌وگو با {data.partnerId === data.employer.id ? data.employer.name : data.freelancer.name}</h2>
+        <ProjectChat projectId={id} partner={data.partnerId} token={data.csrfToken} initial={data.messages}/>
+      </section>
     </div>
   </main>
 }

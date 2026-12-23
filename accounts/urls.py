@@ -3,6 +3,7 @@ from django.urls import path
 from . import dashboard_api, frontend, project_editor, views
 
 urlpatterns = [
+    path('api/projects/<int:project_id>/chat/', dashboard_api.chat, name='api-project-chat'),
     path('api/dashboard/proposal-alerts/', dashboard_api.proposal_alerts, name='api-proposal-alerts'),
     path('api/dashboard/', dashboard_api.dashboard, name='api-dashboard'),
     path('api/users/<int:user_id>/', views.public_profile_view, {'react': True}, name='api-public-profile'),

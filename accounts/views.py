@@ -561,7 +561,8 @@ def _workspace(request, project_id, *, react):
                                  .defer('attachment__data').order_by('created_at', 'pk'))
     unread_ids = [message.pk for message in conversation_messages
                   if message.receiver_id == request.user.pk and not message.is_read]
-    if unread_ids:
+    # The live chat acknowledges messages once the conversation is visible.
+    if unread_ids and not (react and request.GET.get('live') == '1'):
         conversation.filter(pk__in=unread_ids, receiver=request.user).update(is_read=True)
 
     if react:

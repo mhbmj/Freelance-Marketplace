@@ -48,11 +48,13 @@ export default function Notifications({ trigger, expanded, toggle, alerts, onAle
     const timer = setInterval(refresh, 10000)
     document.addEventListener('visibilitychange', refresh)
     window.addEventListener('proposal-reviewed', refresh)
+    window.addEventListener('chat-read', refresh)
     return () => {
       request?.abort()
       clearInterval(timer)
       document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('proposal-reviewed', refresh)
+      window.removeEventListener('chat-read', refresh)
     }
   }, [onAlerts])
 

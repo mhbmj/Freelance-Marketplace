@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from 'react'
+import Attachment from './Attachment'
+import Message from './Message'
+import ValidatedForm, { Control, FieldError } from './ValidatedForm'
+
+export default function ProjectChat({ projectId, partner, token, initial, inbox = false }) {
+  const [messages, setMessages] = useState(initial)
+  const [presence, setPresence] = useState('connecting')
+  const [sending, setSending] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+  const [unseen, setUnseen] = useState(false)
+  const log = useRef(null)
+  const follow = useRef(true)
+  const after = useRef(initial.at(-1)?.id || 0)
+  const acknowledged = useRef(0)
+  const last = messages.at(-1)?.id
+
+  function scrollDown() {
+    follow.current = true
+    log.current.scrollTop = log.current.scrollHeight
+    setUnseen(false)
+  }
+
+  useEffect(() => {
+    if (follow.current) scrollDown()
+    else setUnseen(true)
+  }, [last])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    let busy = false
+    async function sync() {
+      if (busy || document.hidden || signal.aborted) return
+      busy = true
+      const box = log.current.getBoundingClientRect()
+      const visible = follow.current && box.bottom > 80 && box.bottom <= window.innerHeight
+      const seen = visible && after.current > acknowledged.current ? after.current : 0
+      const body = new URLSearchParams({ partner, inbox: inbox ? 1 : 0, after: after.current, seen })
+      const timeout = setTimeout(() => {
+        if (!signal.aborted) setRefresh(value => value + 1)
+      }, 12000)
+      try {
+        const response = await fetch('/api/projects/' + projectId + '/chat/', {
+          method: 'POST', headers: { 'X-CSRFToken': token }, body, signal,
+        })
+        if (!response.ok) throw new Error()
+        const result = await response.json()
+        if (signal.aborted) return
+        setPresence(result.online ? 'online' : 'away')
+        if (seen) acknowledged.current = seen
+        if (result.marked) window.dispatchEvent(new Event('chat-read'))
+        const unread = new Set(result.unreadSent)
+        const added = result.messages
+        if (added.length) after.current = added.at(-1).id
+        setMessages(previous => {
+          const changed = item => item.mine && !item.read && !unread.has(item.id)
+          if (!added.length && !previous.some(changed)) return previous
+          return previous.map(item => changed(item) ? { ...item, read: true } : item).concat(added)
+        })
+      } catch {
+        if (!signal.aborted) setPresence('retry')
+      } finally {
+        clearTimeout(timeout)
+        busy = false
+      }
+    }
+    sync()
+    const timer = setInterval(sync, 3000)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      controller.abort()
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [projectId, partner, token, inbox, refresh])
+
+  async function send(event, setErrors) {
+    event.preventDefault()
+    if (sending) return
+    const form = event.currentTarget
+    const body = new FormData(form)
+    body.set('action', 'reply')
+    body.set('id', projectId)
+    body.set('partner', partner)
+    setSending(true)
+    try {
+      const response = await fetch('/api/dashboard/', { method: 'POST', headers: { 'X-CSRFToken': token }, body })
+      const result = await response.json()
+      if (!response.ok || !result.saved) {
+        const field = result.error?.includes('فایل') && body.get('attachment')?.size ? 'attachment' : '__all__'
+        setErrors({ [field]: [result.error || 'پیام ارسال نشد.'] })
+        return
+      }
+      form.reset()
+      follow.current = true
+      setRefresh(value => value + 1)
+    } catch {
+      setRefresh(value => value + 1)
+      setErrors({ __all__: ['نتیجه ارسال مشخص نیست. پیش از ارسال دوباره، پیام‌ها را بررسی کن.'] })
+    } finally {
+      setSending(false)
+      requestAnimationFrame(() => form.elements.namedItem('content')?.focus({ preventScroll: true }))
+    }
+  }
+
+  return <>
+    <div className="flex items-center gap-2 px-5 py-3 text-xs text-slate-600" role="status">
+      <span className={'size-2 rounded-full ' + (presence === 'online' ? 'bg-emerald-500' : 'bg-slate-300')}/>
+      {presence === 'online' ? 'آنلاین در این گفت‌وگو' : presence === 'away' ? 'خارج از گفت‌وگو'
+        : presence === 'retry' ? 'ارتباط قطع شده، در حال تلاش دوباره…' : 'در حال اتصال…'}
+    </div>
+    <div ref={log} role="log" aria-label="پیام‌های گفتگو" tabIndex={0}
+      className="max-h-[48vh] min-h-32 space-y-3 overflow-y-auto overscroll-contain border-y border-slate-100 p-4"
+      onScroll={event => {
+        const el = event.currentTarget
+        follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 36
+        if (follow.current) setUnseen(false)
+      }}>
+      {!messages.length && <p className="py-8 text-center text-sm text-slate-500">هنوز پیامی رد و بدل نشده است.</p>}
+      {messages.map(item => <Message key={item.id} item={item}/>)}
+    </div>
+    {unseen && <button className="account-link mx-4 mt-2" onClick={scrollDown}>پیام جدید ↓</button>}
+    <ValidatedForm className="p-4" onSubmit={send}>
+      <fieldset disabled={sending} className="min-w-0 space-y-3">
+        <Control as="textarea" name="content" rows={2} maxLength={4000} className="account-input"
+          aria-label="متن پیام" placeholder="پیام بنویس یا فایل بفرست…"
+          onKeyDown={event => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !event.repeat) {
+              event.preventDefault()
+              event.currentTarget.form.requestSubmit()
+            }
+          }}/>
+        <Attachment/>
+        <FieldError name="__all__"/>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="hidden text-xs text-slate-500 lg:inline">خط جدید با <bdi>Shift + Enter</bdi></span>
+          <button type="submit" className="ms-auto rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-60">
+            {sending ? 'در حال ارسال…' : 'ارسال پیام'}
+          </button>
+        </div>
+      </fieldset>
+    </ValidatedForm>
+  </>
+}
