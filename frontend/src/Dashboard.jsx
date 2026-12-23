@@ -17,9 +17,10 @@ const section = navigation.find(([key]) => key === requested)?.[0] || 'workspace
 const api = '/api/dashboard/?' + new URLSearchParams({ section, conversation: params.get('conversation') || '' })
 
 function Sidebar({ data, user, django }) {
+  const employer = user.role === 'EMPLOYER'
   const badges = { messages: data.unread, announcements: data.updates + data.pendingCount }
   return <aside className="min-w-0 overflow-hidden rounded-3xl border border-pink-100 bg-white shadow-sm">
-    <div className="profile-identity p-5">
+    <div className={employer ? 'profile-identity p-4 lg:p-5' : 'border-b border-teal-100 bg-gradient-to-bl from-teal-50 to-white p-4 lg:p-5'}>
       <div className="flex items-center gap-3">
         <a href="/profile/" aria-label="ویرایش پروفایل" className="dashboard-avatar">
           {data.avatar ? <img className="size-full object-cover" alt="" src={new URL(data.avatar, django).href}/> : data.initials}
@@ -28,22 +29,27 @@ function Sidebar({ data, user, django }) {
           <a className="account-link" href="/select-role/">{user.role === 'EMPLOYER' ? 'کارفرما' : 'فریلنسر'} · تغییر نقش</a>
         </div>
       </div>
-      <a href="/profile/" className="mt-5 flex justify-between text-sm"><span>تکمیل پروفایل</span><strong>{data.percent.toLocaleString('fa-IR')}٪</strong></a>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-brand" style={{width: data.percent + '%'}}/></div>
+      <a href="/profile/" className="mt-3 flex justify-between text-sm lg:mt-5"><span>تکمیل پروفایل</span><strong>{data.percent.toLocaleString('fa-IR')}٪</strong></a>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className={'h-full rounded-full ' + (employer ? 'bg-brand' : 'bg-teal-600')} style={{width: data.percent + '%'}}/></div>
     </div>
-    <nav aria-label="بخش‌های داشبورد" className="grid grid-cols-2 gap-1 p-3 lg:grid-cols-1">
+    <nav aria-label="بخش‌های داشبورد" className="grid grid-cols-2 gap-1 p-2 sm:grid-cols-4 lg:grid-cols-1 lg:p-3">
       {navigation.map(([key, title, icon]) => <a key={key} href={'/dashboard/?section=' + key}
         aria-current={section === key ? 'page' : undefined}
-        className={'flex items-center gap-2 rounded-xl px-2 py-3 text-sm sm:px-4 ' + (section === key ? 'bg-pink-50 font-bold text-brand' : 'hover:bg-slate-50')}>
+        className={'flex items-center gap-1.5 rounded-xl px-2 py-3 text-xs sm:text-sm lg:px-4 ' + (section === key ? 'bg-pink-50 font-bold text-brand' : 'hover:bg-slate-50')}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg>
-        {title}
+        {key === 'workspace' ? (employer ? 'مدیریت پروژه‌ها' : 'میز کار') : title}
         {badges[key] > 0 && <span className="ms-auto rounded-full bg-brand px-2 py-0.5 text-xs text-white">{badges[key].toLocaleString('fa-IR')}</span>}
       </a>)}
     </nav>
-    <div className="border-t px-5 py-3 lg:py-5">
+    {employer ? <div className="hidden border-t px-5 py-4 text-sm lg:grid lg:gap-4">
+      <strong>دسترسی سریع</strong>
+      <a className="hover:text-brand" href="/freelancers/">جستجوی فریلنسر</a>
+      <a className="hover:text-brand" href="/dashboard/?tab=my_projects&subtab=draft">پیش‌نویس پروژه‌ها</a>
+      <a className="hover:text-brand" href="/profile/">ویرایش پروفایل</a>
+    </div> : <div className="hidden border-t px-5 py-5 lg:block">
       <div className="flex items-center justify-between lg:mb-3"><strong>مهارت‌های من</strong><a className="account-link" href="/onboarding/skills/">ویرایش</a></div>
       <div className="hidden flex-wrap gap-2 text-sm lg:flex">{data.skills.map(skill => <a className="rounded-lg bg-slate-100 px-2 py-1 hover:text-brand" key={skill} href={'/projects/?q=' + encodeURIComponent(skill)}>{skill}</a>)}</div>
-    </div>
+    </div>}
   </aside>
 }
 
@@ -105,7 +111,7 @@ export default function Dashboard({ session, django }) {
         <div className="min-w-0">
           {failure && <p role="alert" className="sticky top-20 z-10 mb-3 rounded-xl bg-rose-100 p-4 text-rose-900">{failure}</p>}
           {section === 'clinic' ? <Clinic data={data}/> : section === 'messages' ? <Inbox {...props}/>
-            : section === 'announcements' ? <Notices {...props}/> : <Workspace {...props}/>}
+            : section === 'announcements' ? <Notices {...props}/> : <Workspace {...props} employer={user.role === 'EMPLOYER'}/>}
         </div>
       </div>}
   </main>
