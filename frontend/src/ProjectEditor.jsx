@@ -1,3 +1,4 @@
+import { rememberSuccess } from './SuccessNotice'
 import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 import { cleanAmount, amountError } from './validation'
 import ChoicePicker from './ChoicePicker'
@@ -6,8 +7,6 @@ import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 
 const fa = n => Number(n).toLocaleString('fa-IR')
-const primary = 'w-full rounded-xl bg-brand px-4 py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-60'
-const secondary = 'w-full rounded-xl border border-pink-200 bg-white px-4 py-3 font-bold text-brand hover:bg-pink-50'
 const pricing = { FIXED_PRICE: 'قیمت ثابت', HOURLY: 'ساعتی' }
 
 function Editor({ data, endpoint, token }) {
@@ -45,6 +44,7 @@ function Editor({ data, endpoint, token }) {
       } else {
         const result = await response.json()
         if (response.ok && result.id) {
+          rememberSuccess(action === 'publish' ? 'پروژه منتشر شد.' : editing ? 'تغییرات پروژه ذخیره شد.' : 'پیش‌نویس پروژه ذخیره شد.')
           location.assign(action === 'publish' ? '/projects/?project=' + result.id :
             '/dashboard/?tab=my_projects&subtab=' + result.status.toLowerCase())
           return
@@ -116,10 +116,10 @@ function Editor({ data, endpoint, token }) {
           </>}
           <p className="leading-6 text-slate-600">{editing ? (form.status === 'OPEN' ? 'تغییرات بعد از ذخیره برای همه نمایش داده می‌شن.' : 'پروژه بعد از ذخیره پیش‌نویس می‌مونه.') : 'مهلت پروژه از زمان ثبت ۱۴ روزه.'}</p>
           <FieldError name="__all__"/>
-          {review ? <button type="button" className={primary} onClick={() => save(editing ? 'save' : 'publish')}>
+          {review ? <button type="button" className="btn-primary w-full" onClick={() => save(editing ? 'save' : 'publish')}>
             {pending && pending !== 'draft' ? <ThreeDot inverse/> : editing ? 'ذخیره تغییرات' : 'انتشار پروژه'}
-          </button> : <button type="submit" className={primary}>بازبینی پروژه ←</button>}
-          {!editing && <button type="submit" value="draft" className={secondary}>
+          </button> : <button type="submit" className="btn-primary w-full">بازبینی پروژه ←</button>}
+          {!editing && <button type="submit" value="draft" className="btn-secondary w-full">
             {pending === 'draft' ? <ThreeDot/> : 'ذخیره پیش‌نویس'}
           </button>}
           {review && <button className="account-link" type="button" onClick={() => changeStep(false)}>بازگشت به فرم</button>}
@@ -135,7 +135,7 @@ export default function ProjectEditor({ session, id }) {
   const messages = { 403: 'حساب مدیر امکان ثبت پروژه ندارد.', 404: 'پروژه در دسترس نیست.', 409: 'فقط پروژه‌های باز یا پیش‌نویس قابل ویرایش هستند.' }
   return <main className="site-width py-8 sm:py-12">
     {error?.cause === 401 || (session.data && !session.data.user) ? <a href="/login/" className="account-link">برای ادامه وارد حساب شو ←</a>
-      : session.error || error ? <div role="alert"><p>{messages[error?.cause] || 'دریافت اطلاعات پروژه ممکن نشد.'}</p>
+      : session.error || error ? <div role="alert" className="feedback-error"><p>{messages[error?.cause] || 'دریافت اطلاعات پروژه ممکن نشد.'}</p>
         <a className="account-link" href="/dashboard/">بازگشت به داشبورد ←</a></div>
         : data ? <Editor data={data} endpoint={endpoint} token={session.data.csrfToken}/> : <ThreeDot label="در حال دریافت اطلاعات پروژه"/>}
   </main>

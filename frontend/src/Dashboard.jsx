@@ -1,3 +1,4 @@
+import { rememberSuccess } from './SuccessNotice'
 import { useEffect, useState } from 'react'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
@@ -94,6 +95,8 @@ export default function Dashboard({ session, django, alerts }) {
       })
       const result = await response.json()
       if (response.ok && result.saved) {
+        if (action === 'publish') rememberSuccess('پروژه منتشر شد.')
+        if (action === 'withdraw') rememberSuccess('پیشنهاد شما پس گرفته شد.')
         if (destination === location.href) location.reload()
         else location.assign(destination)
         return
@@ -107,12 +110,12 @@ export default function Dashboard({ session, django, alerts }) {
   const props = { data, django, pending, submit, token: session.data?.csrfToken }
   return <main className="site-width py-4 [overflow-wrap:anywhere] sm:py-10">
     {error?.cause === 401 || (session.data && !user) ? <a href="/login/" className="account-link">برای مشاهده داشبورد وارد شو ←</a>
-      : session.error || error ? <p role="alert">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
+      : session.error || error ? <p role="alert" className="feedback-error">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="py-16 text-center"><ThreeDot label="در حال دریافت داشبورد"/></div>
       : <div className="dashboard-layout">
         <Sidebar alerts={alerts} data={data} user={user} django={django}/>
         <div className="min-w-0">
-          {failure && <p role="alert" className="sticky top-20 z-10 mb-3 rounded-xl bg-rose-100 p-4 text-rose-900">{failure}</p>}
+          {failure && <p role="alert" className="feedback-error sticky top-20 z-10 mb-3">{failure}</p>}
           {section === 'clinic' ? <Clinic data={data}/> : section === 'messages' ? <Inbox {...props}/>
             : section === 'announcements' ? <Notices {...props}/> : <Workspace {...props} employer={user.role === 'EMPLOYER'}/>}
         </div>

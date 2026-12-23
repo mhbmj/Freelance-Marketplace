@@ -36,7 +36,7 @@ export function LogoutButton({ token, children = 'خروج' }) {
     <button type="button" className="py-3 font-medium text-brand hover:underline" onClick={signOut} disabled={state === 'pending'}>
       {state === 'pending' ? 'در حال خروج…' : children}
     </button>
-    {state === 'error' && <span role="alert" className="field-error">خروج ناموفق بود. صفحه را تازه کن.</span>}
+    {state === 'error' && <span role="alert" className="feedback-error block">خروج ناموفق بود. صفحه را تازه کن.</span>}
   </>
 }
 
@@ -47,7 +47,7 @@ export function Field({ name, label, type = 'text', ...props }) {
       <label className="mb-1.5 block text-sm font-medium" htmlFor={name}>{label}</label>
       <div className="relative">
         <Control separateError id={name} name={name} type={visible ? 'text' : type} required
-          className={'w-full rounded-xl border border-slate-300 py-3 pr-3 ' + (type === 'password' ? 'pl-14' : 'pl-3')}
+          className={'form-field w-full pr-3 ' + (type === 'password' ? 'pl-14' : 'pl-3')}
           {...props} />
         {type === 'password' && <button type="button" className="absolute inset-y-0 left-1 grid w-11 place-items-center rounded-xl text-slate-600 hover:text-brand"
           aria-label={(visible ? 'پنهان کردن ' : 'نمایش ') + label} onClick={() => setVisible(!visible)}>
@@ -88,7 +88,7 @@ export default function Auth({ signup, session }) {
     <main className="mx-auto max-w-lg px-4 py-8 sm:py-12">
       <section className="rounded-3xl border border-pink-100 bg-white p-4 shadow-xl shadow-pink-900/5 sm:p-9">
         <h1 className="mb-5 text-xl font-extrabold sm:text-2xl">{data?.user ? 'حساب کاربری' : signup ? 'ساخت حساب کاربری' : 'ورود به فریلنس‌مارکت'}</h1>
-        {error ? <p role="alert">اتصال به سرور برقرار نشد. <a className="text-brand" href="">تلاش دوباره</a></p>
+        {error ? <p role="alert" className="feedback-error">اتصال به سرور برقرار نشد. <a className="text-brand" href="">تلاش دوباره</a></p>
           : !data ? <div><ThreeDot label="در حال بررسی حساب…"/></div>
           : data.user ? <a className="text-brand" href={data.user.needs_role ? '/select-role/' : '/dashboard/'}>{data.user.needs_role ? 'تکمیل حساب کاربری' : 'رفتن به داشبورد'} ←</a>
           : <>
@@ -123,7 +123,7 @@ export default function Auth({ signup, session }) {
                 مطالعه قوانین و مقررات ↗
               </a>}
               <FieldError name="__all__"/>
-              <button disabled={busy} className="w-full rounded-xl bg-brand py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-60">
+              <button disabled={busy} className="btn-primary w-full">
                 {busy ? <ThreeDot inverse label="در حال ارسال"/> : signup ? 'ثبت‌نام' : 'ورود'}
               </button>
             </ValidatedForm>

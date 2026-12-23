@@ -34,7 +34,7 @@ export default function PublicProfile({ id, django }) {
   }, [data])
 
   if (error) return <main className="site-width py-12">
-    <h1 role="alert" className="text-xl font-bold">{error.cause === 404 ? 'این پروفایل در دسترس نیست.' : 'دریافت پروفایل ممکن نشد.'}</h1>
+    <h1 role="alert" className="feedback-error">{error.cause === 404 ? 'این پروفایل در دسترس نیست.' : 'دریافت پروفایل ممکن نشد.'}</h1>
     {error.cause !== 404 && <button className="account-link me-6" onClick={() => location.reload()}>تلاش دوباره</button>}
     <a className="account-link" href="/freelancers/">فهرست فریلنسرها</a>
   </main>

@@ -57,7 +57,7 @@ export default function Categories() {
           className="min-w-0 flex-1 py-4 text-sm focus-visible:outline-none sm:text-base"/>
       </div>
     </header>
-    {error ? <p className="mt-10 text-center" role="alert">دریافت دسته‌بندی‌ها ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
+    {error ? <p className="feedback-error mt-10" role="alert">دریافت دسته‌بندی‌ها ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="mt-10"><ThreeDot label="در حال دریافت مهارت‌ها"/></div>
       : <>
         <div className="mb-4 mt-8 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">

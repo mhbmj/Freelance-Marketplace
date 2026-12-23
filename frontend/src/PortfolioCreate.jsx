@@ -1,3 +1,4 @@
+import { useConfirm } from './ConfirmDialog'
 import { useState } from 'react'
 import AccountForm from './AccountForm'
 import Attachment from './Attachment'
@@ -21,11 +22,15 @@ export default function PortfolioCreate({ token }) {
   const [role, setRole] = useState('')
   const [skills, setSkills] = useState('')
 
-  function fill(event) {
+  const confirm = useConfirm()
+  async function fill(event) {
     const project = data.projects.find(p => String(p.id) === event.target.value)
     if (!project) return
     if (title || skills) {
-      if (!window.confirm('عنوان و مهارت‌های فعلی با اطلاعات این پروژه جایگزین شوند؟')) {
+      if (!await confirm({
+        title: 'جایگزینی اطلاعات نمونه‌کار', action: 'جایگزینی',
+        message: project.skills.length ? 'عنوان و مهارت‌های فعلی با اطلاعات پروژه جایگزین می‌شوند.' : 'عنوان فعلی با عنوان پروژه جایگزین می‌شود.',
+      })) {
         event.target.value = ''
         return
       }
@@ -39,7 +44,7 @@ export default function PortfolioCreate({ token }) {
     event.target.value = ''
   }
 
-  if (error) return <p role="alert">دریافت اطلاعات ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
+  if (error) return <p role="alert" className="feedback-error">دریافت اطلاعات ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
   if (!data) return <ThreeDot label="در حال دریافت اطلاعات نمونه‌کار"/>
   return <div className="space-y-4 text-sm">
     <a className="account-link" href="/profile/#portfolio">→ بازگشت به نمونه‌کارها</a>

@@ -1,3 +1,4 @@
+import { rememberSuccess } from './SuccessNotice'
 import ValidatedForm, { FieldError } from './ValidatedForm'
 import ThreeDot from './ThreeDot'
 import { useState } from 'react'
@@ -17,6 +18,8 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
       const result = await postAuth(endpoint, token, body)
       if (result.errors) setErrors(result.errors)
       else {
+        if (onSaved && endpoint === 'profile') rememberSuccess('تغییرات پروفایل ذخیره شد.')
+        if (onSaved && endpoint === 'portfolio') rememberSuccess('نمونه‌کار ثبت شد.')
         setSaved(true)
         onSaved?.(body)
       }
@@ -30,8 +33,8 @@ export default function AccountForm({ token, endpoint = 'profile', action, child
     {children()}
     <FieldError name="__all__"/>
     {['categories', 'skills'].includes(action) && <FieldError name={action}/>}
-    {saved && <p role="status" className="text-teal-800">ذخیره شد.</p>}
-    <button disabled={pending || disabled} className="w-full rounded-xl bg-brand px-5 py-3 font-bold text-white hover:bg-pink-800 disabled:opacity-50">
+    {saved && <p role="status" className="feedback-success">ذخیره شد.</p>}
+    <button disabled={pending || disabled} className="btn-primary w-full">
       {pending ? <ThreeDot inverse label="در حال ارسال"/> : submit}
     </button>
   </>

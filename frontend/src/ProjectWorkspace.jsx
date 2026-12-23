@@ -1,3 +1,4 @@
+import { useConfirm } from './ConfirmDialog'
 import Attachment from './Attachment'
 import { useState } from 'react'
 import ProjectChat from './ProjectChat'
@@ -6,7 +7,6 @@ import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 import { fetchCatalog } from './catalogApi'
 import useCatalog from './useCatalog'
 
-const primary = 'rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-50'
 const fa = n => Number(n).toLocaleString('fa-IR')
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
 const notices = {
@@ -21,7 +21,7 @@ function ActionForm({ action, send, pending, label, children }) {
     <fieldset className="min-w-0 space-y-4" disabled={!!pending}>
       {children}
       <FieldError name="__all__"/>
-      <button className={primary}>{pending === action ? <ThreeDot inverse label="در حال ارسال"/> : label}</button>
+      <button className="btn-primary">{pending === action ? <ThreeDot inverse label="در حال ارسال"/> : label}</button>
     </fieldset>
   </ValidatedForm>
 }
@@ -167,9 +167,13 @@ export default function ProjectWorkspace({ id }) {
     }
   }
 
+  const confirm = useConfirm()
   async function send(action, form, setErrors) {
     if (pending) return
-    if (action === 'approve' && !window.confirm('با تأیید این نسخه پروژه تکمیل می‌شود. ادامه می‌دهید؟')) return
+    if (action === 'approve' && !await confirm({
+      title: 'تأیید نهایی تحویل', action: 'تأیید و تکمیل پروژه',
+      message: 'با تأیید این نسخه، پروژه تکمیل می‌شود و دیگر امکان درخواست اصلاح وجود ندارد.',
+    })) return
     const body = new FormData(form)
     body.set('action', action)
     setPending(action)
@@ -209,8 +213,8 @@ export default function ProjectWorkspace({ id }) {
         <a className="account-link" href="/dashboard/?tab=in_progress">بازگشت به داشبورد ←</a>
       </div>
     </div>
-    {notice && <p role="status" className="text-teal-800">{notice}</p>}
-    {warning && <p role="alert" className="field-error">{warning}</p>}
+    {notice && <p role="status" className="feedback-success">{notice}</p>}
+    {warning && <p role="alert" className="feedback-error">{warning}</p>}
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0 space-y-5">
         <Details data={data}/>

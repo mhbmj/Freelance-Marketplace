@@ -21,7 +21,7 @@ export default function Home() {
                 <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
               </svg>
               <input aria-label="جست‌وجوی پروژه" name="q" maxLength={200} type="search" placeholder="عنوان یا مهارت" className="min-w-0 flex-1 p-1 text-sm sm:text-base"/>
-              <button className="shrink-0 rounded-xl bg-brand px-3 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-7">جست‌وجو</button>
+              <button className="btn-primary shrink-0 px-3 sm:px-7">جست‌وجو</button>
             </form>
             <div id="categories" className="mt-5 flex scroll-mt-24 flex-wrap items-center gap-2 text-sm">
               <span className="me-1 text-slate-600">دسته‌بندی‌ها</span>
@@ -39,7 +39,7 @@ export default function Home() {
           <h2 className="text-lg font-extrabold md:text-2xl">تازه‌ترین پروژه‌ها</h2>
           <a href="/projects/" className="py-2 text-sm font-bold text-brand hover:underline">مشاهده همه ←</a>
         </div>
-        {projects.error ? <p role="alert">پروژه‌ها بارگذاری نشدن. <a className="text-brand underline" href="/">تلاش دوباره</a></p>
+        {projects.error ? <p role="alert" className="feedback-error">پروژه‌ها بارگذاری نشدن. <a className="text-brand underline" href="/">تلاش دوباره</a></p>
           : !projects.data ? <div><ThreeDot label="در حال دریافت پروژه‌ها…"/></div>
           : !projects.data.count ? <p>هنوز پروژه‌ای ثبت نشده.</p>
           : <ul className="grid gap-4 md:grid-cols-3">

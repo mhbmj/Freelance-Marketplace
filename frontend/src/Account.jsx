@@ -47,7 +47,7 @@ function AccountOverview({ comingSoon, token, needsRole }) {
         </div>)}
       </dl>
     </>}
-    <a className="block rounded-xl bg-brand px-4 py-3 text-center font-bold text-white hover:bg-pink-800"
+    <a className="btn-primary w-full"
       href={needsRole ? '/select-role/' : '/dashboard/'}>{needsRole ? 'تکمیل حساب کاربری' : 'ورود به داشبورد'}</a>
     <div className="flex flex-wrap items-center justify-between gap-x-4">
       {comingSoon ? <a className="account-link" href="/welcome/">بازگشت به حساب کاربری</a>
@@ -87,12 +87,12 @@ function Recovery({ page, token }) {
       {!reset && <a className="account-link" href="/forgot-password/">درخواست دوباره</a>}
     </div>
   </div>
-  if (reset && (!uid || !key || link === 'invalid')) return <div role="alert">
+  if (reset && (!uid || !key || link === 'invalid')) return <div role="alert" className="feedback-error">
     <p>لینک بازیابی نامعتبر یا منقضی شده است.</p>
     <a className="account-link mt-3" href="/forgot-password/">درخواست لینک جدید ←</a>
   </div>
   if (reset && link === 'checking') return <ThreeDot label="در حال بررسی لینک بازیابی"/>
-  if (reset && link === 'error') return <p role="alert">بررسی لینک ممکن نشد. <button className="account-link" onClick={() => location.reload()}>تلاش دوباره</button></p>
+  if (reset && link === 'error') return <p role="alert" className="feedback-error">بررسی لینک ممکن نشد. <button className="account-link" onClick={() => location.reload()}>تلاش دوباره</button></p>
 
   return <AccountForm token={token} endpoint={page} submit={reset ? 'ذخیره رمز جدید' : 'ارسال لینک بازیابی'}
     onSaved={() => {
@@ -162,7 +162,7 @@ function PrivatePage({ page, user, token, django }) {
 }
 
 function Retry() {
-  return <p role="alert">دریافت اطلاعات ممکن نشد. <button className="account-link" onClick={() => location.reload()}>تلاش دوباره</button></p>
+  return <p role="alert" className="feedback-error">دریافت اطلاعات ممکن نشد. <button className="account-link" onClick={() => location.reload()}>تلاش دوباره</button></p>
 }
 
 export default function Account({ page, session, django }) {

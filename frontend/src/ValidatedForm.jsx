@@ -6,7 +6,7 @@ const Validation = createContext(null)
 export function FieldError({ name }) {
   const { errors, id } = useContext(Validation)
   const message = errors[name]?.[0]
-  return message ? <span id={id + name} role="alert" className="field-error">{message}</span> : null
+  return message ? <span id={id + name} role="alert" className={name === '__all__' ? 'feedback-error block' : 'field-error'}>{message}</span> : null
 }
 
 export function Control({ as: Tag = 'input', name, separateError, ...props }) {

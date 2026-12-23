@@ -1,3 +1,4 @@
+import { useConfirm } from './ConfirmDialog'
 import { dashboardModel, nextDelivery } from './dashboardModel'
 import ThreeDot from './ThreeDot'
 import useLiveSearch from './useLiveSearch'
@@ -8,7 +9,6 @@ const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: '
 const tabs = { my_projects: 'پروژه‌های من', in_progress: 'در حال انجام', proposals: 'پیشنهادهای من', products: 'محصولات' }
 const projectFilters = { all: 'همه', open: 'باز', submitted: 'تحویل‌شده', draft: 'پیش‌نویس', in_progress: 'در حال انجام', completed: 'تکمیل‌شده' }
 const proposalFilters = { active: 'فعال', pending: 'در انتظار', accepted: 'پذیرفته‌شده', inactive: 'غیرفعال', all: 'همه' }
-const button = 'rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-60'
 
 function Entry({ item, kind, submit, pending, owned }) {
   const bid = kind === 'proposals'
@@ -16,8 +16,13 @@ function Entry({ item, kind, submit, pending, owned }) {
   const path = '/projects/' + (bid ? item.projectId : item.id) + '/'
   const action = bid ? 'withdraw' : 'publish'
   const label = bid ? 'پس گرفتن پیشنهاد' : 'انتشار پروژه'
-  function confirmAction() {
-    if (window.confirm(label + ' برای «' + item.title + '» را تأیید می‌کنی؟')) {
+  const confirm = useConfirm()
+  async function confirmAction() {
+    if (await confirm({
+      title: label, action: label, danger: bid,
+      message: bid ? `پیشنهاد شما برای پروژهٔ «${item.title}» از فهرست پیشنهادهای فعال خارج می‌شود.`
+        : `پس از انتشار، فریلنسرها می‌توانند برای پروژهٔ «${item.title}» پیشنهاد بفرستند.`,
+    })) {
       submit(action, item.id, undefined, bid ? '/dashboard/?tab=proposals&subtab=inactive' : '/dashboard/?tab=my_projects&subtab=open')
     }
   }
@@ -36,9 +41,9 @@ function Entry({ item, kind, submit, pending, owned }) {
       {bid && item.duration != null && <span>مدت تخمینی · {fa(item.duration)} روز</span>}
     </div>
     <div className="flex flex-wrap items-center gap-4">
-      {(item.workspace || (bid && item.status === 'ACCEPTED')) && <a className={button} href={path + 'workspace/'}>ورود به فضای کاری</a>}
+      {(item.workspace || (bid && item.status === 'ACCEPTED')) && <a className="btn-primary" href={path + 'workspace/'}>ورود به فضای کاری</a>}
       {((own && item.status === 'DRAFT') || (bid && item.status === 'PENDING')) &&
-        <button disabled={!!pending} className={button} onClick={confirmAction}>
+        <button disabled={!!pending} className={bid ? 'btn-reject' : 'btn-primary'} onClick={confirmAction}>
           {pending === action + item.id ? <ThreeDot inverse/> : label}
         </button>}
       {own && ['OPEN', 'DRAFT'].includes(item.status) && <a className="text-sm font-bold" href={'/projects/' + item.id + '/edit/'}>ویرایش</a>}
@@ -128,8 +133,8 @@ export default function Workspace(props) {
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-xl font-extrabold sm:text-2xl">{employer ? 'داشبورد کارفرما' : 'داشبورد فریلنسر'}</h1>
-      {employer ? <a className={button} href="/projects/new/">＋ ثبت پروژه</a>
-        : <a className={button} href="/projects/">یافتن پروژه ←</a>}
+      {employer ? <a className="btn-primary" href="/projects/new/">＋ ثبت پروژه</a>
+        : <a className="btn-primary" href="/projects/">یافتن پروژه ←</a>}
     </div>
     {employer ? <EmployerOverview data={data} current={current}/> : <FreelancerOverview data={data} current={current}/>}
     <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
@@ -143,7 +148,7 @@ export default function Workspace(props) {
       {tab === 'products' ? <p className="p-8 text-center text-slate-600">مدیریت محصولات هنوز در دسترس نیست.</p> :
         <div className="p-5 sm:p-6">
           <input type="search" value={query} onChange={event => update('q', event.target.value)}
-            aria-label="جستجو در عنوان پروژه" placeholder="جستجو در عنوان پروژه…" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm"/>
+            aria-label="جستجو در عنوان پروژه" placeholder="جستجو در عنوان پروژه…" className="form-field w-full"/>
           <div className="my-4 flex flex-wrap gap-2">
             {Object.entries(filters).map(([key, label]) => <a key={key} href={linkTo(params, {tab, subtab:key})}
               aria-current={key === sub ? 'page' : undefined}
@@ -155,7 +160,7 @@ export default function Workspace(props) {
           {!entries.length && <div className="space-y-4 py-7 text-center text-sm text-slate-600">
             <p role="status">{query ? 'پروژه‌ای با این عنوان پیدا نشد.' : tab === 'proposals' ? 'در این بخش پیشنهادی نداری.' : 'در این بخش پروژه‌ای نداری.'}</p>
             {query ? <button className="account-link" onClick={() => update('q', '')}>حذف جستجو</button>
-              : tab === 'my_projects' || (employer && tab === 'in_progress') ? <a className={'inline-block ' + button} href="/projects/new/">ثبت پروژه جدید</a>
+              : tab === 'my_projects' || (employer && tab === 'in_progress') ? <a className="btn-primary" href="/projects/new/">ثبت پروژه جدید</a>
                 : <a className="account-link" href="/projects/">مشاهده پروژه‌های باز</a>}
           </div>}
         </div>}

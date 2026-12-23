@@ -135,7 +135,7 @@ export default function ProjectChat({ projectId, partner, token, initial, inbox 
         <FieldError name="__all__"/>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="hidden text-xs text-slate-500 lg:inline">خط جدید با <bdi>Shift + Enter</bdi></span>
-          <button type="submit" className="ms-auto rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-60">
+          <button type="submit" className="btn-primary ms-auto">
             {sending ? 'در حال ارسال…' : 'ارسال پیام'}
           </button>
         </div>

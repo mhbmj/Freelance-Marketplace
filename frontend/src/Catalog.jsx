@@ -6,7 +6,7 @@ import { catalogRoute, linkTo } from './catalogApi.js'
 
 const number = new Intl.NumberFormat('fa-IR')
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
-const field = 'min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm'
+const field = 'form-field'
 
 function Filters({ filters, update }) {
   const { data, error } = useCatalog('/api/categories/')
@@ -28,7 +28,7 @@ function Filters({ filters, update }) {
         <option value="HOURLY">ساعتی</option>
       </select>
       {!data && !error && <ThreeDot label="در حال دریافت دسته‌بندی‌ها"/>}
-      {error && <p className="col-span-full text-brand" role="alert">دریافت دسته‌بندی‌ها ممکن نشد. <a className="underline" href="">تلاش دوباره</a></p>}
+      {error && <p className="feedback-error col-span-full" role="alert">دریافت دسته‌بندی‌ها ممکن نشد. <a className="underline" href="">تلاش دوباره</a></p>}
     </form>
   )
 }
@@ -73,7 +73,7 @@ export default function Catalog() {
         <Filters filters={filters} update={update} />
       </>}
       {missing || error ? (
-        <div role="alert" className="my-10 space-y-4">
+        <div role="alert" className="feedback-error my-10 space-y-4">
           <p>{missing ? 'پروژه یا صفحه پیدا نشد.' : error.cause === 400 ? 'فیلترهای جست‌وجو معتبر نیستند.' : 'دریافت اطلاعات پروژه‌ها ممکن نشد.'}</p>
           <a href="/projects/" className="text-brand">همه پروژه‌ها</a>
           {!missing && <button className="ms-5 underline" onClick={() => window.location.reload()}>تلاش دوباره</button>}

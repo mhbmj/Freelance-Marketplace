@@ -1,3 +1,4 @@
+import SuccessNotice from './SuccessNotice'
 import Notifications from './Notifications'
 import Footer from './Footer'
 import ProjectWorkspace from './ProjectWorkspace'
@@ -143,7 +144,7 @@ function Navbar({ session, alerts, onAlerts }) {
           </div>}
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <a href="/projects/new/" aria-label="ثبت پروژه" title="ثبت پروژه" className="new-project flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 py-2.5 text-sm font-bold text-white hover:bg-pink-800 sm:px-4">
+          <a href="/projects/new/" aria-label="ثبت پروژه" title="ثبت پروژه" className="new-project btn-primary gap-1.5 px-2.5 sm:px-4">
             <svg className="hidden sm:block" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"/>
             </svg>
@@ -185,6 +186,7 @@ export default function App() {
           <h1 className="mb-4 text-xl font-bold">صفحه پیدا نشد.</h1>
           <a className="account-link" href="/">بازگشت به خانه</a>
         </main>}
+      <SuccessNotice/>
       <Footer logo={logo} isTerms={terms}/>
     </>
   )

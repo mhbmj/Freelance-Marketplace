@@ -5,7 +5,6 @@ import { linkTo } from './catalogApi'
 import useCatalog from './useCatalog'
 import useLiveSearch from './useLiveSearch'
 
-const primary = 'rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-pink-800 disabled:opacity-50'
 const fa = n => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 })
 
 function Invitation({ member, projects, session }) {
@@ -15,7 +14,7 @@ function Invitation({ member, projects, session }) {
   const [sent, setSent] = useState(false)
   if (member.self) return <a className="account-link" href="/profile/">ویرایش پروفایل</a>
   if (!session.data?.user) return <a className="account-link" href="/login/">ورود برای دعوت</a>
-  if (sent) return <span role="status" className="text-sm font-bold text-teal-800">دعوت ارسال شد</span>
+  if (sent) return <span role="status" className="feedback-success">دعوت ارسال شد</span>
 
   async function send(event) {
     event.preventDefault()
@@ -41,9 +40,9 @@ function Invitation({ member, projects, session }) {
   }
 
   return <>
-    <button className={primary} onClick={() => dialog.current.showModal()}>دعوت به همکاری</button>
+    <button className="btn-primary" onClick={() => dialog.current.showModal()}>دعوت به همکاری</button>
     <dialog ref={dialog} aria-label="دعوت به همکاری" onCancel={e => pending && e.preventDefault()}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl p-4 sm:p-6 text-right text-slate-900 backdrop:bg-slate-950/40">
+      className="ui-dialog">
       <ValidatedForm className="space-y-5 text-sm" onSubmit={send}>
         <h3 className="text-lg font-bold">دعوت از {member.name}</h3>
         {projects.length > 0 && <label className="block">پروژه
@@ -55,10 +54,10 @@ function Invitation({ member, projects, session }) {
         <label className="block">متن دعوت
           <Control as="textarea" className="account-input" name="message" rows={4} defaultValue="سلام، از شما برای همکاری دعوت می‌کنم." required/>
         </label>
-        {error && <p role="alert" className="text-brand">{error}</p>}
-        <div className="flex flex-wrap items-center gap-4">
-          <button disabled={pending} className={primary}>{pending ? <ThreeDot inverse label="در حال ارسال"/> : 'ارسال دعوت'}</button>
-          <button type="button" disabled={pending} onClick={() => dialog.current.close()}>انصراف</button>
+        {error && <p role="alert" className="feedback-error">{error}</p>}
+        <div className="dialog-actions">
+          <button disabled={pending} className="btn-primary">{pending ? <ThreeDot inverse label="در حال ارسال"/> : 'ارسال دعوت'}</button>
+          <button type="button" className="btn-secondary" disabled={pending} onClick={() => dialog.current.close()}>لغو</button>
         </div>
       </ValidatedForm>
     </dialog>
@@ -124,7 +123,7 @@ export default function Freelancers({ session, django, profileBase = '/users/' }
           aria-label="شهر" placeholder="شهر" maxLength={100} className="min-w-0 flex-1 py-3 focus-visible:outline-none"/>
       </label>
     </div>
-    {error ? <p role="alert" className="py-8">دریافت فهرست ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
+    {error ? <p role="alert" className="feedback-error my-6">دریافت فهرست ممکن نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : data && <>
         <div className="mb-4 mt-8 flex items-center justify-between gap-3 text-sm text-slate-600">
           <span role="status">{fa(data.count)} فریلنسر</span>
