@@ -117,8 +117,10 @@ CREATE TABLE proposals (
     bid_amount NUMERIC(12, 2) NOT NULL CHECK (bid_amount > 0),
     estimated_duration INT CHECK (estimated_duration IS NULL OR estimated_duration > 0),
     cover_letter TEXT NOT NULL,
+    shortlisted BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT shortlisted_requires_pending CHECK (NOT shortlisted OR status = 'PENDING'),
     UNIQUE (project_id, freelancer_id)
 );
 

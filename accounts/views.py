@@ -375,7 +375,7 @@ def project_edit_view(request, project_id):
 def withdraw_proposal_view(request, proposal_id):
     """انصراف فریلنسر از پیشنهاد در وضعیت Pending (بند ۷.۲)"""
     proposal = get_object_or_404(Proposal, id=proposal_id, freelancer=request.user)
-    if not Proposal.objects.filter(pk=proposal.pk, status='PENDING').update(status='WITHDRAWN'):
+    if not Proposal.objects.filter(pk=proposal.pk, status='PENDING').update(status='WITHDRAWN', shortlisted=False):
         messages.error(request, 'تنها پیشنهادهای در انتظار (Pending) قابل انصراف هستند.')
     else:
         messages.success(request, f'پیشنهاد شما برای پروژه «{proposal.project.title}» با موفقیت پس گرفته شد (انصراف).')
@@ -392,7 +392,12 @@ def review_proposal_view(request, proposal_id):
     except ValidationError as error:
         messages.error(request, error.messages[0])
     else:
-        messages.success(request, 'پیشنهاد پذیرفته شد و پروژه آغاز شد.' if action == 'accept' else 'پیشنهاد رد شد.')
+        messages.success(request, {
+            'accept': 'پیشنهاد پذیرفته شد و پروژه آغاز شد.',
+            'reject': 'پیشنهاد رد شد.',
+            'shortlist': 'به فهرست منتخب اضافه شد.',
+            'unshortlist': 'از فهرست منتخب حذف شد.',
+        }[action])
     return redirect('project_detail', project_id=proposal.project_id)
 
 

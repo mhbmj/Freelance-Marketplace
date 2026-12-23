@@ -38,6 +38,7 @@ def proposal_data(request, project):
             'name': bid.freelancer.full_name or bid.freelancer.username,
             'amount': bid.bid_amount, 'duration': bid.estimated_duration,
             'letter': bid.cover_letter, 'label': bid.get_status_display(),
+            **({'shortlisted': bid.shortlisted} if owner else {}),
         } for bid in visible],
     }
 
@@ -69,8 +70,8 @@ def project_proposals(request, pk):
 
 @transaction.atomic
 def decide_proposal(user, project_id, proposal_id, action):
-    if action not in ('accept', 'reject'):
-        raise ValidationError('پذیرش یا رد پیشنهاد را انتخاب کنید.', code='invalid')
+    if action not in ('accept', 'reject', 'shortlist', 'unshortlist'):
+        raise ValidationError('عملیات بررسی پیشنهاد معتبر نیست.', code='invalid')
     project = get_object_or_404(Project.objects.select_for_update(), pk=project_id, employer=user)
     if project.status != 'OPEN':
         raise ValidationError('پروژه دیگر باز نیست.')
@@ -78,12 +79,18 @@ def decide_proposal(user, project_id, proposal_id, action):
     if proposal.status != 'PENDING':
         raise ValidationError('فقط پیشنهادهای در انتظار قابل بررسی هستند.')
 
+    if action in ('shortlist', 'unshortlist'):
+        proposal.shortlisted = action == 'shortlist'
+        proposal.save(update_fields=['shortlisted'])
+        return project
+
+    proposal.shortlisted = False
     proposal.status = 'ACCEPTED' if action == 'accept' else 'REJECTED'
-    proposal.save(update_fields=['status'])
+    proposal.save(update_fields=['status', 'shortlisted'])
     if action == 'accept':
         project.status = 'IN_PROGRESS'
         project.save(update_fields=['status'])
-        project.proposals.filter(status='PENDING').update(status='REJECTED')
+        project.proposals.filter(status='PENDING').update(status='REJECTED', shortlisted=False)
         Message.objects.create(
             project=project,
             sender=user,

@@ -396,6 +396,7 @@ class Proposal(models.Model):
     bid_amount = models.DecimalField('مبلغ پیشنهادی', max_digits=12, decimal_places=2)
     estimated_duration = models.IntegerField('مدت تخمینی (روز/ساعت)', blank=True, null=True)
     cover_letter = models.TextField('متن پیشنهاد')
+    shortlisted = models.BooleanField('منتخب کارفرما', default=False)
     status = models.CharField('وضعیت', max_length=20, choices=STATUS_CHOICES, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -403,6 +404,12 @@ class Proposal(models.Model):
         verbose_name = 'پیشنهاد'
         verbose_name_plural = 'پیشنهادها'
         db_table = 'proposals'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(shortlisted=False) | models.Q(status='PENDING'),
+                name='shortlisted_requires_pending',
+            ),
+        ]
         unique_together = ('project', 'freelancer')
 
     def __str__(self):

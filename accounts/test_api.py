@@ -112,6 +112,75 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.get(draft).status_code, 404)
         self.assertFalse(self.project.proposals.exists())
 
+    def test_shortlist_is_private_persistent_and_project_specific(self):
+        worker = User.objects.create(username='worker', email='worker@example.org', role='FREELANCER')
+        other = User.objects.create(username='second', email='second@example.org', role='FREELANCER')
+        bid = self.project.proposals.create(freelancer=worker, bid_amount=1500)
+        second = self.project.proposals.create(freelancer=other, bid_amount=1800)
+        self.draft.status = 'OPEN'
+        self.draft.save()
+        unrelated = self.draft.proposals.create(freelancer=worker, bid_amount=2200)
+        base = f'/api/projects/{self.project.pk}/proposals/'
+        url = f'{base}{bid.pk}/review/'
+        self.client.force_login(self.project.employer)
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, {'action': 'shortlist'}).status_code, 200)
+        results = self.client.get(base).json()['results']
+        self.assertEqual([row['id'] for row in results if row['shortlisted']], [bid.pk])
+        self.assertTrue(all(row['status'] == 'PENDING' for row in results))
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.status, 'OPEN')
+        self.assertFalse(self.project.messages.exists())
+        unrelated.refresh_from_db()
+        self.assertFalse(unrelated.shortlisted)
+        self.client.post(f'{base}{second.pk}/review/', {'action': 'shortlist'})
+        owned = self.client.get('/api/dashboard/').json()['my_projects']
+        self.assertEqual({p['id']: p['shortlistedCount'] for p in owned}, {self.project.pk: 2, self.draft.pk: 0})
+        self.client.force_login(worker)
+        self.assertNotIn('shortlisted', self.client.get(base).json()['results'][0])
+        self.assertNotIn('shortlistedCount', self.client.get('/api/dashboard/').json()['explore'][0])
+        self.client.force_login(self.project.employer)
+        self.client.post(url, {'action': 'unshortlist'})
+        bid.refresh_from_db()
+        self.assertFalse(bid.shortlisted)
+        self.assertEqual(bid.status, 'PENDING')
+
+    def test_shortlist_permissions_and_stale_bids(self):
+        worker = User.objects.create(username='worker', email='worker@example.org')
+        bid = self.project.proposals.create(freelancer=worker, bid_amount=1500)
+        url = f'/api/projects/{self.project.pk}/proposals/{bid.pk}/review/'
+        body = {'action': 'shortlist'}
+        self.assertEqual(self.client.post(url, body).status_code, 401)
+        self.client.force_login(worker)
+        self.assertEqual(self.client.post(url, body).status_code, 404)
+        self.client.force_login(self.project.employer)
+        self.assertEqual(self.client.post(url.replace(f'projects/{self.project.pk}', f'projects/{self.draft.pk}'),
+                                          body).status_code, 409)
+        self.project.status = 'COMPLETED'
+        self.project.save()
+        self.assertEqual(self.client.post(url, body).status_code, 409)
+        self.project.status = 'OPEN'
+        self.project.save()
+        bid.status = 'WITHDRAWN'
+        bid.save()
+        self.assertEqual(self.client.post(url, body).status_code, 409)
+        bid.refresh_from_db()
+        self.assertFalse(bid.shortlisted)
+
+    def test_shortlist_cleared_on_withdrawal_and_review(self):
+        bids = []
+        for i in range(4):
+            person = User.objects.create(username=f'user{i}', email=f'u{i}@example.org')
+            bids.append(self.project.proposals.create(freelancer=person, bid_amount=1500, shortlisted=True))
+        self.client.force_login(bids[0].freelancer)
+        response = self.client.post('/api/dashboard/', {'action': 'withdraw', 'id': bids[0].pk})
+        self.assertEqual(response.status_code, 200)
+        self.client.force_login(self.project.employer)
+        for bid, action in zip(bids[1:3], ('reject', 'accept')):
+            url = f'/api/projects/{self.project.pk}/proposals/{bid.pk}/review/'
+            self.assertEqual(self.client.post(url, {'action': action}).status_code, 200)
+        self.assertFalse(self.project.proposals.filter(shortlisted=True).exists())
+
     def test_owner_review(self):
         bids = []
         for i in range(4):

@@ -51,7 +51,12 @@ def workspace(user):
     ).order_by('-updated_at')
     proposals = Proposal.objects.filter(freelancer=user).select_related('project').order_by('-created_at')
     return {
-        'my_projects': [project_data(p) for p in projects.filter(employer=user)],
+        'my_projects': [
+            {**project_data(p), 'shortlistedCount': p.shortlisted_count}
+            for p in projects.filter(employer=user).annotate(
+                shortlisted_count=Count('proposals', filter=Q(proposals__shortlisted=True)),
+            )
+        ],
         'in_progress': [project_data(p) for p in current],
         'explore': [project_data(p) for p in projects.filter(status='OPEN').exclude(employer=user)[:6]],
         'proposals': [{
@@ -137,7 +142,7 @@ def update(request):
     if action == 'publish':
         changed = Project.objects.filter(pk=pk, employer=user, status='DRAFT').update(status='OPEN')
     elif action == 'withdraw':
-        changed = Proposal.objects.filter(pk=pk, freelancer=user, status='PENDING').update(status='WITHDRAWN')
+        changed = Proposal.objects.filter(pk=pk, freelancer=user, status='PENDING').update(status='WITHDRAWN', shortlisted=False)
     elif action == 'read':
         changed = Message.objects.filter(pk=pk, receiver=user).update(is_read=True)
     elif action == 'reply':

@@ -35,6 +35,8 @@ function Entry({ item, kind, submit, pending, owned }) {
     <p className="whitespace-pre-line text-sm leading-7 text-slate-600">{bid ? item.letter : item.description}</p>
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
       {own && <span>{fa(item.bids)} پیشنهاد</span>}
+      {own && item.status === 'OPEN' && item.shortlistedCount > 0 &&
+        <a className="account-link" href={path + '?shortlist=1#shortlist'}>{fa(item.shortlistedCount)} فریلنسر منتخب ←</a>}
       {!own && !bid && !owned && <a className="hover:text-brand" href={'/users/' + item.employerId + '/'}>کارفرما · {item.employer}</a>}
       {item.created && <span>ثبت · {date.format(new Date(item.created))}</span>}
       {item.deadline && <span>مهلت · {date.format(new Date(item.deadline))}</span>}
