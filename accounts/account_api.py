@@ -4,13 +4,14 @@ from django import forms
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.urls import path
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import RoleSelectionForm
-from .models import Category, Education, Portfolio, Project, Skill, UserProfile, UserSkill, WorkExperience
-from .views import forgot_password_view, reset_password_confirm_view
+from .models import Category, Certificate, Education, Portfolio, Project, Skill, UserProfile, UserSkill, WorkExperience
+from .views import certificate_data, forgot_password_view, reset_password_confirm_view
 
 
 @never_cache
@@ -52,6 +53,57 @@ class CategoriesForm(forms.Form):
     categories = forms.ModelMultipleChoiceField(queryset=Category.objects.all())
 
 
+class CertificateForm(forms.ModelForm):
+    issue_date = forms.DateField(input_formats=['%Y-%m-%d'], error_messages={
+        'required': 'تاریخ صدور را انتخاب کنید.',
+        'invalid': 'تاریخ صدور معتبر نیست.',
+    })
+    credential_url = forms.CharField(required=False, max_length=255, error_messages={
+        'max_length': 'لینک گواهینامه حداکثر ۲۵۵ کاراکتر است.',
+    })
+
+    class Meta:
+        model = Certificate
+        fields = ('title', 'issuing_organization', 'issue_date', 'credential_url')
+        error_messages = {
+            'title': {'required': 'عنوان گواهینامه را وارد کنید.', 'max_length': 'حداکثر ۱۵۰ کاراکتر وارد کنید.'},
+            'issuing_organization': {'required': 'نام صادرکننده را وارد کنید.', 'max_length': 'حداکثر ۱۵۰ کاراکتر وارد کنید.'},
+            'credential_url': {'invalid': 'لینک کامل و معتبر گواهینامه را وارد کنید.'},
+        }
+
+    def clean_issue_date(self):
+        date = self.cleaned_data['issue_date']
+        if date > timezone.localdate():
+            raise forms.ValidationError('تاریخ صدور نمی‌تواند در آینده باشد.')
+        return date
+
+    def clean_credential_url(self):
+        url = self.cleaned_data['credential_url']
+        if url and not url.lower().startswith(('http://', 'https://')):
+            raise forms.ValidationError('لینک کامل را با https:// یا http:// وارد کنید.')
+        return url
+
+
+@transaction.atomic
+def save_certificate(request, action):
+    record = None
+    if action != 'certificate':
+        key = request.POST.get('id', '')
+        if key.isascii() and key.isdecimal() and len(key) <= 19 and int(key) < 2**63:
+            record = request.user.certificates.select_for_update().filter(pk=key).first()
+        if not record:
+            return JsonResponse({'errors': {'__all__': ['گواهینامه در دسترس نیست.']}}, status=404)
+    if action == 'delete_certificate':
+        record.delete()
+    else:
+        form = CertificateForm(request.POST, instance=record)
+        if not form.is_valid():
+            return errors(form)
+        form.instance.user = request.user
+        form.save()
+    return JsonResponse({'saved': True, 'certificates': certificate_data(request.user)})
+
+
 class SkillsForm(forms.Form):
     skills = forms.ModelMultipleChoiceField(queryset=Skill.objects.all())
 
@@ -80,7 +132,8 @@ def profile_data(request):
         'name': f'{user.first_name} {user.last_name}'.strip(),
         'bio': profile.bio, 'professional_title': profile.professional_title,
         'location': profile.location, 'avatar': profile.avatar.url if profile.avatar else None,
-        'percent': percent, 'skills': skills,
+        'percent': percent, 'skills': skills, 'userId': user.pk,
+        'certificates': certificate_data(user), 'today': timezone.localdate(),
         'categories': [int(i) for i in request.session.get('selected_categories', []) if str(i).isdecimal()],
         'categoryOptions': list(Category.objects.order_by('id').values('id', 'name')),
         'skillOptions': list(Skill.objects.order_by('name').values('id', 'name')),
@@ -145,6 +198,8 @@ def profile(request):
             return JsonResponse({'errors': {'avatar': [
                 'ذخیره عکس روی سرور ممکن نشد. تغییر عکس را لغو کن و دوباره اطلاعات را ذخیره کن.'
             ]}}, status=503)
+    elif action in ('certificate', 'edit_certificate', 'delete_certificate'):
+        return save_certificate(request, action)
     elif action in record_forms:
         form = record_forms[action](request.POST, request.FILES)
         if not form.is_valid():

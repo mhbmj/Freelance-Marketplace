@@ -21,6 +21,36 @@ class AccountTests(TestCase):
     def post(self, action, **data):
         return self.client.post('/api/auth/profile/', {'action': action, **data}, HTTP_X_CSRFTOKEN=self.token)
 
+    def test_certificate_lifecycle_and_ownership(self):
+        self.client.force_login(self.user)
+        fields = dict(title='Design', issuing_organization='Institute', issue_date='2024-01-03',
+                      credential_url='https://example.org/cert')
+        self.assertEqual(self.post('certificate', **fields).status_code, 200)
+        row = self.client.get('/api/auth/profile/').json()['certificates'][0]
+        self.assertEqual(row, {'id': row['id'], **fields})
+        url = f'/api/users/{self.user.pk}/'
+        self.assertEqual(Client().get(url).json()['certificates'], [row])
+        other = User.objects.create_user(email='other@example.org')
+        self.client.force_login(other)
+        for action in ('edit_certificate', 'delete_certificate'):
+            self.assertEqual(self.post(action, id=row['id'], **fields).status_code, 404)
+        self.client.force_login(self.user)
+        fields.update(title='UX', credential_url='')
+        self.assertEqual(self.post('edit_certificate', id=row['id'], **fields).status_code, 200)
+        self.assertEqual(Client().get(url).json()['certificates'][0]['title'], 'UX')
+        self.assertEqual(self.post('delete_certificate', id=row['id']).status_code, 200)
+        self.assertEqual(Client().get(url).json()['certificates'], [])
+
+    def test_certificate_validation(self):
+        self.client.force_login(self.user)
+        result = self.post('certificate', title=' ', issuing_organization='', issue_date='2999-01-01',
+                           credential_url='javascript:alert(1)')
+        self.assertEqual(set(result.json()['errors']), {'title', 'issuing_organization', 'issue_date', 'credential_url'})
+        result = self.post('certificate', title='Course', issuing_organization='Uni', issue_date='2023-02-29',
+                           credential_url='https://')
+        self.assertEqual(set(result.json()['errors']), {'issue_date', 'credential_url'})
+        self.assertFalse(self.user.certificates.exists())
+
     def test_guest_and_csrf(self):
         self.assertEqual(self.client.get('/api/auth/profile/').status_code, 401)
         self.assertEqual(self.post('profile').status_code, 401)

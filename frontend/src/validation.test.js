@@ -31,6 +31,12 @@ test('duration accepts optional whole positive days', () => {
   for (const value of ['', '۱', '365']) assert.equal(check('estimated_duration', value), '')
 })
 
+test('certificate date and credential links', () => {
+  assert.match(check('issue_date', '2999-01-01', { validity: { rangeOverflow: true } }), /آینده/)
+  assert.ok(check('credential_url', 'ftp://example.com', { type: 'url' }))
+  assert.equal(check('credential_url', '', { type: 'url' }), '')
+})
+
 test('required, related and optional form fields give specific errors', () => {
   assert.match(check('title', '  ', { required: true }), /الزامی/)
   assert.match(check('max_price', '2000', {}, { min_price: { value: '3000' } }), /حداقل/)

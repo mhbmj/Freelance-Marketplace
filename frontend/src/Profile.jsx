@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Control, FieldError } from './ValidatedForm'
+import { Certificates } from './Certificates'
 import AccountForm from './AccountForm'
 
 const sections = {
@@ -164,8 +165,12 @@ export default function Profile({ data, user, token, django }) {
     <div className="min-w-0 space-y-3">
       <div className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-sm">
         {Object.keys(sections).map(kind => <Records key={kind} kind={kind} token={token} records={data[kind]}/>)}
+        <Certificates initial={data.certificates} today={data.today} token={token}/>
       </div>
-      <a className="account-link" href="/dashboard/?tab=my_projects">مشاهده پروژه‌های من در داشبورد ←</a>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a className="account-link" href={'/users/' + data.userId + '/'} target="_blank" rel="noopener noreferrer">مشاهده پروفایل عمومی ↗</a>
+        <a className="account-link" href="/dashboard/?tab=my_projects">پروژه‌های من در داشبورد ←</a>
+      </div>
     </div>
   </div>
 }

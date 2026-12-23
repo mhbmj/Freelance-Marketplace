@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Certificate } from './Certificates'
 import ThreeDot from './ThreeDot'
 import useCatalog from './useCatalog'
 
@@ -54,7 +55,8 @@ export default function PublicProfile({ id, django }) {
           {data.title && <p className="mt-3 font-bold">{data.title}</p>}
           {data.location && <p className="mt-1 text-sm text-slate-600">{data.location}</p>}
           <dl className="my-5 space-y-3 border-y py-4 text-sm">
-            <div className="flex justify-between"><dt>پروژه‌های تکمیل‌شده</dt><dd className="font-bold">{fa(data.completed)}</dd></div>
+            <div className="flex justify-between"><dt>پروژه‌های تکمیل‌شده</dt><dd className="font-bold">{data.completed
+              ? <a href="#completed" className="account-link" aria-label="مشاهده پروژه‌های تکمیل‌شده">{fa(data.completed)}</a> : '۰'}</dd></div>
             <div className="flex justify-between"><dt>امتیاز</dt><dd>{data.rating
               ? <><span className="text-amber-600">★</span> {fa(data.rating)} از ۵</> : 'بدون امتیاز'}</dd></div>
           </dl>
@@ -88,10 +90,15 @@ export default function PublicProfile({ id, django }) {
         <History title="سوابق کاری" records={data.experience}/>
         <History title="تحصیلات" records={data.education}/>
         {data.certificates.length > 0 && <Section title="گواهینامه‌ها">
-          {data.certificates.map(item => <article key={item.id}>
-            <h3 className="font-bold">{item.title}</h3>
-            <p>{item.issuing_organization} · {date.format(new Date(item.issue_date))}</p>
-          </article>)}
+          {data.certificates.map(item => <Certificate key={item.id} item={item}/>)}
+        </Section>}
+        {data.completedProjects.length > 0 && <Section title="پروژه‌های تکمیل‌شده" id="completed">
+          <ul className="divide-y divide-slate-100">
+            {data.completedProjects.map(project => <li key={project.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
+              <strong className="min-w-0 text-slate-900">{project.title}</strong>
+              <span className="shrink-0 rounded-lg bg-slate-50 px-3 text-xs leading-7">{project.asEmployer ? 'کارفرما' : 'فریلنسر'}</span>
+            </li>)}
+          </ul>
         </Section>}
         <Section title={'نظرات (' + fa(data.reviews.length) + ')'}>
           {!data.reviews.length && <p>هنوز نظری ثبت نشده.</p>}

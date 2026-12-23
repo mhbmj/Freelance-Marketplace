@@ -662,21 +662,38 @@ def open_received_message(request, message_id):
     return redirect(f"{reverse('dashboard')}?section=messages&conversation={conversation}#messages-detail-box")
 
 
+def certificate_data(member):
+    rows = member.certificates.order_by('-issue_date', '-pk').values(
+        'id', 'title', 'issuing_organization', 'issue_date', 'credential_url',
+    )
+    for row in rows:
+        if not (row['credential_url'] or '').lower().startswith(('https://', 'http://')):
+            row['credential_url'] = None
+    return list(rows)
+
+
 @require_http_methods(['GET', 'HEAD'])
 def public_profile_view(request, user_id, *, react=False):
     if user_id > 2**63 - 1:
         return HttpResponse(status=404)
     member = get_object_or_404(User.objects.select_related('userprofile'), pk=user_id, status='ACTIVE')
     reviews = member.received_reviews.select_related('author', 'project')
+    completed = Project.objects.filter(status='COMPLETED').filter(
+        Q(employer=member) | Exists(Proposal.objects.filter(
+            project_id=OuterRef('pk'), freelancer=member, status='ACCEPTED',
+        ))
+    ).order_by('-updated_at', '-pk')
+    projects = [
+        {'id': p.pk, 'title': p.title, 'asEmployer': p.employer_id == member.pk}
+        for p in completed.only('title', 'employer_id')
+    ] if react else []
     context = {
         'member': member,
         'member_reviews': reviews,
         'average_rating': reviews.aggregate(average=Avg('rating'))['average'],
         'member_profile': getattr(member, 'userprofile', None),
         'member_skills': UserSkill.objects.filter(user=member).select_related('skill').order_by('skill__name'),
-        'completed_count': Project.objects.filter(status='COMPLETED').filter(
-            Q(employer=member) | Q(proposals__freelancer=member, proposals__status='ACCEPTED')
-        ).distinct().count(),
+        'completed_count': len(projects) if react else completed.count(),
     }
 
     if not react:
@@ -690,10 +707,11 @@ def public_profile_view(request, user_id, *, react=False):
         'title': profile.professional_title if profile else '',
         'location': profile.location if profile else '', 'bio': profile.bio if profile else '',
         'skills': [link.skill.name for link in context['member_skills']],
+        'completedProjects': projects,
         'completed': context['completed_count'], 'rating': context['average_rating'],
         'experience': list(member.work_experiences.values('title', 'company', *history)),
         'education': list(member.educations.values('degree', 'institution', *history)),
-        'certificates': list(member.certificates.values('id', 'title', 'issuing_organization', 'issue_date')),
+        'certificates': certificate_data(member),
         'portfolio': [{
             'id': item.pk, 'title': item.title, 'role': item.user_role,
             'description': item.description, 'skills': item.skills,

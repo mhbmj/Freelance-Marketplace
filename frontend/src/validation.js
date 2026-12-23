@@ -21,6 +21,8 @@ export function fieldError(field, fields) {
   if (type === 'radio') return required && !read(name) ? 'یکی از گزینه‌ها را انتخاب کنید.' : ''
   if (name === 'terms' && value.length > 4000) return 'متن قرارداد حداکثر ۴٬۰۰۰ کاراکتر است.'
   if (name === 'amount' || name === 'bid_amount' || name === 'budget') return amountError(value)
+  if (name === 'issue_date' && validity.rangeOverflow) return 'تاریخ صدور نمی‌تواند در آینده باشد.'
+  if (name === 'issue_date' && validity.badInput) return 'تاریخ صدور معتبر نیست.'
   if (validity.badInput) return 'یک عدد معتبر وارد کنید.'
   if (name === 'result_url' && !value && !fields.namedItem('attachment')?.files.length) return 'لینک خروجی را وارد کنید یا فایل تحویل را پیوست کنید.'
   if (name === 'content' && !value && !fields.namedItem('attachment')?.files.length) return 'متن پیام را بنویسید یا یک فایل پیوست کنید.'
