@@ -34,21 +34,21 @@ function Sidebar({ data, user, django, alerts }) {
       <a href="/profile/" className="mt-3 flex justify-between text-sm lg:mt-5"><span>تکمیل پروفایل</span><strong>{data.percent.toLocaleString('fa-IR')}٪</strong></a>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className={'h-full rounded-full ' + (employer ? 'bg-brand' : 'bg-teal-600')} style={{width: data.percent + '%'}}/></div>
     </div>
-    <nav aria-label="بخش‌های داشبورد" className="grid grid-cols-2 gap-1 p-2 sm:grid-cols-4 lg:grid-cols-1 lg:p-3">
+    <nav aria-label="بخش‌های داشبورد" className="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-4 lg:grid-cols-1 lg:p-3">
       {navigation.map(([key, title, icon]) => <a key={key} href={'/dashboard/?section=' + key}
         aria-current={section === key ? 'page' : undefined}
-        className={'flex items-center gap-1.5 rounded-xl px-2 py-3 text-xs sm:text-sm lg:px-4 ' + (section === key ? 'bg-pink-50 font-bold text-brand' : 'hover:bg-slate-50')}>
+        className={'flex min-h-11 items-center gap-1.5 rounded-xl px-1.5 py-2 text-xs sm:px-2 sm:py-3 sm:text-sm lg:px-4 ' + (section === key ? 'bg-pink-50 font-bold text-brand' : 'hover:bg-slate-50')}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg>
         {key === 'workspace' ? (employer ? 'مدیریت پروژه‌ها' : 'میز کار') : title}
         {badges[key] > 0 && <span className="ms-auto rounded-full bg-brand px-2 py-0.5 text-xs text-white">{badges[key].toLocaleString('fa-IR')}</span>}
       </a>)}
     </nav>
-    {employer ? <div className="hidden border-t px-5 py-4 text-sm lg:grid lg:gap-4">
-      <strong>دسترسی سریع</strong>
+    {employer ? <div className="flex flex-wrap gap-x-4 gap-y-2 border-t px-4 py-3 text-xs sm:text-sm lg:grid lg:gap-4 lg:px-5 lg:py-4">
+      <strong className="hidden lg:block">دسترسی سریع</strong>
       <a className="hover:text-brand" href="/freelancers/">جستجوی فریلنسر</a>
       <a className="hover:text-brand" href="/dashboard/?tab=my_projects&subtab=draft">پیش‌نویس پروژه‌ها</a>
       <a className="hover:text-brand" href="/profile/">ویرایش پروفایل</a>
-    </div> : <div className="hidden border-t px-5 py-5 lg:block">
+    </div> : <div className="border-t px-4 py-2 text-sm lg:px-5 lg:py-5">
       <div className="flex items-center justify-between lg:mb-3"><strong>مهارت‌های من</strong><a className="account-link" href="/onboarding/skills/">ویرایش</a></div>
       <div className="hidden flex-wrap gap-2 text-sm lg:flex">{data.skills.map(skill => <a className="rounded-lg bg-slate-100 px-2 py-1 hover:text-brand" key={skill} href={'/projects/?q=' + encodeURIComponent(skill)}>{skill}</a>)}</div>
     </div>}
@@ -105,7 +105,7 @@ export default function Dashboard({ session, django, alerts }) {
     setPending('')
   }
   const props = { data, django, pending, submit, token: session.data?.csrfToken }
-  return <main className="site-width py-6 [overflow-wrap:anywhere] sm:py-10">
+  return <main className="site-width py-4 [overflow-wrap:anywhere] sm:py-10">
     {error?.cause === 401 || (session.data && !user) ? <a href="/login/" className="account-link">برای مشاهده داشبورد وارد شو ←</a>
       : session.error || error ? <p role="alert">داشبورد بارگذاری نشد. <a className="account-link" href="">تلاش دوباره</a></p>
       : !data ? <div className="py-16 text-center"><ThreeDot label="در حال دریافت داشبورد"/></div>

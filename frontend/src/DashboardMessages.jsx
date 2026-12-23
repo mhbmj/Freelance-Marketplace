@@ -71,12 +71,14 @@ export function Inbox(props) {
     <h1 className="mb-5 text-2xl font-extrabold">پیام‌ها</h1>
     {!active ? <p className="account-panel">هنوز گفت‌وگویی نداری.</p> :
       <div className="grid grid-cols-1 overflow-hidden rounded-3xl border bg-white shadow-sm md:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav className="max-h-48 divide-y overflow-auto border-b md:max-h-[70vh] md:border-b-0 md:border-e" aria-label="گفت‌وگوها">
+        <nav className="max-h-36 divide-y sm:max-h-48 overflow-auto border-b md:max-h-[70vh] md:border-b-0 md:border-e" aria-label="گفت‌وگوها">
           {data.threads.map(t => <a key={t.key} href={'/dashboard/?section=messages&conversation=' + t.key}
             aria-current={t.key === active.key ? 'page' : undefined}
-            className={'block space-y-1 p-4 text-sm ' + (t.key === active.key ? 'bg-pink-50' : 'hover:bg-slate-50')}>
-            <strong>{t.partner}</strong>
-            {t.unread > 0 && <span className="ms-2 rounded-full bg-brand px-2 text-xs text-white">{t.unread.toLocaleString('fa-IR')}</span>}
+            className={'block space-y-1 px-4 py-3 text-sm ' + (t.key === active.key ? 'bg-pink-50' : 'hover:bg-slate-50')}>
+            <div className="flex items-center gap-2">
+              <strong className="min-w-0 truncate">{t.partner}</strong>
+              {t.unread > 0 && <span className="shrink-0 rounded-full bg-brand px-2 text-xs text-white">{t.unread.toLocaleString('fa-IR')}</span>}
+            </div>
             <p className="truncate text-slate-600">{t.project || t.preview}</p>
           </a>)}
         </nav>

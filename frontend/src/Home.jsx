@@ -10,8 +10,8 @@ export default function Home() {
   return (
     <main>
       <section className="hero">
-        <div className="site-width grid items-center gap-6 py-10 md:grid-cols-[1.1fr_1fr] md:py-12 lg:gap-12">
-          <div>
+        <div className="site-width grid grid-cols-1 items-center gap-6 py-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:py-12 lg:gap-12">
+          <div className="min-w-0">
             <h1 className="text-[clamp(1.85rem,3.35vw,3rem)] font-extrabold leading-[1.55]">
               پروژه بعدی‌ات رو<br/>همین‌جا پیدا کن
             </h1>
@@ -21,12 +21,12 @@ export default function Home() {
                 <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
               </svg>
               <input aria-label="جست‌وجوی پروژه" name="q" maxLength={200} type="search" placeholder="عنوان یا مهارت" className="min-w-0 flex-1 p-1 text-sm sm:text-base"/>
-              <button className="rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-7">جست‌وجو</button>
+              <button className="shrink-0 rounded-xl bg-brand px-3 py-3 text-sm font-bold text-white hover:bg-pink-800 sm:px-7">جست‌وجو</button>
             </form>
             <div id="categories" className="mt-5 flex scroll-mt-24 flex-wrap items-center gap-2 text-sm">
               <span className="me-1 text-slate-600">دسته‌بندی‌ها</span>
               {!categories.data && !categories.error && <ThreeDot label="در حال دریافت دسته‌بندی‌ها"/>}
-              {categories.data?.map(item => <a key={item.id} className="rounded-full border border-pink-200 bg-white/80 px-3 py-2 hover:border-brand hover:text-brand"
+              {categories.data?.map(item => <a key={item.id} className="max-w-full rounded-full border border-pink-200 bg-white/80 px-3 py-2 hover:border-brand hover:text-brand"
                 href={'/projects/?category=' + item.id}>{item.name}</a>)}
               <a className="account-link" href="/categories/">همه دسته‌بندی‌ها و مهارت‌ها ←</a>
             </div>
@@ -35,7 +35,7 @@ export default function Home() {
         </div>
       </section>
       <section className="site-width py-9 md:py-12">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-extrabold md:text-2xl">تازه‌ترین پروژه‌ها</h2>
           <a href="/projects/" className="py-2 text-sm font-bold text-brand hover:underline">مشاهده همه ←</a>
         </div>

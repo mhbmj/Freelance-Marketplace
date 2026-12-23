@@ -43,7 +43,7 @@ function Invitation({ member, projects, session }) {
   return <>
     <button className={primary} onClick={() => dialog.current.showModal()}>دعوت به همکاری</button>
     <dialog ref={dialog} aria-label="دعوت به همکاری" onCancel={e => pending && e.preventDefault()}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl p-6 text-right text-slate-900 backdrop:bg-slate-950/40">
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-3xl p-4 sm:p-6 text-right text-slate-900 backdrop:bg-slate-950/40">
       <ValidatedForm className="space-y-5 text-sm" onSubmit={send}>
         <h3 className="text-lg font-bold">دعوت از {member.name}</h3>
         {projects.length > 0 && <label className="block">پروژه
@@ -56,7 +56,7 @@ function Invitation({ member, projects, session }) {
           <Control as="textarea" className="account-input" name="message" rows={4} defaultValue="سلام، از شما برای همکاری دعوت می‌کنم." required/>
         </label>
         {error && <p role="alert" className="text-brand">{error}</p>}
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-4">
           <button disabled={pending} className={primary}>{pending ? <ThreeDot inverse label="در حال ارسال"/> : 'ارسال دعوت'}</button>
           <button type="button" disabled={pending} onClick={() => dialog.current.close()}>انصراف</button>
         </div>
@@ -67,15 +67,15 @@ function Invitation({ member, projects, session }) {
 
 function Member({ member, django, projects, session, profileBase }) {
   const url = profileBase + member.id + '/'
-  return <article className="flex flex-col gap-5 p-5 [overflow-wrap:anywhere] sm:flex-row sm:p-7">
+  return <article className="flex flex-col gap-4 p-4 [overflow-wrap:anywhere] sm:flex-row sm:p-7">
     <div className="min-w-0 flex-1 space-y-4">
-      <div className="flex items-center gap-4">
+      <div className="flex items-start gap-3 sm:items-center sm:gap-4">
         <a href={url} aria-label={'پروفایل ' + member.name}
-          className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-pink-50 text-xl font-bold text-brand ring-1 ring-pink-100">
+          className="grid size-12 shrink-0 sm:size-16 place-items-center overflow-hidden rounded-full bg-pink-50 text-xl font-bold text-brand ring-1 ring-pink-100">
           {member.avatar ? <img src={new URL(member.avatar, django).href} alt="" className="size-full object-cover"/> : member.initials}
         </a>
         <div>
-          <h2 className="text-lg font-extrabold"><a href={url} className="hover:text-brand">{member.name}</a></h2>
+          <h2 className="text-base font-extrabold sm:text-lg"><a href={url} className="hover:text-brand">{member.name}</a></h2>
           <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-slate-600">
             {member.title && <span>{member.title}</span>}
             {member.username && <bdi dir="ltr">@{member.username}</bdi>}

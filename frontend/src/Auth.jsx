@@ -86,8 +86,8 @@ export default function Auth({ signup, session }) {
   }
   return (
     <main className="mx-auto max-w-lg px-4 py-8 sm:py-12">
-      <section className="rounded-3xl border border-pink-100 bg-white p-6 shadow-xl shadow-pink-900/5 sm:p-9">
-        <h1 className="mb-6 text-2xl font-extrabold">{data?.user ? 'حساب کاربری' : signup ? 'ساخت حساب کاربری' : 'ورود به فریلنس‌مارکت'}</h1>
+      <section className="rounded-3xl border border-pink-100 bg-white p-4 shadow-xl shadow-pink-900/5 sm:p-9">
+        <h1 className="mb-5 text-xl font-extrabold sm:text-2xl">{data?.user ? 'حساب کاربری' : signup ? 'ساخت حساب کاربری' : 'ورود به فریلنس‌مارکت'}</h1>
         {error ? <p role="alert">اتصال به سرور برقرار نشد. <a className="text-brand" href="">تلاش دوباره</a></p>
           : !data ? <div><ThreeDot label="در حال بررسی حساب…"/></div>
           : data.user ? <a className="text-brand" href={data.user.needs_role ? '/select-role/' : '/dashboard/'}>{data.user.needs_role ? 'تکمیل حساب کاربری' : 'رفتن به داشبورد'} ←</a>
@@ -115,9 +115,9 @@ export default function Auth({ signup, session }) {
                   </div>
                 </div>
                 <Field name="password_confirm" label="تکرار رمز عبور" type="password" dir="ltr" autoComplete="new-password"/>
-              </> : <div className="flex flex-wrap justify-between gap-3 text-sm">
+              </> : <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
                 <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" name="remember_me"/>مرا به خاطر بسپار</label>
-                <a className="text-brand" href="/forgot-password/">فراموشی رمز عبور</a>
+                <a className="py-2 text-brand" href="/forgot-password/">فراموشی رمز عبور</a>
               </div>}
               {signup && <a className="account-link text-sm" href="/terms/" target="_blank" rel="noopener noreferrer">
                 مطالعه قوانین و مقررات ↗

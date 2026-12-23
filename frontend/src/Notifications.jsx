@@ -72,12 +72,12 @@ export default function Notifications({ trigger, expanded, toggle, alerts, onAle
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-3 8h18c-1-2-3-3-3-8ZM10 21a3 3 0 0 0 4 0"/>
       </svg>
-      {total > 0 && <span dir="ltr" className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-brand px-1 text-xs font-bold leading-5 text-white ring-2 ring-white">
+      {total > 0 && <span dir="ltr" className="absolute end-0 -top-1 min-w-5 rounded-full bg-brand px-1 text-xs font-bold leading-5 text-white ring-2 ring-white">
         {total > 99 ? '۹۹+' : fa(total)}
       </span>}
     </button>
     <section id="notifications" hidden={!expanded} aria-label="اعلان‌ها"
-      className="absolute left-4 top-full max-h-[calc(100dvh-84px)] w-80 max-w-[calc(100vw-2rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-3 text-sm shadow-xl shadow-slate-900/10 lg:left-0 lg:mt-3">
+      className="absolute left-4 top-full max-h-[calc(100dvh-7rem)] w-80 max-w-[calc(100vw-2rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-3 text-sm shadow-xl shadow-slate-900/10 lg:left-0 lg:mt-3">
       <h2 className="mb-1 border-b border-slate-100 px-2 pb-3 pt-1 font-extrabold">اعلان‌ها</h2>
       {failed ? <p className="p-2 text-amber-800">به‌روزرسانی اعلان‌ها انجام نشد.</p>
         : !alerts ? <p className="p-2">در حال دریافت…</p>

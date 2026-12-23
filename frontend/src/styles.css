@@ -7,6 +7,10 @@
     @apply min-h-screen bg-gradient-to-bl from-pink-50 via-white to-rose-50 text-slate-900;
   }
 
+  main {
+    overflow-wrap: anywhere;
+  }
+
   :focus-visible {
     @apply outline outline-2 outline-offset-4 outline-brand;
   }
@@ -15,6 +19,32 @@
 @layer components {
   .site-width {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+  }
+  .site-header {
+    container: navbar / inline-size;
+  }
+  @container navbar (width < 54rem) {
+    .site-header .header-name {
+      display: none;
+    }
+  }
+  @container navbar (width < 26rem) {
+    .brand-title {
+      display: none;
+    }
+  }
+  @container navbar (width < 20rem) {
+    .guest-title {
+      display: none;
+    }
+  }
+  @container navbar (width < 18rem) {
+    .new-project span {
+      display: none;
+    }
+    .site-header .new-project svg {
+      display: block;
+    }
   }
   #navigation a {
     @apply py-3 text-slate-700 hover:text-brand;

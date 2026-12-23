@@ -198,13 +198,16 @@ export default function ProjectWorkspace({ id }) {
         : <a className="account-link" href="">دریافت اطلاعات ممکن نشد. تلاش دوباره</a>}
   </main>
   if (!data) return <main className="site-width py-10"><ThreeDot label="در حال دریافت فضای کاری"/></main>
-  return <main className="site-width space-y-5 py-8 [overflow-wrap:anywhere]">
+  return <main className="site-width space-y-4 py-5 sm:space-y-5 sm:py-8 [overflow-wrap:anywhere]">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold"><bdi>{data.title}</bdi></h1>
         <Status status={data.status} label={data.label}/>
       </div>
-      <a className="account-link" href="/dashboard/?tab=in_progress">بازگشت به داشبورد ←</a>
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 lg:w-auto">
+        <a className="account-link lg:hidden" href="#project-chat">گفت‌وگو ↓</a>
+        <a className="account-link" href="/dashboard/?tab=in_progress">بازگشت به داشبورد ←</a>
+      </div>
     </div>
     {notice && <p role="status" className="text-teal-800">{notice}</p>}
     {warning && <p role="alert" className="field-error">{warning}</p>}
@@ -214,7 +217,7 @@ export default function ProjectWorkspace({ id }) {
         <Deliveries data={data} actions={actions}/>
         {data.status === 'COMPLETED' && <Feedback review={data.review} actions={actions}/>}
       </div>
-      <section className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <section id="project-chat" tabIndex={-1} className="min-w-0 scroll-mt-20 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <h2 className="px-5 pt-5 text-lg font-extrabold">گفت‌وگو با {data.partnerId === data.employer.id ? data.employer.name : data.freelancer.name}</h2>
         <ProjectChat projectId={id} partner={data.partnerId} token={data.csrfToken} initial={data.messages}/>
       </section>

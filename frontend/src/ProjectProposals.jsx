@@ -103,7 +103,7 @@ export default function ProjectProposals({ project }) {
             ? 'پیشنهاد ' + bid.name + ' را می‌پذیرید؟ پروژه شروع و سایر پیشنهادهای در انتظار رد می‌شوند.'
             : 'پیشنهاد ' + bid.name + ' را رد می‌کنید؟ این تصمیم قابل بازگشت نیست.'}</p>
           {warning && <p role="alert" className="field-error">{warning}</p>}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
             <button type="button" className={button} disabled={pending} onClick={review}>
               {pending ? 'در حال ثبت…' : decision.action === 'accept' ? 'تأیید پذیرش' : 'تأیید رد'}
             </button>

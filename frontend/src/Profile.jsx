@@ -83,7 +83,7 @@ function Avatar({ data, django }) {
   return <div className="flex max-w-24 shrink-0 flex-col items-center gap-2">
     <label className="relative grid size-16 cursor-pointer place-items-center rounded-full bg-pink-100 text-3xl font-extrabold text-brand shadow-md shadow-pink-900/10 ring-4 ring-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand sm:size-24">
       {src ? <img src={src} className="size-full rounded-full object-cover" alt=""/> : data.name[0]}
-      <span className="absolute -bottom-1 -left-1 grid size-9 place-items-center rounded-full border-[3px] border-white bg-brand text-white hover:bg-pink-800"><Icon name="camera"/></span>
+      <span className="absolute bottom-0 left-0 grid size-8 sm:size-9 place-items-center rounded-full border-[3px] border-white bg-brand text-white hover:bg-pink-800"><Icon name="camera"/></span>
       <Control separateError ref={input} className="sr-only" type="file" name="avatar" aria-label="انتخاب عکس پروفایل"
         accept=".jpg,.jpeg,.png,.webp" onChange={change}/>
     </label>

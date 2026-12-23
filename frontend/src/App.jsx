@@ -45,13 +45,13 @@ function AccountMenu({ user, token, expanded, toggle, trigger }) {
       aria-label={`حساب کاربری ${name}`} onClick={toggle}
       className="group flex items-center gap-2 rounded-full text-start lg:rounded-xl lg:p-1 lg:hover:bg-slate-50">
       {avatar}
-      <bdi className="hidden max-w-28 truncate text-sm font-bold lg:block xl:max-w-36">{name}</bdi>
+      <bdi className="header-name hidden max-w-28 truncate text-sm font-bold lg:block xl:max-w-36">{name}</bdi>
       <svg className={'hidden text-slate-500 lg:block' + (expanded ? ' rotate-180' : '')} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="m6 9 6 6 6-6"/>
       </svg>
     </button>
     <div id="account-menu" hidden={!expanded}
-      className="absolute -left-12 top-full mt-2 max-h-[calc(100dvh-84px)] w-60 max-w-[calc(100vw-4rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-2 text-sm font-medium shadow-xl shadow-slate-900/10 lg:left-0">
+      className="absolute -left-11 top-full sm:-left-12 mt-2 max-h-[calc(100dvh-7rem)] w-60 max-w-[calc(100vw-4rem)] overflow-auto rounded-2xl border border-slate-100 bg-white p-2 text-sm font-medium shadow-xl shadow-slate-900/10 lg:left-0">
       <div className="mx-3 mb-1 flex items-center gap-3 border-b border-slate-100 py-3">
         {avatar}
         <bdi className="block font-bold [overflow-wrap:anywhere]">{name}</bdi>
@@ -109,7 +109,7 @@ function Navbar({ session, alerts, onAlerts }) {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-100 bg-white"
+    <header className="site-header sticky top-0 z-20 border-b border-slate-100 bg-white"
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
           setOpen(null)
@@ -117,10 +117,10 @@ function Navbar({ session, alerts, onAlerts }) {
           trigger.current?.focus()
         }
       }}>
-      <div className="site-width flex h-[68px] items-center gap-2 lg:h-20 lg:gap-4 xl:gap-8">
-        <a href="/" className="flex shrink-0 items-center gap-2 font-extrabold sm:text-xl">
+      <div className="site-width flex h-[68px] items-center gap-1 sm:gap-2 lg:h-20 lg:gap-3 xl:gap-6">
+        <a href="/" aria-label="فریلنس‌مارکت" className="flex shrink-0 items-center gap-2 font-extrabold sm:text-xl">
           <img src={logo} alt="" className="size-7 object-contain sm:size-9" />
-          <span className="whitespace-nowrap max-[420px]:sr-only">فریلنس‌مارکت</span>
+          <span className={user ? 'brand-title whitespace-nowrap' : 'guest-title whitespace-nowrap'}>فریلنس‌مارکت</span>
         </a>
         <button ref={navigation} type="button" aria-expanded={navOpen} aria-controls="navigation"
           className="order-last grid size-10 shrink-0 place-items-center rounded-full hover:bg-slate-50 lg:hidden"
@@ -142,12 +142,12 @@ function Navbar({ session, alerts, onAlerts }) {
             </> : <a href="/dashboard/">حساب کاربری</a>}
           </div>}
         </nav>
-        <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <a href="/projects/new/" className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-2.5 text-sm font-bold text-white hover:bg-pink-800 sm:px-4">
+        <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <a href="/projects/new/" aria-label="ثبت پروژه" title="ثبت پروژه" className="new-project flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 py-2.5 text-sm font-bold text-white hover:bg-pink-800 sm:px-4">
             <svg className="hidden sm:block" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"/>
             </svg>
-            ثبت پروژه
+            <span>ثبت پروژه</span>
           </a>
           {user && <>
             <Notifications alerts={alerts} trigger={bell} expanded={open === 'notifications'}

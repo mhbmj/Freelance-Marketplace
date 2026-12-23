@@ -101,7 +101,7 @@ function Editor({ data, endpoint, token }) {
         </div>
         <div className="space-y-5 p-5 text-sm">
           {!review && <>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
               {Object.entries(pricing).map(([key, title]) => <label key={key} className="choice justify-center !gap-2 !p-3">
                 <Control separateError type="radio" name="pricing_type" checked={form.pricing_type === key} onChange={() => update('pricing_type', key)} className="accent-brand"/>{title}
               </label>)}
