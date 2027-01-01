@@ -34,6 +34,11 @@ export function Notices(props) {
     <div className="mb-5 flex flex-wrap items-center gap-3">
       <h1 className="text-xl font-extrabold">اطلاعیه‌ها</h1>
       {props.data.updates > 0 && <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-bold text-brand">{props.data.updates.toLocaleString('fa-IR')} خوانده‌نشده</span>}
+      {props.data.updates > 0 && <button type="button" disabled={!!props.pending}
+        className="ms-auto rounded-xl px-3 py-2 text-sm font-bold text-brand hover:bg-pink-50 disabled:opacity-50"
+        onClick={() => props.submit('read_notices', props.data.notices.reduce((max, n) => Math.max(max, n.id), 0))}>
+        خواندن همهٔ اطلاعیه‌ها
+      </button>}
     </div>
     {props.data.pendingProposals.length > 0 && <section className="mb-6 space-y-3">
       <h2 className="font-bold">پیشنهادهای در انتظار بررسی ({props.data.pendingCount.toLocaleString('fa-IR')})</h2>

@@ -1,5 +1,13 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
-from django.db import models
+from django.db import connection, models
+from django.utils import timezone
+
+
+def database_datetime(value):
+    """Older PostgreSQL tables return timestamps in the session zone without an offset."""
+    if value is not None and timezone.is_naive(value):
+        return timezone.make_aware(value, connection.timezone)
+    return value
 
 
 # ============================================================================
@@ -333,12 +341,9 @@ class Project(models.Model):
     def deadline_days_fa(self):
         """تعداد روزهای باقی‌مانده از مهلت پروژه با ارقام فارسی"""
         import datetime
-        from django.utils import timezone
         now = timezone.now()
         target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
-        if target and timezone.is_naive(target):
-            target = timezone.make_aware(target)
-        diff = (target - now).days
+        diff = (database_datetime(target) - now).days
         days = max(1, diff)
         return str(days).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
 
@@ -348,7 +353,7 @@ class Project(models.Model):
         import datetime
         from accounts.templatetags.persian_tags import to_jalali
         target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
-        return to_jalali(target)
+        return to_jalali(timezone.localtime(database_datetime(target)))
 
 
 # ============================================================================
@@ -493,6 +498,7 @@ class ProjectReview(models.Model):
 
 class Message(models.Model):
     """مدل پیام‌های خصوصی، گفت‌وگوی پروژه و اعلان‌های قبولی پیشنهاد (FR-14)"""
+    NOTICE_TYPES = ('PROJECT_UPDATE', 'PROPOSAL_ACCEPTED')
     MESSAGE_TYPES = [
         ('DIRECT', 'پیام مستقیم'),
         ('PROPOSAL_ACCEPTED', 'پذیرش پیشنهاد'),
@@ -501,7 +507,8 @@ class Message(models.Model):
     ]
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='messages', null=True, blank=True)
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages', null=True)
+    reminder_for = models.DateTimeField(null=True, editable=False)
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.PROTECT)
     subject = models.CharField('موضوع', max_length=200, blank=True, null=True)
@@ -514,6 +521,12 @@ class Message(models.Model):
         verbose_name = 'پیام'
         verbose_name_plural = 'پیام‌ها'
         db_table = 'messages'
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'receiver', 'reminder_for'], name='one_deadline_notice'),
+            models.CheckConstraint(condition=models.Q(sender__isnull=False) | models.Q(
+                message_type='PROJECT_UPDATE', reminder_for__isnull=False, project__isnull=False,
+            ), name='sender_or_deadline_notice'),
+        ]
         ordering = ['created_at']
 
     def __str__(self):

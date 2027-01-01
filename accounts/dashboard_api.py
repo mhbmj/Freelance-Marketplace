@@ -6,7 +6,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .account_api import profile_percent
-from .models import ACTIVE_PROJECT_STATUSES, Message, Offer, Project, Proposal, UserProfile, UserSkill
+from .models import ACTIVE_PROJECT_STATUSES, Message, Offer, Project, Proposal, UserProfile, UserSkill, database_datetime
 from .proposal_api import withdraw_bid
 from .views import dashboard_conversations, project_chat_mode, send_project_message
 
@@ -22,7 +22,7 @@ def proposal_alerts(request):
         return failure('ابتدا وارد حساب شوید.', 401)
     pending = pending_proposals(request.user).aggregate(count=Count('pk'), proposalId=Max('pk'))
     unread = Message.objects.filter(receiver=request.user, is_read=False)
-    updates = Q(message_type='PROJECT_UPDATE')
+    updates = Q(message_type__in=Message.NOTICE_TYPES)
     totals = unread.aggregate(
         messages=Count('pk', filter=~updates), messageId=Max('pk', filter=~updates),
         updates=Count('pk', filter=updates), updateId=Max('pk', filter=updates),
@@ -36,7 +36,7 @@ def project_data(project):
         'status': project.status, 'label': project.get_status_display(),
         'active': project.status in ACTIVE_PROJECT_STATUSES,
         'budget': project.budget, 'hourly': project.pricing_type == 'HOURLY',
-        'deadline': project.deadline, 'created': project.created_at,
+        'deadline': database_datetime(project.deadline), 'created': database_datetime(project.created_at),
         'employer': project.employer.full_name or project.employer.username,
         'employerId': project.employer_id, 'bids': project.bids, 'workspace': project.workspace,
     }
@@ -80,7 +80,7 @@ def message_data(item, user):
 
 
 def inbox(user, key):
-    threads, selected, can_reply = dashboard_conversations(user, key)
+    threads, selected, can_reply = dashboard_conversations(user, key, exclude_types=Message.NOTICE_TYPES)
     rows = [{
         'key': t['key'], 'partner': t['partner'].full_name or t['partner'].username,
         'partnerId': t['partner'].pk, 'project': t['latest'].project.title if t['latest'].project else None,
@@ -139,7 +139,7 @@ def chat(request, project_id):
         Q(sender=user, receiver_id=partner) | Q(sender_id=partner, receiver=user)
     )
     if request.POST.get('inbox') == '1':
-        thread = thread.exclude(message_type='PROJECT_UPDATE')
+        thread = thread.exclude(message_type__in=Message.NOTICE_TYPES)
     else:
         thread = thread.filter(message_type='DIRECT')
     marked = 0
@@ -167,6 +167,10 @@ def update(request):
         changed = Project.objects.filter(pk=pk, employer=user, status='DRAFT').update(status='OPEN')
     elif action == 'withdraw':
         changed = withdraw_bid(user, pk)
+    elif action == 'read_notices':
+        Message.objects.filter(receiver=user, message_type__in=Message.NOTICE_TYPES,
+                               pk__lte=pk, is_read=False).update(is_read=True)
+        changed = True
     elif action == 'read':
         changed = Message.objects.filter(pk=pk, receiver=user).update(is_read=True)
     elif action == 'reply':
@@ -205,8 +209,8 @@ def dashboard(request):
         'avatar': profile.avatar.url if profile.avatar else None, 'skills': skills,
         'percent': profile_percent(user, profile, skills), 'bio': bool(profile.bio),
         'location': bool(profile.location), 'username': bool(user.username),
-        'unread': unread.exclude(message_type='PROJECT_UPDATE').count(),
-        'updates': unread.filter(message_type='PROJECT_UPDATE').count(),
+        'unread': unread.exclude(message_type__in=Message.NOTICE_TYPES).count(),
+        'updates': unread.filter(message_type__in=Message.NOTICE_TYPES).count(),
         'pendingCount': pending.count(),
     }
     section = request.GET.get('section', 'workspace')
@@ -219,13 +223,14 @@ def dashboard(request):
         data['pendingProposals'] = [{
             'id': bid.pk, 'projectId': bid.project_id, 'title': bid.project.title,
             'name': bid.freelancer.full_name or bid.freelancer.username or 'فریلنسر',
-            'date': bid.created_at,
+            'date': database_datetime(bid.created_at),
         } for bid in pending.select_related('project', 'freelancer').order_by('-created_at', '-pk')]
-        notices = Message.objects.filter(receiver=user, message_type='PROJECT_UPDATE').select_related(
+        notices = Message.objects.filter(receiver=user, message_type__in=Message.NOTICE_TYPES).select_related(
             'attachment', 'offer'
         ).defer('attachment__data', 'offer__terms').order_by('-created_at', '-pk')
         data['notices'] = [
-            {**message_data(m, user), 'proposalId': m.offer.proposal_id if m.offer_id else None}
+            {**message_data(m, user), 'proposalId': m.offer.proposal_id
+             if m.offer_id and m.offer.status != 'ACCEPTED' else None}
             for m in notices
         ]
     elif section == 'workspace':

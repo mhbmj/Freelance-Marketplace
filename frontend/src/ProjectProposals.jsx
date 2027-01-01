@@ -5,7 +5,7 @@ import { cleanAmount, digits } from './validation'
 import ValidatedForm, { Control } from './ValidatedForm'
 import { useEffect, useState } from 'react'
 import ThreeDot from './ThreeDot'
-import useCatalog from './useCatalog'
+import useCatalog, { useProjectUpdates } from './useCatalog'
 
 const fa = value => Number(value).toLocaleString('fa-IR')
 
@@ -17,6 +17,7 @@ export default function ProjectProposals({ project }) {
   const [success, setSuccess] = useState('')
   const [selectedOnly, setSelectedOnly] = useState(() => new URLSearchParams(location.search).get('shortlist') === '1')
   const [warning, setWarning] = useState('')
+  useProjectUpdates(url, pending, setSaved, setSuccess, setWarning)
   const confirm = useConfirm()
   const bids = saved || data
   const open = bids?.projectStatus === 'OPEN'

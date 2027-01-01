@@ -1,5 +1,7 @@
 from django.middleware.csrf import get_token
 
+from .models import database_datetime
+
 
 def member(user):
     return {'id': user.pk, 'name': user.full_name or user.username or 'کاربر'}
@@ -16,7 +18,7 @@ def workspace_data(request, project, proposal, submissions, can_submit, can_revi
         'status': project.status, 'label': project.get_status_display(),
         'employer': member(project.employer), 'freelancer': member(proposal.freelancer),
         'contract': {'id': contract.pk, 'created': contract.created_at, 'terms': offer.terms,
-                     'deadline': project.deadline} if contract else None,
+                     'deadline': database_datetime(project.deadline)} if contract else None,
         'amount': offer.amount if offer else proposal.bid_amount,
         'duration': offer.duration if offer else proposal.estimated_duration,
         'hourly': (offer.pricing_type if offer else project.pricing_type) == 'HOURLY',

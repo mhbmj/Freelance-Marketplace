@@ -35,6 +35,10 @@ export default function Notifications({ trigger, expanded, toggle, alerts, onAle
         const fresh = groups.filter(([, id]) => next[id] > (latest[id] || 0))
         for (const [, id] of groups) latest[id] = Math.max(latest[id] || 0, next[id] || 0)
         if (previous && fresh.length) setNotice(fresh)
+        if (previous && groups.some(([key, id]) => key !== 'messages' &&
+          (next[key] !== previous[key] || next[id] !== previous[id]))) {
+          window.dispatchEvent(new Event('project-alerts-changed'))
+        }
         if (!previous || groups.some(([key, id]) => next[key] !== previous[key] || next[id] !== previous[id])) {
           if (previous) revision++
           previous = next

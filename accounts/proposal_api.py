@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .automations import email_after_commit
 from .amounts import ProjectAmountField
 from .models import Contract, Message, Offer, Project, Proposal
 from .project_queries import visible_projects
@@ -73,6 +74,7 @@ def project_proposals(request, pk):
         if project.proposals.filter(freelancer=user).exists():
             return JsonResponse({'error': 'قبلاً برای این پروژه پیشنهاد داده‌اید.'}, status=409)
         project.proposals.create(freelancer=user, **form.cleaned_data)
+        email_after_commit(project.employer, 'پیشنهاد همکاری جدید دریافت کردید', project)
     return JsonResponse(proposal_data(request, project), status=201)
 
 
@@ -167,6 +169,7 @@ def issue_offer(request, pk, proposal_id):
         return JsonResponse({'errors': dict(form.errors)}, status=400)
     offer = bid.offers.create(pricing_type=project.pricing_type, **form.cleaned_data)
     notify(offer, request.user, bid.freelancer, 'پیشنهاد قرارداد جدید دریافت کردید')
+    email_after_commit(bid.freelancer, 'پیشنهاد قرارداد جدید دریافت کردید', project)
     return JsonResponse(proposal_data(request, project), status=201)
 
 
@@ -191,6 +194,7 @@ def respond_offer(request, pk, offer_id):
         return JsonResponse({'error': 'پاسخ معتبر نیست.'}, status=400)
     offer.status = 'ACCEPTED' if action == 'accept' else 'REJECTED'
     offer.responded_at = timezone.now()
+    Message.objects.filter(offer=offer, receiver=request.user, message_type='PROJECT_UPDATE').update(is_read=True)
     offer.save(update_fields=['status', 'responded_at'])
     if action == 'accept':
         contract = Contract.objects.create(project=project, offer=offer)

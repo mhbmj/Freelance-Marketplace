@@ -201,10 +201,10 @@ def project_chat_mode(user, project_id, partner_id, *, lock=False):
     return None
 
 
-def dashboard_conversations(user, selected_key):
+def dashboard_conversations(user, selected_key, *, exclude_types=('PROJECT_UPDATE',)):
     conversations = {}
     inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
-        message_type='PROJECT_UPDATE',
+        message_type__in=exclude_types,
     ).select_related(
         'sender', 'receiver', 'project', 'attachment'
     ).defer('attachment__data').order_by('-created_at', '-pk')

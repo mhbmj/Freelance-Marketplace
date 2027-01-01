@@ -5,7 +5,7 @@ import ProjectChat from './ProjectChat'
 import ThreeDot from './ThreeDot'
 import ValidatedForm, { Control, FieldError } from './ValidatedForm'
 import { fetchCatalog } from './catalogApi'
-import useCatalog from './useCatalog'
+import useCatalog, { useProjectUpdates } from './useCatalog'
 
 const fa = n => Number(n).toLocaleString('fa-IR')
 const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' })
@@ -162,6 +162,7 @@ export default function ProjectWorkspace({ id }) {
   const [notice, setNotice] = useState('')
   const [warning, setWarning] = useState('')
   const data = updated || initial
+  useProjectUpdates(liveUrl, pending, setUpdated, setNotice, setWarning)
 
   async function refresh() {
     setPending('refresh')
