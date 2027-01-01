@@ -5,6 +5,7 @@ Author: Mahtab Moravej
 """
 
 import os
+from importlib.util import find_spec
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,10 +26,15 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-8$zj1tgs7s@hdg26(94q@
 DEBUG = True
 ALLOWED_HOSTS = ['*']
 
+REACT_ORIGIN = os.environ.get('REACT_ORIGIN', 'http://127.0.0.1:8001').rstrip('/')
+VITE_DEV_ORIGIN = os.environ.get('VITE_DEV_ORIGIN', 'http://127.0.0.1:5174').rstrip('/')
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost:8000',
+    'http://localhost:5174',
     'http://127.0.0.1:3000',
+    REACT_ORIGIN,
+    VITE_DEV_ORIGIN,
     'http://localhost:3000',
 ]
 
@@ -42,6 +48,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
 ]
+
+# Keep the existing HTML site available during the staged API rollout.
+if find_spec('rest_framework') is not None:
+    INSTALLED_APPS.append('rest_framework')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -117,21 +127,28 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
+FRONTEND_DIST = BASE_DIR / 'frontend' / 'dist'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # Media files (User profile uploads)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = BASE_DIR / os.environ.get('MEDIA_ROOT', 'media')
 
 # Authentication URLs
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
-# Email backend: prints password reset emails directly to console for development
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'noreply@freelancemarket.ir'
+# Use console mail locally unless an email backend is configured.
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@example.com')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
+EMAIL_TIMEOUT = 8
 
 # Password reset token expiry (in seconds: 1800s = 30 minutes)
 PASSWORD_RESET_TIMEOUT = 1800

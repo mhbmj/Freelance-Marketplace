@@ -117,8 +117,10 @@ CREATE TABLE proposals (
     bid_amount NUMERIC(12, 2) NOT NULL CHECK (bid_amount > 0),
     estimated_duration INT CHECK (estimated_duration IS NULL OR estimated_duration > 0),
     cover_letter TEXT NOT NULL,
+    shortlisted BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT shortlisted_requires_pending CHECK (NOT shortlisted OR status = 'PENDING'),
     UNIQUE (project_id, freelancer_id)
 );
 
@@ -158,20 +160,25 @@ BEFORE INSERT ON proposals
 FOR EACH ROW
 EXECUTE FUNCTION check_proposal_before_insert();
 
--- Business Rule: Update project status when proposal is accepted
-CREATE OR REPLACE FUNCTION update_project_status_on_accept()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF NEW.status = 'ACCEPTED' THEN
-        UPDATE projects
-        SET status = 'IN_PROGRESS', updated_at = CURRENT_TIMESTAMP
-        WHERE id = NEW.project_id;
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+-- 13. Offers retain the original bid and final terms separately.
+CREATE TABLE offers (
+    id SERIAL PRIMARY KEY,
+    proposal_id INT NOT NULL REFERENCES proposals(id) ON DELETE RESTRICT,
+    pricing_type VARCHAR(20) NOT NULL CHECK (pricing_type IN ('FIXED_PRICE', 'HOURLY')),
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount > 1000),
+    duration INT NOT NULL CHECK (duration BETWEEN 1 AND 36500),
+    terms TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','ACCEPTED','REJECTED','INVALIDATED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    responded_at TIMESTAMPTZ
+);
 
-CREATE TRIGGER trg_update_project_status
-AFTER UPDATE OF status ON proposals
-FOR EACH ROW
-EXECUTE FUNCTION update_project_status_on_accept();
+CREATE UNIQUE INDEX one_pending_offer_per_proposal ON offers(proposal_id) WHERE status = 'PENDING';
+
+-- 14. The freelancer's acceptance and project transition share a Django transaction.
+CREATE TABLE contracts (
+    id SERIAL PRIMARY KEY,
+    project_id INT NOT NULL UNIQUE REFERENCES projects(id) ON DELETE RESTRICT,
+    offer_id INT NOT NULL UNIQUE REFERENCES offers(id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

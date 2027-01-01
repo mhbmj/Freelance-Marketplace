@@ -1,5 +1,13 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
-from django.db import models
+from django.db import connection, models
+from django.utils import timezone
+
+
+def database_datetime(value):
+    """Older PostgreSQL tables return timestamps in the session zone without an offset."""
+    if value is not None and timezone.is_naive(value):
+        return timezone.make_aware(value, connection.timezone)
+    return value
 
 
 # ============================================================================
@@ -333,12 +341,9 @@ class Project(models.Model):
     def deadline_days_fa(self):
         """تعداد روزهای باقی‌مانده از مهلت پروژه با ارقام فارسی"""
         import datetime
-        from django.utils import timezone
         now = timezone.now()
         target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
-        if target and timezone.is_naive(target):
-            target = timezone.make_aware(target)
-        diff = (target - now).days
+        diff = (database_datetime(target) - now).days
         days = max(1, diff)
         return str(days).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
 
@@ -348,7 +353,7 @@ class Project(models.Model):
         import datetime
         from accounts.templatetags.persian_tags import to_jalali
         target = self.deadline if self.deadline else (self.created_at + datetime.timedelta(days=14))
-        return to_jalali(target)
+        return to_jalali(timezone.localtime(database_datetime(target)))
 
 
 # ============================================================================
@@ -396,6 +401,7 @@ class Proposal(models.Model):
     bid_amount = models.DecimalField('مبلغ پیشنهادی', max_digits=12, decimal_places=2)
     estimated_duration = models.IntegerField('مدت تخمینی (روز/ساعت)', blank=True, null=True)
     cover_letter = models.TextField('متن پیشنهاد')
+    shortlisted = models.BooleanField('منتخب کارفرما', default=False)
     status = models.CharField('وضعیت', max_length=20, choices=STATUS_CHOICES, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -403,6 +409,12 @@ class Proposal(models.Model):
         verbose_name = 'پیشنهاد'
         verbose_name_plural = 'پیشنهادها'
         db_table = 'proposals'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(shortlisted=False) | models.Q(status='PENDING'),
+                name='shortlisted_requires_pending',
+            ),
+        ]
         unique_together = ('project', 'freelancer')
 
     def __str__(self):
@@ -412,6 +424,42 @@ class Proposal(models.Model):
 # ============================================================================
 # ۱۳. پیام‌ها و گفت‌وگوها (Messages)
 # ============================================================================
+class Offer(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'در انتظار پاسخ فریلنسر'
+        ACCEPTED = 'ACCEPTED', 'پذیرفته شده'
+        REJECTED = 'REJECTED', 'رد شده'
+        INVALIDATED = 'INVALIDATED', 'باطل شده'
+
+    proposal = models.ForeignKey(Proposal, on_delete=models.PROTECT, related_name='offers')
+    pricing_type = models.CharField(max_length=20, choices=Project.PRICING_TYPES)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    duration = models.PositiveIntegerField()
+    terms = models.TextField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'offers'
+        ordering = ['-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['proposal'], condition=models.Q(status='PENDING'),
+                                    name='one_pending_offer_per_proposal'),
+            models.CheckConstraint(condition=models.Q(amount__gt=1000, duration__range=(1, 36500)),
+                                   name='valid_offer_values'),
+        ]
+
+
+class Contract(models.Model):
+    project = models.OneToOneField(Project, on_delete=models.PROTECT, related_name='contract')
+    offer = models.OneToOneField(Offer, on_delete=models.PROTECT, related_name='contract')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'contracts'
+
+
 class ProjectSubmission(models.Model):
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'در انتظار بررسی'
@@ -450,6 +498,7 @@ class ProjectReview(models.Model):
 
 class Message(models.Model):
     """مدل پیام‌های خصوصی، گفت‌وگوی پروژه و اعلان‌های قبولی پیشنهاد (FR-14)"""
+    NOTICE_TYPES = ('PROJECT_UPDATE', 'PROPOSAL_ACCEPTED')
     MESSAGE_TYPES = [
         ('DIRECT', 'پیام مستقیم'),
         ('PROPOSAL_ACCEPTED', 'پذیرش پیشنهاد'),
@@ -458,8 +507,10 @@ class Message(models.Model):
     ]
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='messages', null=True, blank=True)
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages', null=True)
+    reminder_for = models.DateTimeField(null=True, editable=False)
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
+    offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.PROTECT)
     subject = models.CharField('موضوع', max_length=200, blank=True, null=True)
     content = models.TextField('متن پیام')
     message_type = models.CharField('نوع پیام', max_length=30, choices=MESSAGE_TYPES, default='DIRECT')
@@ -470,6 +521,12 @@ class Message(models.Model):
         verbose_name = 'پیام'
         verbose_name_plural = 'پیام‌ها'
         db_table = 'messages'
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'receiver', 'reminder_for'], name='one_deadline_notice'),
+            models.CheckConstraint(condition=models.Q(sender__isnull=False) | models.Q(
+                message_type='PROJECT_UPDATE', reminder_for__isnull=False, project__isnull=False,
+            ), name='sender_or_deadline_notice'),
+        ]
         ordering = ['created_at']
 
     def __str__(self):
@@ -481,3 +538,26 @@ class MessageAttachment(models.Model):
     filename = models.CharField(max_length=255)
     data = models.BinaryField()
 
+
+class ViolationReport(models.Model):
+    class Status(models.TextChoices):
+        OPEN = 'OPEN', 'در انتظار بررسی'
+        RESOLVED = 'RESOLVED', 'رسیدگی شده'
+        DISMISSED = 'DISMISSED', 'رد شده'
+
+    reporter = models.ForeignKey(User, on_delete=models.PROTECT, related_name='submitted_reports')
+    target = models.ForeignKey(User, on_delete=models.PROTECT, related_name='received_reports')
+    details = models.TextField(max_length=2000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewer = models.ForeignKey(User, null=True, on_delete=models.PROTECT, related_name='reviewed_reports')
+    reviewed_at = models.DateTimeField(null=True)
+    note = models.TextField(max_length=1000, blank=True)
+
+    class Meta:
+        db_table = 'violation_reports'
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(reporter=models.F('target')), name='report_other_user'),
+            models.UniqueConstraint(fields=('reporter', 'target'), condition=models.Q(status='OPEN'),
+                                    name='one_open_report_per_pair'),
+        ]

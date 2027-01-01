@@ -1,6 +1,9 @@
 import datetime
 from pathlib import PurePath
 from django import forms
+from django.core.paginator import Paginator
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
@@ -16,6 +19,8 @@ from django.urls import reverse
 from django.contrib import messages
 from django.conf import settings
 from django.db import transaction
+from .proposal_api import decide_proposal, withdraw_bid
+from .workspace_api import workspace_data
 from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 
 from .models import (
@@ -24,9 +29,9 @@ from .models import (
     Message, MessageAttachment, ProjectReview, ProjectSubmission, ACTIVE_PROJECT_STATUSES
 )
 from .forms import LoginForm, SignupForm, ForgotPasswordForm, ResetPasswordForm, RoleSelectionForm
+from .project_queries import open_projects
+from .session_auth import REMEMBER_SECONDS, sign_in
 from .rate_limit import (
-    is_login_rate_limited,
-    record_login_failed_attempt,
     reset_login_attempts,
     check_forgot_password_rate_limit,
 )
@@ -47,80 +52,34 @@ def home_view(request):
 
 
 def login_view(request):
-    """صفحه ورود با پشتیبانی از قابلیت 'مرا به خاطر بسپار'، هدایت به صفحه اصلی و محدودیت نرخ درخواست"""
     if request.user.is_authenticated:
         return redirect('home')
-
-    remembered_email = request.COOKIES.get('remembered_email', 'mahtabmj96@gmail.com')
-
+    remembered_email = request.COOKIES.get('remembered_email', '')
+    form = LoginForm(request.POST if request.method == 'POST' else None,
+                     initial={'email': remembered_email})
     if request.method == 'POST':
-        form = LoginForm(request.POST)
-        email = form.account.email.lower() if form.account else ''
-        remember_me = request.POST.get('remember_me')
-
-        # ۱. بررسی اینکه آیا کاربر قبلاً به دلیل ۵ بار اشتباه در رمز عبور قفل شده است
-        if is_login_rate_limited(email):
+        status = sign_in(request, form)
+        if status == 429:
             return render(request, 'accounts/429.html', {
-                'message': 'به دلیل ۵ بار ورود رمز عبور اشتباه، دسترسی شما موقتاً مسدود شده است.',
-                'wait_minutes': 5
+                'message': 'شما ۵ بار متوالی رمز عبور را اشتباه وارد کردید. دسترسی به مدت ۵ دقیقه مسدود گردید.',
+                'wait_minutes': 5,
             }, status=429)
-
-        if form.is_valid():
-            user = form.cleaned_data['user']
-            reset_login_attempts(email)  # ریست شمارنده در ورود موفق
-            login(request, user)  # حفظ وضعیت سشن کاربر
-
-            # قابلیت «مرا به خاطر بسپار»: تنظیم طول عمر نشست
-            if remember_me:
-                request.session.set_expiry(60 * 60 * 24 * 30)  # ذخیره ۳۰ روزه
-            else:
-                request.session.set_expiry(0)  # انقضا با بستن مرورگر
-
-            if not user.username or not user.role:
-                response = redirect('select_role')
-            else:
-                response = redirect('home')  # هدایت مستقیم به صفحه اصلی طبق درخواست کاربر
-
-            # ذخیره یا تمدید کوکی ایمیل برای پیشنهاد خودکار در ورودهای بعدی
-            if remember_me:
-                response.set_cookie('remembered_email', user.email, max_age=60 * 60 * 24 * 30)
-
+        if status == 200:
+            user = request.user
+            response = redirect('home' if user.username and user.role else 'select_role')
+            if request.POST.get('remember_me'):
+                response.set_cookie('remembered_email', user.email, max_age=REMEMBER_SECONDS)
             return response
-        else:
-            # فقط در صورتی که کاربر در سیستم وجود داشته باشد و رمز اشتباه زده شود (کنترل Rate Limit فقط برای پسورد)
-            if email and form.cleaned_data.get('password'):
-                attempts = record_login_failed_attempt(email)
-                if attempts >= 5:
-                    return render(request, 'accounts/429.html', {
-                        'message': 'شما ۵ بار متوالی رمز عبور را اشتباه وارد کردید. دسترسی به مدت ۵ دقیقه مسدود گردید.',
-                        'wait_minutes': 5
-                    }, status=429)
-    else:
-        initial_data = {}
-        if remembered_email:
-            initial_data['email'] = remembered_email
-        form = LoginForm(initial=initial_data)
-
-    return render(request, 'accounts/login.html', {
-        'form': form,
-        'remembered_email': remembered_email,
-    })
+    return render(request, 'accounts/login.html', {'form': form, 'remembered_email': remembered_email})
 
 
 def signup_view(request):
-    """صفحه ثبت‌نام و هدایت به تکمیل نام کاربری و نقش فریلنسر/کارفرما"""
     if request.user.is_authenticated:
         return redirect('dashboard')
-
-    if request.method == 'POST':
-        form = SignupForm(request.POST)
-        if form.is_valid():
-            user = form.save()  # رمز به شکل هش امن PBKDF2 ذخیره می‌شود
-            login(request, user)  # لاگین خودکار بعد از ثبت‌نام
-            return redirect('select_role')  # هدایت مستقیم به صفحه انتخاب نام کاربری و نقش
-    else:
-        form = SignupForm()
-
+    form = SignupForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.save())
+        return redirect('select_role')
     return render(request, 'accounts/signup.html', {'form': form})
 
 
@@ -218,6 +177,57 @@ def switch_role_view(request):
     return JsonResponse({'status': 'error', 'message': 'درخواست نامعتبر است.'}, status=400)
 
 
+def project_chat_mode(user, project_id, partner_id, *, lock=False):
+    """Only the project owner may initiate a pending proposal's negotiation."""
+    if not project_id or user.pk == partner_id:
+        return None
+    bids = Proposal.objects.filter(project_id=project_id).filter(
+        Q(project__employer=user, freelancer_id=partner_id)
+        | Q(project__employer_id=partner_id, freelancer=user)
+    )
+    if lock:
+        bids = bids.select_for_update()
+    bid = bids.values('status', 'project__status', 'project__employer_id').first()
+    if not bid:
+        return None
+    if bid['status'] == 'ACCEPTED':
+        return 'workspace'
+    if bid['status'] != 'PENDING' or bid['project__status'] != 'OPEN':
+        return None
+    if bid['project__employer_id'] == user.pk or Message.objects.filter(
+        project_id=project_id, sender_id=partner_id, receiver=user, message_type='DIRECT',
+    ).exists():
+        return 'negotiation'
+    return None
+
+
+def dashboard_conversations(user, selected_key, *, exclude_types=('PROJECT_UPDATE',)):
+    conversations = {}
+    inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
+        message_type__in=exclude_types,
+    ).select_related(
+        'sender', 'receiver', 'project', 'attachment'
+    ).defer('attachment__data').order_by('-created_at', '-pk')
+    for message in inbox:
+        partner = message.receiver if message.sender_id == user.pk else message.sender
+        key = f'{message.project_id or 0}-{partner.pk}'
+        if key not in conversations:
+            conversations[key] = {'key': key, 'partner': partner, 'latest': message, 'messages': []}
+        conversations[key]['messages'].append(message)
+    selected_conversation = conversations.get(selected_key)
+    if selected_conversation is None:
+        selected_conversation = next(iter(conversations.values()), None)
+    can_reply_to_conversation = False
+    if selected_conversation:
+        selected_conversation['messages'].reverse()
+        project_id = selected_conversation['latest'].project_id
+        partner_id = selected_conversation['partner'].pk
+        selected_conversation['mode'] = project_chat_mode(user, project_id, partner_id)
+        can_reply_to_conversation = bool(selected_conversation['mode'])
+
+    return conversations, selected_conversation, can_reply_to_conversation
+
+
 @login_required
 def dashboard_view(request):
     """داشبورد اصلی پلتفرم فریلنسری: نمایش پروژه‌های من (با وضعیت پیش‌نویس/باز)، پیشنهادات و اتاق کار"""
@@ -277,33 +287,11 @@ def dashboard_view(request):
         project_announcements = Message.objects.filter(
             receiver=user, message_type='PROJECT_UPDATE',
         ).select_related('project').order_by('-created_at', '-pk')
-    conversations = {}
-    selected_conversation = None
-    can_reply_to_conversation = False
+    conversations, selected_conversation, can_reply_to_conversation = {}, None, False
     if active_section == 'messages':
-        inbox = Message.objects.filter(Q(receiver=user) | Q(sender=user)).exclude(
-            message_type='PROJECT_UPDATE',
-        ).select_related(
-            'sender', 'receiver', 'project', 'attachment'
-        ).defer('attachment__data').order_by('-created_at', '-pk')
-        for message in inbox:
-            partner = message.receiver if message.sender_id == user.pk else message.sender
-            key = f'{message.project_id or 0}-{partner.pk}'
-            if key not in conversations:
-                conversations[key] = {'key': key, 'partner': partner, 'latest': message, 'messages': []}
-            conversations[key]['messages'].append(message)
-        selected_conversation = conversations.get(request.GET.get('conversation'))
-        if selected_conversation is None:
-            selected_conversation = next(iter(conversations.values()), None)
-        if selected_conversation:
-            selected_conversation['messages'].reverse()
-            project_id = selected_conversation['latest'].project_id
-            partner_id = selected_conversation['partner'].pk
-            if project_id:
-                can_reply_to_conversation = Proposal.objects.filter(project_id=project_id, status='ACCEPTED').filter(
-                    Q(project__employer=user, freelancer_id=partner_id)
-                    | Q(project__employer_id=partner_id, freelancer=user)
-                ).exists()
+        conversations, selected_conversation, can_reply_to_conversation = dashboard_conversations(
+            user, request.GET.get('conversation')
+        )
 
     profile, _ = UserProfile.objects.get_or_create(user=user)
     initials = user.initials
@@ -408,81 +396,29 @@ def project_edit_view(request, project_id):
 def withdraw_proposal_view(request, proposal_id):
     """انصراف فریلنسر از پیشنهاد در وضعیت Pending (بند ۷.۲)"""
     proposal = get_object_or_404(Proposal, id=proposal_id, freelancer=request.user)
-    if proposal.status != 'PENDING':
+    if not withdraw_bid(request.user, proposal.pk):
         messages.error(request, 'تنها پیشنهادهای در انتظار (Pending) قابل انصراف هستند.')
     else:
-        proposal.status = 'WITHDRAWN'
-        proposal.save(update_fields=['status'])
         messages.success(request, f'پیشنهاد شما برای پروژه «{proposal.project.title}» با موفقیت پس گرفته شد (انصراف).')
     return redirect(f"{reverse('dashboard')}?tab=proposals&subtab=inactive")
 
 
 @login_required
+@require_http_methods(['POST'])
 def review_proposal_view(request, proposal_id):
-    """بررسی، پذیرش یا رد پیشنهاد توسط کارفرما با رعایت عملیات اتمیک (بند ۸.۲)"""
-    proposal = get_object_or_404(
-        Proposal.objects.select_related('project', 'freelancer'),
-        id=proposal_id
-    )
-    project = proposal.project
-
-    # تنها مالک پروژه مجاز به بررسی و تغییر وضعیت است
-    if project.employer_id != request.user.id:
-        messages.error(request, 'شما مجاز به بررسی پیشنهادهای این پروژه نیستید.')
-        return redirect('dashboard')
-
-    action = request.POST.get('action') or request.GET.get('action')
-
-    if action == 'accept':
-        with transaction.atomic():
-            project = Project.objects.select_for_update().get(pk=project.pk)
-            proposal.refresh_from_db(fields=['status'])
-            if project.status != 'OPEN':
-                messages.error(request, 'پیشنهاد فقط برای پروژه‌های باز قابل پذیرش است.')
-                return redirect('project_detail', project_id=project.id)
-
-            if proposal.status != 'PENDING':
-                messages.error(request, 'تنها پیشنهادهای در وضعیت انتظار (Pending) قابل پذیرش هستند.')
-                return redirect('project_detail', project_id=project.id)
-
-            # ۱. وضعیت پیشنهاد انتخابی -> ACCEPTED
-            proposal.status = 'ACCEPTED'
-            proposal.save(update_fields=['status'])
-
-            # ۲. وضعیت پروژه -> IN_PROGRESS
-            project.status = 'IN_PROGRESS'
-            project.save(update_fields=['status'])
-
-            # ۳. سایر پیشنهادهای PENDING همین پروژه -> REJECTED
-            Proposal.objects.filter(project=project, status='PENDING').exclude(id=proposal.id).update(status='REJECTED')
-
-            # ۴. ارسال خودکار پیام به فریلنسر جهت اطلاع‌رسانی قبولی پیشنهاد و شروع پروژه
-            Message.objects.create(
-                project=project,
-                sender=request.user,
-                receiver=proposal.freelancer,
-                subject=f'پذیرش پیشنهاد شما برای پروژه «{project.title}»',
-                content=(
-                    f'سلام {proposal.freelancer.first_name or proposal.freelancer.username} عزیز،\n'
-                    f'پیشنهاد شما برای پروژه «{project.title}» به مبلغ {int(proposal.bid_amount):,} تومان توسط کارفرما پذیرفته شد '
-                    f'و پروژه وارد فاز در حال انجام گردید. می‌توانید گفت‌وگو و هماهنگی‌های لازم را از همین بخش پیگیری نمایید.'
-                ),
-                message_type='PROPOSAL_ACCEPTED',
-                is_read=False,
-            )
-
-        messages.success(request, f'پیشنهاد فریلنسر {proposal.freelancer.full_name or proposal.freelancer.username} با موفقیت پذیرفته شد و پروژه وارد فاز "در حال انجام" گردید.')
-
-    elif action == 'reject':
-        if proposal.status != 'PENDING':
-            messages.error(request, 'تنها پیشنهادهای در انتظار قابل رد کردن هستند.')
-        else:
-            proposal.status = 'REJECTED'
-            proposal.save(update_fields=['status'])
-            messages.success(request, 'پیشنهاد مورد نظر با موفقیت رد شد.')
-
-    return redirect('project_detail', project_id=project.id)
-
+    proposal = get_object_or_404(Proposal, pk=proposal_id, project__employer=request.user)
+    action = request.POST.get('action')
+    try:
+        decide_proposal(request.user, proposal.project_id, proposal_id, action)
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    else:
+        messages.success(request, {
+            'reject': 'پیشنهاد رد شد.',
+            'shortlist': 'به فهرست منتخب اضافه شد.',
+            'unshortlist': 'از فهرست منتخب حذف شد.',
+        }[action])
+    return redirect('project_detail', project_id=proposal.project_id)
 
 
 def is_valid_project_attachment(attachment):
@@ -491,8 +427,49 @@ def is_valid_project_attachment(attachment):
     }
 
 
+def send_project_message(request, project, partner_id):
+    content = request.POST.get('content', '').strip()
+    attachment = request.FILES.get('attachment')
+    if len(content) > 4000 or not (content or attachment):
+        return 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.'
+    if attachment and not is_valid_project_attachment(attachment):
+        return 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.'
+    message = project.messages.create(
+        sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
+    )
+    if attachment:
+        MessageAttachment.objects.create(message=message, filename=attachment.name, data=attachment.read())
+
+
 @login_required
 def project_workspace_view(request, project_id):
+    return _workspace(request, project_id, react=False)
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def workspace_api(request, project_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'ابتدا وارد حساب شوید.'}, status=401)
+    if project_id > 2**63 - 1:
+        return JsonResponse({'error': 'پروژه پیدا نشد.'}, status=404)
+    return _workspace(request, project_id, react=True)
+
+
+def _workspace(request, project_id, *, react):
+    def fail(text, field='__all__', status=400):
+        if react:
+            return JsonResponse({'errors': {field: [text]}}, status=status)
+        messages.error(request, text)
+        return redirect('project_workspace', project_id=project_id)
+
+    def saved(text='', anchor=''):
+        if react:
+            return JsonResponse({'saved': True})
+        if text:
+            messages.success(request, text)
+        return redirect(reverse('project_workspace', args=[project_id]) + anchor)
+
     with transaction.atomic():
         projects = Project.objects.all()
         if request.method == 'POST':
@@ -509,38 +486,27 @@ def project_workspace_view(request, project_id):
             feedback = request.POST.get('feedback', '').strip()
             rating = request.POST.get('rating')
             if project.status != 'COMPLETED' or partner_id == request.user.pk:
-                messages.error(request, 'ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.')
-            elif rating not in ('1', '2', '3', '4', '5') or len(feedback) > 2000:
-                messages.error(request, 'امتیاز باید بین ۱ تا ۵ و متن نظر حداکثر ۲۰۰۰ حرف باشد.')
-            else:
-                _, created = ProjectReview.objects.get_or_create(
-                    project=project, author=request.user,
-                    defaults={'recipient_id': partner_id, 'rating': int(rating), 'feedback': feedback},
-                )
-                if created:
-                    messages.success(request, 'نظر شما ثبت شد.')
-                else:
-                    messages.error(request, 'قبلاً برای این پروژه نظر ثبت کرده‌اید.')
-            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-review')
+                return fail('ثبت نظر فقط پس از تکمیل پروژه امکان‌پذیر است.', status=409)
+            if rating not in ('1', '2', '3', '4', '5'):
+                return fail('امتیاز باید بین ۱ تا ۵ باشد.', 'rating')
+            if len(feedback) > 2000:
+                return fail('متن نظر حداکثر ۲۰۰۰ حرف است.', 'feedback')
+            _, created = ProjectReview.objects.get_or_create(
+                project=project, author=request.user,
+                defaults={'recipient_id': partner_id, 'rating': int(rating), 'feedback': feedback},
+            )
+            if not created:
+                return fail('قبلاً برای این پروژه نظر ثبت کرده‌اید.', status=409)
+            return saved('نظر شما ثبت شد.', '#project-review')
 
         if request.method == 'POST' and request.POST.get('action') == 'send_message':
-            content = request.POST.get('content', '').strip()
-            attachment = request.FILES.get('attachment')
-            if len(content) > 4000 or not (content or attachment):
-                messages.error(request, 'متن پیام تا ۴۰۰۰ حرف یا یک فایل پیوست وارد کنید.')
-            elif attachment and not is_valid_project_attachment(attachment):
-                messages.error(request, 'نوع فایل مجاز نیست یا حجم فایل بیشتر از ۲۰ مگابایت است.')
-            else:
-                message = project.messages.create(
-                    sender=request.user, receiver_id=partner_id, content=content, message_type='DIRECT',
-                )
-                if attachment:
-                    MessageAttachment.objects.create(
-                        message=message, filename=attachment.name, data=attachment.read(),
-                    )
-            if request.POST.get('source') == 'dashboard':
+            error = send_project_message(request, project, partner_id)
+            if error:
+                return fail(error, 'attachment' if 'attachment' in request.FILES and
+                            len(request.POST.get('content', '').strip()) <= 4000 else 'content')
+            if not react and request.POST.get('source') == 'dashboard':
                 return redirect(f"{reverse('dashboard')}?section=messages&conversation={project.pk}-{partner_id}#messages-detail-box")
-            return redirect(reverse('project_workspace', args=[project.pk]) + '#project-conversation')
+            return saved(anchor='#project-conversation')
 
         submissions = project.submissions.defer('attachment_data')
         latest = submissions.first()
@@ -564,14 +530,14 @@ def project_workspace_view(request, project_id):
                     if result_url and not result_url.lower().startswith(('http://', 'https://')):
                         raise ValidationError('Invalid result URL scheme')
                 except ValidationError:
-                    messages.error(request, 'لینک معتبر خروجی کار را وارد کنید.')
+                    return fail('لینک معتبر خروجی کار را وارد کنید.', 'result_url')
                 else:
                     if not description:
-                        messages.error(request, 'توضیحات کار انجام‌شده را وارد کنید.')
+                        return fail('توضیحات کار انجام‌شده را وارد کنید.', 'description')
                     elif not (result_url or attachment):
-                        messages.error(request, 'لینک خروجی یا فایل تحویل را وارد کنید.')
+                        return fail('لینک خروجی یا فایل تحویل را وارد کنید.', 'result_url')
                     elif attachment and not is_valid_project_attachment(attachment):
-                        messages.error(request, 'فایل تحویل باید از نوع مجاز و حداکثر ۲۰ مگابایت باشد.')
+                        return fail('فایل تحویل باید از نوع مجاز و حداکثر ۲۰ مگابایت باشد.', 'attachment')
                     else:
                         project.submissions.create(
                             description=description, result_url=result_url,
@@ -588,12 +554,12 @@ def project_workspace_view(request, project_id):
                     latest.revision_note = description
                     next_status = 'REVISION_REQUESTED'
                 else:
-                    messages.error(request, 'برای درخواست اصلاح، توضیحات را وارد کنید.')
+                    return fail('برای درخواست اصلاح، توضیحات را وارد کنید.', 'description')
                 if next_status:
                     latest.reviewed_at = timezone.now()
                     latest.save(update_fields=['status', 'revision_note', 'reviewed_at'])
             else:
-                messages.error(request, 'این عملیات برای نقش شما یا وضعیت فعلی پروژه مجاز نیست.')
+                return fail('این عملیات برای نقش شما یا وضعیت فعلی پروژه مجاز نیست.', status=409)
 
             if next_status:
                 project.status = next_status
@@ -611,8 +577,7 @@ def project_workspace_view(request, project_id):
                     sender=request.user, receiver_id=partner_id,
                     message_type='PROJECT_UPDATE', subject=subject, content=content,
                 )
-                messages.success(request, 'وضعیت پروژه به‌روزرسانی شد.')
-            return redirect('project_workspace', project_id=project.pk)
+                return saved('وضعیت پروژه به‌روزرسانی شد.')
 
     conversation = project.messages.filter(message_type='DIRECT').filter(
         Q(sender=request.user, receiver_id=partner_id) | Q(sender_id=partner_id, receiver=request.user)
@@ -621,8 +586,13 @@ def project_workspace_view(request, project_id):
                                  .defer('attachment__data').order_by('created_at', 'pk'))
     unread_ids = [message.pk for message in conversation_messages
                   if message.receiver_id == request.user.pk and not message.is_read]
-    if unread_ids:
+    # The live chat acknowledges messages once the conversation is visible.
+    if unread_ids and not (react and request.GET.get('live') == '1'):
         conversation.filter(pk__in=unread_ids, receiver=request.user).update(is_read=True)
+
+    if react:
+        return JsonResponse(workspace_data(request, project, proposal, submissions, can_submit,
+                                           can_review, conversation_messages, len(unread_ids)))
 
     return render(request, 'accounts/project_workspace.html', {
         'project': project,
@@ -692,18 +662,70 @@ def open_received_message(request, message_id):
     return redirect(f"{reverse('dashboard')}?section=messages&conversation={conversation}#messages-detail-box")
 
 
-def public_profile_view(request, user_id):
+def certificate_data(member):
+    rows = member.certificates.order_by('-issue_date', '-pk').values(
+        'id', 'title', 'issuing_organization', 'issue_date', 'credential_url',
+    )
+    for row in rows:
+        if not (row['credential_url'] or '').lower().startswith(('https://', 'http://')):
+            row['credential_url'] = None
+    return list(rows)
+
+
+@require_http_methods(['GET', 'HEAD'])
+def public_profile_view(request, user_id, *, react=False):
+    if user_id > 2**63 - 1:
+        return HttpResponse(status=404)
     member = get_object_or_404(User.objects.select_related('userprofile'), pk=user_id, status='ACTIVE')
     reviews = member.received_reviews.select_related('author', 'project')
-    return render(request, 'accounts/public_profile.html', {
+    completed = Project.objects.filter(status='COMPLETED').filter(
+        Q(employer=member) | Exists(Proposal.objects.filter(
+            project_id=OuterRef('pk'), freelancer=member, status='ACCEPTED',
+        ))
+    ).order_by('-updated_at', '-pk')
+    projects = [
+        {'id': p.pk, 'title': p.title, 'asEmployer': p.employer_id == member.pk}
+        for p in completed.only('title', 'employer_id')
+    ] if react else []
+    context = {
         'member': member,
         'member_reviews': reviews,
         'average_rating': reviews.aggregate(average=Avg('rating'))['average'],
         'member_profile': getattr(member, 'userprofile', None),
         'member_skills': UserSkill.objects.filter(user=member).select_related('skill').order_by('skill__name'),
-        'completed_count': Project.objects.filter(status='COMPLETED').filter(
-            Q(employer=member) | Q(proposals__freelancer=member, proposals__status='ACCEPTED')
-        ).distinct().count(),
+        'completed_count': len(projects) if react else completed.count(),
+    }
+
+    if not react:
+        return render(request, 'accounts/public_profile.html', context)
+
+    profile = context['member_profile']
+    history = ('id', 'start_date', 'end_date', 'is_current', 'description')
+    return JsonResponse({
+        'name': member.full_name or member.username or 'کاربر پروژه',
+        'username': member.username, 'initials': member.initials, 'avatar': member.avatar_url,
+        'title': profile.professional_title if profile else '',
+        'location': profile.location if profile else '', 'bio': profile.bio if profile else '',
+        'skills': [link.skill.name for link in context['member_skills']],
+        'completedProjects': projects,
+        'completed': context['completed_count'], 'rating': context['average_rating'],
+        'experience': list(member.work_experiences.values('title', 'company', *history)),
+        'education': list(member.educations.values('degree', 'institution', *history)),
+        'certificates': certificate_data(member),
+        'portfolio': [{
+            'id': item.pk, 'title': item.title, 'role': item.user_role,
+            'description': item.description, 'skills': item.skills,
+            'url': item.project_url if (item.project_url or '').startswith(('https://', 'http://')) else None,
+            'document': item.file.url if item.file and PurePath(item.file.name).suffix.lower()
+                        in ('.pdf', '.mp3', '.mp4') else None,
+            'image': item.file.url if item.file and PurePath(item.file.name).suffix.lower()
+                     in ('.jpg', '.jpeg', '.webp', '.png', '.gif') else None,
+        } for item in member.portfolios.all()],
+        'reviews': [{
+            'id': review.pk, 'rating': review.rating, 'date': review.created_at,
+            'feedback': review.feedback, 'authorId': review.author_id,
+            'author': review.author.full_name or review.author.username or 'کاربر پروژه',
+        } for review in reviews],
     })
 
 
@@ -1002,26 +1024,11 @@ def welcome_view(request):
 
 def projects_list_view(request):
     """صفحه لیست تمام پروژه‌های باز با نوار افقی فیلتر و قابلیت جستجو"""
-    projects = Project.objects.filter(status='OPEN').select_related('employer').prefetch_related('projectskill_set__skill', 'projectcategory_set__category').order_by('-created_at')
-
     query = request.GET.get('q', '').strip()
-    if query:
-        matching_skills = ProjectSkill.objects.filter(skill__name__icontains=query).values('project_id')
-        projects = projects.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-            | Q(id__in=matching_skills) | Q(employer__username__icontains=query)
-            | Q(employer__first_name__icontains=query) | Q(employer__last_name__icontains=query)
-        )
-
-    # ۲. فیلتر دسته‌بندی
-    category_id = request.GET.get('category', '').strip()
-    if category_id and category_id.isdigit():
-        projects = projects.filter(projectcategory__category_id=int(category_id))
-
-    # ۳. فیلتر نوع قیمت‌گذاری (ثابت یا ساعتی)
+    raw_category = request.GET.get('category', '').strip()
+    category_id = int(raw_category) if raw_category.isdecimal() and len(raw_category) <= 18 else None
     pricing_type = request.GET.get('pricing_type', '').strip()
-    if pricing_type in ['FIXED_PRICE', 'HOURLY']:
-        projects = projects.filter(pricing_type=pricing_type)
+    projects = open_projects(query, category_id, pricing_type)
 
     categories = Category.objects.all().order_by('id')
 
@@ -1033,7 +1040,7 @@ def projects_list_view(request):
         'projects': projects,
         'categories': categories,
         'query': query,
-        'selected_category': int(category_id) if category_id and category_id.isdigit() else None,
+        'selected_category': category_id,
         'selected_pricing_type': pricing_type,
         'search_skills': Skill.objects.filter(projectskill__project__status='OPEN').order_by('name').distinct(),
         'total_count': projects.count(),
@@ -1136,7 +1143,8 @@ def project_detail_view(request, project_id):
     })
 
 
-def categories_view(request):
+@require_http_methods(['GET', 'HEAD'])
+def categories_view(request, *, react=False):
     """صفحه لیست دسته‌بندی‌ها و مهارت‌ها مطابق با تصویر ۲۸ پونیشا (ponisha.ir/categories)"""
     categories_data = [
         {
@@ -1219,6 +1227,9 @@ def categories_view(request):
         },
     ]
 
+    if react:
+        return JsonResponse({'groups': categories_data})
+
     initials = "MA"
     if request.user.is_authenticated and request.user.first_name and request.user.last_name:
         initials = (request.user.first_name[0] + request.user.last_name[0]).upper()
@@ -1229,9 +1240,26 @@ def categories_view(request):
     })
 
 
-def freelancers_list_view(request):
+def freelancer_summary(member, viewer):
+    profile = getattr(member, 'userprofile', None)
+    return {
+        'id': member.pk, 'name': member.full_name or member.username,
+        'username': member.username, 'initials': member.initials, 'avatar': member.avatar_url,
+        'title': profile.professional_title if profile else '',
+        'location': profile.location if profile else '',
+        'bio': (profile.bio or '')[:180] if profile else '',
+        'rating': member.average_rating, 'reviews': member.rating_count,
+        'skills': [link.skill.name for link in member.userskill_set.all()],
+        'images': [{'url': item.file.url, 'title': item.title} for item in member.image_portfolios[:8]],
+        'self': member.pk == viewer.pk,
+    }
+
+
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def freelancers_list_view(request, *, react=False):
     """صفحه لیست تمام فریلنسرهای فعال در دیتابیس با امکان جستجو، مشاهده مهارت‌ها و دعوت به همکاری"""
-    freelancers = User.objects.filter(role='FREELANCER').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
+    freelancers = User.objects.filter(role='FREELANCER', status='ACTIVE').select_related('userprofile').prefetch_related('userskill_set__skill').order_by('-id')
     freelancers = freelancers.annotate(
         average_rating=Avg('received_reviews__rating'),
         rating_count=Count('received_reviews', distinct=True),
@@ -1254,25 +1282,40 @@ def freelancers_list_view(request):
             Q(userskill__skill__name__icontains=query)
         ).distinct()
 
+    city = request.GET.get('city', '').strip()
+    if city:
+        freelancers = freelancers.filter(userprofile__location__icontains=city)
+
     # مدیریت ارسال دعوت‌نامه همکاری
     if request.method == 'POST':
         if not request.user.is_authenticated:
+            if react:
+                return JsonResponse({'error': 'ابتدا وارد حساب خود شوید.'}, status=401)
             messages.error(request, 'برای ارسال دعوت‌نامه همکاری، ابتدا وارد حساب کاربری خود شوید.')
             return redirect('login')
 
         freelancer_id = request.POST.get('freelancer_id')
-        target_freelancer = get_object_or_404(User, pk=freelancer_id, role='FREELANCER')
+        if not (freelancer_id and freelancer_id.isascii() and freelancer_id.isdecimal()
+                and len(freelancer_id) <= 19 and int(freelancer_id) < 2**63):
+            return JsonResponse({'error': 'شناسه فریلنسر نامعتبر است.'}, status=400)
+        target_freelancer = User.objects.filter(pk=freelancer_id, role='FREELANCER', status='ACTIVE').first()
+        if not target_freelancer:
+            return JsonResponse({'error': 'فریلنسر پیدا نشد.'}, status=404)
 
         if request.user.id == target_freelancer.id:
+            if react:
+                return JsonResponse({'error': 'امکان دعوت از خودتان وجود ندارد.'}, status=400)
             messages.warning(request, 'شما نمی‌توانید برای خودتان دعوت‌نامه همکاری ارسال کنید.')
             return redirect('freelancers_list')
 
         project_id = request.POST.get('project_id')
         project = None
         if project_id:
-            if project_id.isascii() and project_id.isdecimal() and len(project_id) <= 19:
+            if project_id.isascii() and project_id.isdecimal() and len(project_id) <= 19 and int(project_id) < 2**63:
                 project = Project.objects.filter(pk=project_id, employer=request.user, status='OPEN').first()
             if project is None:
+                if react:
+                    return JsonResponse({'error': 'یکی از پروژه‌های باز خودتان را انتخاب کنید.'}, status=400)
                 messages.error(request, 'برای دعوت، یکی از پروژه‌های باز خودتان را انتخاب کنید.')
                 return redirect('freelancers_list')
 
@@ -1284,6 +1327,8 @@ def freelancers_list_view(request):
             content=request.POST.get('message', '').strip() or 'از شما برای همکاری دعوت شده است.',
             message_type='SYSTEM',
         )
+        if react:
+            return JsonResponse({'sent': True})
         messages.success(request, f'دعوت‌نامه همکاری با موفقیت برای {target_freelancer.full_name or target_freelancer.username} ارسال شد!')
 
         return redirect('freelancers_list')
@@ -1293,6 +1338,14 @@ def freelancers_list_view(request):
     if request.user.is_authenticated:
         employer_projects = Project.objects.filter(employer=request.user, status='OPEN')
 
+    if react:
+        page = Paginator(freelancers, 12).get_page(request.GET.get('page'))
+        return JsonResponse({
+            'count': page.paginator.count, 'page': page.number, 'pages': page.paginator.num_pages,
+            'results': [freelancer_summary(member, request.user) for member in page],
+            'projects': list(employer_projects.values('id', 'title')) if request.user.is_authenticated else [],
+        })
+
     initials = "MA"
     if request.user.is_authenticated and request.user.first_name and request.user.last_name:
         initials = (request.user.first_name[0] + request.user.last_name[0]).upper()
@@ -1300,6 +1353,7 @@ def freelancers_list_view(request):
     return render(request, 'accounts/freelancers_list.html', {
         'freelancers': freelancers,
         'query': query,
+        'city': city,
         'total_count': freelancers.count(),
         'employer_projects': employer_projects,
         'user_initials': initials,
@@ -1317,9 +1371,11 @@ def terms_view(request):
     })
 
 
-def forgot_password_view(request):
+def forgot_password_view(request, *, react=False):
     """درخواست بازیابی رمز عبور با محدودیت نرخ درخواست (Rate Limit - HTTP 429) و پیام امن"""
     if request.user.is_authenticated:
+        if react:
+            return JsonResponse({'errors': {'__all__': ['ابتدا از حساب خارج شوید.']}}, status=400)
         return redirect('welcome')
 
     if request.method == 'POST':
@@ -1327,6 +1383,8 @@ def forgot_password_view(request):
 
         # بررسی محدودیت نرخ ۵ بار درخواست برای بازیابی رمز عبور
         if email and check_forgot_password_rate_limit(request, email):
+            if react:
+                return JsonResponse({'errors': {'__all__': ['۵ دقیقه دیگر دوباره تلاش کنید.']}}, status=429)
             return render(request, 'accounts/429.html', {
                 'message': 'تعداد درخواست‌های بازیابی رمز عبور بیش از حد مجاز (۵ درخواست) بوده است.',
                 'wait_minutes': 5
@@ -1342,9 +1400,12 @@ def forgot_password_view(request):
                 # تولید توکن اختصاصی، زمان‌دار و یک‌بار مصرف
                 token = default_token_generator.make_token(user)
                 uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
-                reset_url = request.build_absolute_uri(
-                    reverse('reset_password', kwargs={'uidb64': uidb64, 'token': token})
-                )
+                if react:
+                    reset_url = f"{settings.REACT_ORIGIN}/password-reset/#{uidb64}/{token}"
+                else:
+                    reset_url = request.build_absolute_uri(
+                        reverse('reset_password', kwargs={'uidb64': uidb64, 'token': token})
+                    )
                 dev_reset_link = reset_url
 
                 # ارسال ایمیل به کنسول جهت تست در محیط توسعه
@@ -1365,12 +1426,16 @@ def forgot_password_view(request):
                 )
 
             # پیام خنثی طبق نیازمندی: نباید وجود یا عدم وجود ایمیل را افشا کند
+            if react:
+                return JsonResponse({'sent': True})
             request.session['reset_email_sent'] = True
             request.session['dev_reset_link'] = dev_reset_link if settings.DEBUG else None
             return redirect('password_reset_done')
     else:
         form = ForgotPasswordForm()
 
+    if react:
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
     return render(request, 'accounts/forgot_password.html', {'form': form})
 
 
@@ -1382,18 +1447,24 @@ def password_reset_done_view(request):
     })
 
 
-def reset_password_confirm_view(request, uidb64, token):
+@transaction.atomic
+def reset_password_confirm_view(request, uidb64, token, *, react=False):
     """فرم تعیین رمز عبور جدید با اعتبارسنجی لینک و توکن"""
     user = None
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
-        user = User.objects.get(pk=uid)
+        user = User.objects.select_for_update().get(pk=uid)
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
         user = None
 
     # بررسی صحت و عدم انقضا یا مصرف قبلی توکن
     if user is None or not default_token_generator.check_token(user, token):
+        if react:
+            return JsonResponse({'errors': {'__all__': ['لینک بازیابی نامعتبر یا منقضی شده است.']}}, status=400)
         return render(request, 'accounts/reset_password_invalid.html')
+
+    if react and request.POST.get('check_only') == '1':
+        return JsonResponse({'valid': True})
 
     if request.method == 'POST':
         form = ResetPasswordForm(request.POST)
@@ -1403,6 +1474,8 @@ def reset_password_confirm_view(request, uidb64, token):
             user.set_password(new_password)
             user.save()
             reset_login_attempts(user.email)  # رفع قفل احتمالی حساب
+            if react:
+                return JsonResponse({'reset': True})
             messages.success(
                 request,
                 'رمز عبور شما با موفقیت تغییر کرد! اکنون می‌توانید با رمز جدید وارد شوید.'
@@ -1411,6 +1484,8 @@ def reset_password_confirm_view(request, uidb64, token):
     else:
         form = ResetPasswordForm()
 
+    if react:
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
     return render(request, 'accounts/reset_password.html', {'form': form, 'user_target': user})
 
 
